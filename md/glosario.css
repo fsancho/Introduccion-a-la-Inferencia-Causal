@@ -1,0 +1,25 @@
+/* glosario.css — el glosario emergente (md/glosario.js): los términos marcados en el texto y su globo */
+
+span.glosario {
+    text-decoration: underline dotted;
+    text-decoration-color: color-mix(in srgb, var(--acento, #1d3a5f) 45%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    cursor: help;
+}
+span.glosario:hover, span.glosario:focus { text-decoration-color: var(--acento, #1d3a5f); outline: none; }
+@media print { span.glosario { text-decoration: none; } }
+
+.glosario-globo {
+    position: absolute; z-index: 1650; max-width: min(420px, calc(100vw - 24px));
+    padding: 0.6em 0.8em; background: #fffdf6; border: 1px solid rgba(0, 0, 0, 0.15); border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #222;
+}
+.glosario-globo[hidden] { display: none; }
+.glosario-nombre { font-weight: 600; color: var(--acento, #1d3a5f); margin-bottom: 0.25em; }
+.glosario-def { margin-bottom: 0.45em; }
+.glosario-enlaces { display: flex; flex-wrap: wrap; gap: 0.9em; font-size: 0.9em; }
+.glosario-enlaces a { color: var(--acento, #1d3a5f); text-decoration: none; }
+.glosario-enlaces a:hover { text-decoration: underline; }
+.glosario-enlaces .glosario-ocultar { margin-left: auto; color: #888; }

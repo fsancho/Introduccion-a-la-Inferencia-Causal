@@ -1,0 +1,85 @@
+<meta charset="utf-8" lang="es"><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Ejecutar el código de las páginas
+
+Algunos bloques de código de los capítulos son **ejecutables**: debajo tienen los botones **▶ Ejecutar**, **✎ Editar** y **↺ Reiniciar**. Puedes cambiar el código y ver al momento lo que hace: la salida de texto, el valor final y las figuras.
+
+El código de **Julia** no se ejecuta en la web, sino **en tu ordenador**, con tu instalación de Julia y las librerías del libro. Para ello tienes que arrancar el **servidor del libro**, un pequeño programa en Julia que se queda esperando en una ventana mientras trabajas.
+
+!!!note: Python y JavaScript no necesitan nada
+   Los bloques de **Python** y de **JavaScript** (si el libro los tiene) se ejecutan en el propio navegador, sin instalar nada y también en la web publicada. Python, con [Pyodide](https://pyodide.org): la primera vez que ejecutas uno, el navegador descarga Python y los paquetes que use (unos segundos, con conexión a internet); después quedan guardados. Funcionan los paquetes más habituales (numpy, pandas, scipy, scikit-learn, statsmodels, networkx, matplotlib…) y los de PyPI escritos solo en Python, pero no los que tienen código compilado sin versión para el navegador (PyTorch, TensorFlow…).
+
+## Arrancar el servidor
+
+Necesitas Julia y el **paquete de prácticas** del libro: cómo conseguirlos e instalarlos, paso a paso, está en [Empieza aquí](../empieza.html).
+
+En Windows, haz doble clic en `arrancar.bat`, en la carpeta del paquete (la que tiene el nombre del libro); en macOS o Linux, ejecuta `sh arrancar.sh` en una terminal, dentro de esa carpeta. (Es lo mismo que ejecutar, desde ella, `julia Julia/Servidor/arrancar.jl`.)
+
+!!!note: La primera vez tarda
+   La primera vez instala lo que necesita (los paquetes de Julia del libro y, solo para el servidor, `HTTP` y `JSON`): necesita conexión a internet y puede tardar varios minutos. Después, arrancar lleva menos de un minuto (lo más lento es cargar `Plots`).
+
+Cuando termina, abre en el navegador la **web del libro**: mientras la ventana del servidor esté abierta, los bloques ejecutables de todas sus páginas funcionan (la primera vez, el navegador puede preguntarte si permites que la página acceda a tu red local: es para hablar con el servidor de tu ordenador). Si tienes la copia completa del libro, con las páginas, abre en cambio esa copia, servida por el propio servidor (`http://127.0.0.1:8100`).
+
+Si las prácticas de tu ordenador son más antiguas que las publicadas en la web, las páginas te avisan (abajo a la derecha) para que descargues el paquete nuevo.
+
+Para pararlo, cierra su ventana o pulsa `Ctrl+C` en ella.
+
+## Cómo funcionan los bloques
+
+- **Sesión por página.** Los bloques de una página comparten variables y funciones, como un cuaderno: lo que define un bloque lo usan los siguientes. Si ejecutas un bloque sin haber ejecutado los anteriores, se ejecutan antes ellos, en orden.
+- **Sin cascada.** Si vuelves a ejecutar un bloque, los siguientes NO se actualizan solos: conservan su salida, que la página apaga con un aviso («puede haber quedado desfasado»); bajo el bloque, **▶ Ejecutarlos** los vuelve a ejecutar en orden. Mientras editas un bloque, su salida avisa de que es la del código de antes.
+- **↺ Reiniciar** empieza la sesión de la página de cero (se olvida todo lo definido).
+- **✎ Editar** (o doble clic en el código) permite modificarlo; `Ctrl+Enter` lo ejecuta. **↶ Original** vuelve al código de la página.
+- Se muestra lo que el código escribe (`println`...), las figuras de `Plots` y las animaciones de `animar`, y el valor de la última línea (como en el REPL; si acaba en `;`, no).
+- Los `include("Libreria.jl")` se buscan en la carpeta de las librerías del libro (la que dice su `libro.toml`), sin escribir la ruta. Una librería que ya se cargó en la sesión no se vuelve a cargar, salvo que el fichero haya cambiado.
+- **Límite de tiempo:** una ejecución que pase de 60 segundos se corta; Julia se reinicia y la sesión empieza de cero (se puede cambiar con la variable de entorno `CODICE_LIMITE`). Para no esperar, mientras un bloque trabaja su botón **▶ Ejecutar** pasa a ser **■ Detener**, con el mismo efecto.
+
+Sin el servidor, cada bloque muestra el resultado que se guardó al preparar la página (si lo hay), pero no se puede modificar ni volver a ejecutar.
+
+## Seguridad
+
+El código se ejecuta de verdad en tu ordenador, así que el servidor es cuidadoso:
+
+- solo escucha en tu propio ordenador (`127.0.0.1`), no en la red;
+- solo acepta código de las páginas que sirve él mismo y de la web del libro: cualquier otra página web que lo intente recibe un rechazo;
+- no acepta páginas abiertas como fichero desde el disco (por eso, para trabajar sin conexión, abre las páginas desde el servidor: `http://127.0.0.1:8100`, o la dirección que diga su ventana).
+
+Aun así, ejecuta solo código que entiendas, como harías en tu propio Julia.
+
+## Para el profesor: añadir bloques ejecutables
+
+<details><summary>Ver cómo se hacen</summary>
+
+Un bloque ejecutable es un bloque de código con la palabra `live` tras el lenguaje, con valla de `~~~~` o de comillas (puede ir sangrado dentro de un `!!!`, de una pestaña, de un `<details>`...). El lenguaje es la primera palabra: `Julia live` (en el servidor del libro), `Python live` y `JS live` (en el navegador). Cada lenguaje tiene su sesión:
+
+~~~~none
+```Julia live
+include("Ejemplo.jl")          # una librería del libro, sin ruta
+suma_hasta(10)
+```
+~~~~
+
+Con `Julia live repl`, el bloque se ejecuta **como en la consola de Julia**: expresión a expresión, y la salida muestra cada una tras `julia>` con su resultado (salvo si termina en `;`); un error se muestra en su expresión y no detiene las demás. Lo mismo con `Python live repl` (tras `>>>`) y `JS live repl` (tras `>`). En todos los bloques valen las reglas de ámbito de la consola (y de VS Code): un bucle de primer nivel puede modificar una variable global.
+
+La página indica en su primera línea, antes de `tema.js`, la carpeta donde se buscan los `include` (la de las librerías del libro, la de `[codigo] librerias` en `libro.toml`; en este ejemplo, `Julia/Librerias`):
+
+```none
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+```
+
+En Python, las librerías del libro (las de `[codigo.python] librerias`, o `Python/Librerias`) se importan sin más (`import Ejemplo`) y los paquetes se cargan solos al importarlos; las figuras de matplotlib se muestran al acabar el bloque. En JavaScript, las librerías se cargan con `cargar("Ejemplo.js")` (y los módulos, como three.js, con `import("…").then(…)`), y `lienzo(ancho, alto)` pone bajo el bloque un lienzo vivo: lo que se dibuja en él se ve al momento, también animaciones y escenas 3D con WebGL, y recibe el ratón y el teclado.
+
+Los bloques de **lenguajes distintos** no ven sus variables, pero pueden pasarse datos: `compartir(:nombre, valor)` en Julia (o `compartir("nombre", valor)` en Python y JavaScript) deja el dato, y los bloques que vienen después lo leen en `compartido.nombre` (JavaScript) o `compartido["nombre"]` (Python). Bajo el bloque aparece «⇄ comparte nombre». Viajan datos: números, cadenas, listas y diccionarios (una matriz, como lista de filas; un `NaN`, como `null`; un `struct`, con sus campos). Lo que comparte un bloque de Julia se guarda con su resultado, así que sin servidor los bloques de JavaScript dibujan con los datos guardados: Julia calcula, JavaScript dibuja (lo explica el tutorial del sistema, en su capítulo «El código ejecutable»).
+
+Y al revés, con el servidor en marcha: un bloque de JavaScript pide a Julia que calcule con `julia(código, variables)`, que da una promesa con el valor del código como datos (`julia("lorenz(ρ = r)", {r: 20}).then(dibujar)`); antes, la página ejecuta los bloques de Julia anteriores que falten. Con `deslizador(nombre, {min, max, valor, paso}, alCambiar)` y `boton(nombre, alPulsar)`, el bloque pone controles sobre su lienzo: cada cambio puede volver a llamar a Julia (los cambios que llegan mientras calcula se juntan en uno). Sin servidor, `julia(…)` se rechaza con un aviso. Desde Python, igual, con `await`: `t = await julia("lorenz(ρ = r)", {"r": 20})` (un error de Julia, `ErrorDeJulia`).
+
+Para que se vean los resultados de Julia sin servidor, se guardan junto a la página (`index.html` → `index.salidas.js`, que se publica con ella):
+
+```none
+julia --project=. Julia/Servidor/guardar_resultados.jl Temas/<Capítulo>/index.html
+```
+
+Hay que repetirlo cuando cambien los bloques de la página (o el código de las librerías que usa): un bloque cuyo código no coincide con el guardado no muestra resultado. El panel del libro avisa y lo hace («Poner al día»).
+
+Detalles técnicos (rutas del servidor, proceso de trabajo, orígenes permitidos) en `Julia/Servidor/README.md`.
+
+</details>

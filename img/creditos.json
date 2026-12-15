@@ -1,0 +1,567 @@
+{
+ "Temas/Aprendizaje_de_Modelos_Causales/img/ex_ges_100k.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Aprendizaje_de_Modelos_Causales/index.html"
+  ],
+  "contexto": [
+   "Esto se debe a la naturaleza de los algoritmos: PC es un método basado en *test de independencia*, y con muestras pequeñas los test de independencia condicional tienden a detectar falsos positivos —ya que se controla el nivel de error de tipo I, falso negativo, pero no el nivel de error de tipo II, falso positivo—, lo que produce grafos excesivamente dispersos. Por el contrario, GES es un método b"
+  ],
+  "alt": "Figura [fig-ex_ges_all]: (a) Real; (b) $n=1000$; (c) $n=10000$; (d) $n=50000$; (e) $n=100000$. Comparación de la estructura causal real con el CPDAG estimado empleando el algoritmo GES y puntuación BIC para distintos tamaños muestrales *n*.",
+  "existe": true
+ },
+ "Temas/Aprendizaje_de_Modelos_Causales/img/ex_ges_10k.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Aprendizaje_de_Modelos_Causales/index.html"
+  ],
+  "contexto": [
+   "Esto se debe a la naturaleza de los algoritmos: PC es un método basado en *test de independencia*, y con muestras pequeñas los test de independencia condicional tienden a detectar falsos positivos —ya que se controla el nivel de error de tipo I, falso negativo, pero no el nivel de error de tipo II, falso positivo—, lo que produce grafos excesivamente dispersos. Por el contrario, GES es un método b"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Aprendizaje_de_Modelos_Causales/img/ex_ges_1k.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Aprendizaje_de_Modelos_Causales/index.html"
+  ],
+  "contexto": [
+   "Esto se debe a la naturaleza de los algoritmos: PC es un método basado en *test de independencia*, y con muestras pequeñas los test de independencia condicional tienden a detectar falsos positivos —ya que se controla el nivel de error de tipo I, falso negativo, pero no el nivel de error de tipo II, falso positivo—, lo que produce grafos excesivamente dispersos. Por el contrario, GES es un método b"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Aprendizaje_de_Modelos_Causales/img/ex_ges_50k.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Aprendizaje_de_Modelos_Causales/index.html"
+  ],
+  "contexto": [
+   "Esto se debe a la naturaleza de los algoritmos: PC es un método basado en *test de independencia*, y con muestras pequeñas los test de independencia condicional tienden a detectar falsos positivos —ya que se controla el nivel de error de tipo I, falso negativo, pero no el nivel de error de tipo II, falso positivo—, lo que produce grafos excesivamente dispersos. Por el contrario, GES es un método b"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Aprendizaje_de_Modelos_Causales/img/ex_pc_100k.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Aprendizaje_de_Modelos_Causales/index.html"
+  ],
+  "contexto": [
+   "El objetivo de este ejemplo es ilustrar cómo el algoritmo PC converge al CPDAG correcto a medida que aumenta el tamaño muestral. En la Figura [[##fig-ex_pc_all]] (a) se muestra la estructura causal real de un SCM lineal gaussiano con coeficientes aleatorios que satisface la fidelidad. A continuación, se emplea el algoritmo PC con el test Z de Fisher para estimar la estructura causal para distintos"
+  ],
+  "alt": "Figura [fig-ex_pc_all]: (a) Real; (b) $n=1000$; (c) $n=10000$; (d) $n=50000$; (e) $n=100000$. Comparación de la estructura causal real con el CPDAG estimado empleando el algoritmo PC y el test Z de Fisher para distintos tamaños muestrales *n*.",
+  "existe": true
+ },
+ "Temas/Aprendizaje_de_Modelos_Causales/img/ex_pc_10k.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Aprendizaje_de_Modelos_Causales/index.html"
+  ],
+  "contexto": [
+   "El objetivo de este ejemplo es ilustrar cómo el algoritmo PC converge al CPDAG correcto a medida que aumenta el tamaño muestral. En la Figura [[##fig-ex_pc_all]] (a) se muestra la estructura causal real de un SCM lineal gaussiano con coeficientes aleatorios que satisface la fidelidad. A continuación, se emplea el algoritmo PC con el test Z de Fisher para estimar la estructura causal para distintos"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Aprendizaje_de_Modelos_Causales/img/ex_pc_1k.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Aprendizaje_de_Modelos_Causales/index.html"
+  ],
+  "contexto": [
+   "El objetivo de este ejemplo es ilustrar cómo el algoritmo PC converge al CPDAG correcto a medida que aumenta el tamaño muestral. En la Figura [[##fig-ex_pc_all]] (a) se muestra la estructura causal real de un SCM lineal gaussiano con coeficientes aleatorios que satisface la fidelidad. A continuación, se emplea el algoritmo PC con el test Z de Fisher para estimar la estructura causal para distintos"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Aprendizaje_de_Modelos_Causales/img/ex_pc_50k.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Aprendizaje_de_Modelos_Causales/index.html"
+  ],
+  "contexto": [
+   "El objetivo de este ejemplo es ilustrar cómo el algoritmo PC converge al CPDAG correcto a medida que aumenta el tamaño muestral. En la Figura [[##fig-ex_pc_all]] (a) se muestra la estructura causal real de un SCM lineal gaussiano con coeficientes aleatorios que satisface la fidelidad. A continuación, se emplea el algoritmo PC con el test Z de Fisher para estimar la estructura causal para distintos"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Aprendizaje_de_Modelos_Causales/img/ex_pc_real.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Aprendizaje_de_Modelos_Causales/index.html"
+  ],
+  "contexto": [
+   "El objetivo de este ejemplo es ilustrar cómo el algoritmo PC converge al CPDAG correcto a medida que aumenta el tamaño muestral. En la Figura [[##fig-ex_pc_all]] (a) se muestra la estructura causal real de un SCM lineal gaussiano con coeficientes aleatorios que satisface la fidelidad. A continuación, se emplea el algoritmo PC con el test Z de Fisher para estimar la estructura causal para distintos",
+   "Esto se debe a la naturaleza de los algoritmos: PC es un método basado en *test de independencia*, y con muestras pequeñas los test de independencia condicional tienden a detectar falsos positivos —ya que se controla el nivel de error de tipo I, falso negativo, pero no el nivel de error de tipo II, falso positivo—, lo que produce grafos excesivamente dispersos. Por el contrario, GES es un método b"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Inferencia_Causal_en_Python/img/dowhy.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Inferencia_Causal_en_Python/index.html"
+  ],
+  "contexto": [
+   "En la Figura [[##fig-dowhy]] se muestra un esquema con las distintas tareas de inferencia causal que permite realizar *DoWhy*. En este trabajo, nos hemos centrado en la estimación de efectos de tratamiento, el muestreo de distribuciones intervencionales y el cálculo de contrafactuales. ![Figura [fig-dowhy]: Esquema de las tareas de inferencia causal cubiertas por *DoWhy*. Fuente: [@dowhy-gcm].](im"
+  ],
+  "alt": "Figura [fig-dowhy]: Esquema de las tareas de inferencia causal cubiertas por *DoWhy*. Fuente: [@dowhy-gcm].",
+  "existe": true
+ },
+ "Temas/Modelos_Causales_Basados_en_Grafos/img/causal_graph_lucas.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Modelos_Causales_Basados_en_Grafos/index.html"
+  ],
+  "contexto": [
+   "Por ejemplo, en la Figura [[##fig-causal_graph_lucas]], los nodos que forman la frontera de Markov de *Lung_Cancer* se muestran en gris. ![Figura [fig-causal_graph_lucas]: Estructura causal del dataset LUCAS0 (*LUng CAncer Simple set*). Los nodos que forman la frontera de Markov de *Lung_Cancer* se muestran en gris.](img/causal_graph_lucas.png width=100%) !!!proposicion:# Los SCMs satisfacen la pr"
+  ],
+  "alt": "Figura [fig-causal_graph_lucas]: Estructura causal del dataset LUCAS0 (*LUng CAncer Simple set*). Los nodos que forman la frontera de Markov de *Lung_Cancer* se muestran en gris.",
+  "existe": true
+ },
+ "Temas/Modelos_Causales_Basados_en_Grafos/img/dag_adjustment.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Modelos_Causales_Basados_en_Grafos/index.html"
+  ],
+  "contexto": [
+   "Por ejemplo, si incluyésemos $W$ en el conjunto de ajuste, estaríamos condicionando sobre un colisionador, lo que abriría el camino “espurio” $X\\rightarrow W \\leftarrow Y$ y podría sesgar la estimación del efecto de $X$ sobre $Y$. En cambio, si incluyésemos $M$, un mediador en la ruta causal de $X$ a $Y$, ajustar por él bloquearía parte del efecto que queremos estimar, subestimando el efecto total"
+  ],
+  "alt": "Figura [fig-dag_adjustment]: DAG que ilustra las relaciones entre las variables $X$ (tratamiento), $Y$ (resultado), $C$ (confusor), $M$ (mediador), $W$ (colisionador) e $I$ (variable instrumental).",
+  "existe": true
+ },
+ "Temas/Modelos_Causales_Basados_en_Grafos/img/dag_tabaco.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Modelos_Causales_Basados_en_Grafos/index.html"
+  ],
+  "contexto": [
+   "Consideremos el siguiente escenario clásico: queremos estimar el efecto de fumar ($X$) sobre el cáncer de pulmón ($Y$), pero existe una confusión no observada $U$ (por ejemplo, predisposición genética) que afecta tanto a fumar como al cáncer, impidiendo el uso del criterio *back-door* o de cualquier otro conjunto de ajuste. Sin embargo, observamos una variable mediadora $M$, los depósitos de alqui"
+  ],
+  "alt": "Figura [fig-dag_tabaco]: DAG que ilustra la relación entre tabaquismo ($X$), cáncer de pulmón ($Y$), un confusor no observado ($U$) y los depósitos de alquitran en los pulmones ($M$). Las aristas discontinuas se emplean para indicar que la variable $U$ no es observable.",
+  "existe": true
+ },
+ "Temas/Modelos_Causales_Basados_en_Grafos/img/dags_cpadg.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Modelos_Causales_Basados_en_Grafos/index.html"
+  ],
+  "contexto": [
+   "X_3 \\perp\\!\\!\\!\\perp X_4 \\mid X_2 $$ ![Figura [fig-dags_cpadg]: Los DAGs $G_i$ con $i\\in\\{1,2,3,4\\}$ pertenecen a la misma clase de equivalencia de Markov representada por el CPDAG de la derecha. El DAG $G_5$ no pertenece a esta clase.](img/dags_cpadg.png width=100%) Veamos un concepto que hace referencia al conjunto mínimo de variables necesarias para predecir óptimamente una variable dada dentro"
+  ],
+  "alt": "Figura [fig-dags_cpadg]: Los DAGs $G_i$ con $i\\in\\{1,2,3,4\\}$ pertenecen a la misma clase de equivalencia de Markov representada por el CPDAG de la derecha. El DAG $G_5$ no pertenece a esta clase.",
+  "existe": true
+ },
+ "Temas/Modelos_Causales_Basados_en_Grafos/img/example_graph.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Modelos_Causales_Basados_en_Grafos/index.html"
+  ],
+  "contexto": [
+   "- $\\mathcal{G}$ acíclico. ![Figura [fig-scm_dag_example]: Ejemplo de SCM y su correspondiente DAG.](img/example_graph.png width=24%) !!!proposicion:# Distribución inducida"
+  ],
+  "alt": "Figura [fig-scm_dag_example]: Ejemplo de SCM y su correspondiente DAG.",
+  "existe": true
+ },
+ "Temas/Modelos_Causales_Basados_en_Grafos/img/grafos_G1_G2.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Modelos_Causales_Basados_en_Grafos/index.html"
+  ],
+  "contexto": [
+   "Considérese la siguiente figura: ![](img/grafos_G1_G2.png width=70%) Consideremos el SCM lineal gaussiano asociado al DAG $G_1$:"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Modelos_Causales_Basados_en_Grafos/img/graph_ps.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Modelos_Causales_Basados_en_Grafos/index.html"
+  ],
+  "contexto": [
+   "Considérese un SCM sobre el conjunto de variables $\\mathbf{V}=\\{X,Y,Z_1,Z_2,Z_3,Z_4\\}$ con la estructura causal que se muestra en la Figura [[##fig-graph_ps]]. ![Figura [fig-graph_ps]: DAG con una variable tratamiento ($X$), una variable resultado ($Y$) y cuatro causas comunes ($Z_1,Z_2,Z_3,Z_4$).](img/graph_ps.png width=50%) Es fácil ver que el conjunto $\\{Z_1,Z_2,Z_3,Z_4\\}$ constituye un conjunt"
+  ],
+  "alt": "Figura [fig-graph_ps]: DAG con una variable tratamiento ($X$), una variable resultado ($Y$) y cuatro causas comunes ($Z_1,Z_2,Z_3,Z_4$).",
+  "existe": true
+ },
+ "Temas/Modelos_Causales_Basados_en_Grafos/img/hurtosheladostemp_ols.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Modelos_Causales_Basados_en_Grafos/index.html"
+  ],
+  "contexto": [
+   "Veamos que sucede si incluimos en el modelo la variable *Temperatura*, que como vemos es un conjunto de ajuste válido. En la Figura [[##fig-hurtosheladostemp_ols]] vemos un resumen del modelo de regresión $Hurtos\\sim Helados + Temperatura$. Vemos que, en este caso, el coeficiente de la variable *Hurtos* no es significativo en el modelo y que el coeficiente de la variable $Temperatura$ aproxima muy"
+  ],
+  "alt": "Figura [fig-hurtosheladostemp_ols]: Regresión lineal por mínimos cuadrados $Hurtos\\sim Helados + Temperatura$.",
+  "existe": true
+ },
+ "Temas/Motivacion/img/calculos_renales.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Motivacion/index.html"
+  ],
+  "contexto": [
+   "Este resultado paradójico se debe a que la distribución de pacientes no es homogénea entre tratamientos. Los médicos tienden a asignar cirugía abierta en los casos más graves (cálculos grandes) y nefrolitotomía en los menos graves (cálculos pequeños). Así, la variable “tamaño del cálculo” actúa como un factor de confusión que invierte la conclusión si no se tiene en cuenta (Figura [[##fig-calculos"
+  ],
+  "alt": "Figura [fig-calculos_renales]: Relaciones causales simplificadas entre tratamiento, tamaño del cálculo y éxito del tratamiento.",
+  "existe": true
+ },
+ "Temas/Motivacion/img/dag_hurtos_helados_temp.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Motivacion/index.html"
+  ],
+  "contexto": [
+   "El error fundamental del razonamiento anterior consiste en haber otorgado una interpretación causal a una relación meramente estadística. Al observar que el coeficiente de regresión de la variable *ventas de helados* resulta significativo para predecir los hurtos, el alcalde concluyó que “las ventas de helados causan los hurtos” o, al menos, que tienen un efecto positivo sobre ellos. Sin embargo, "
+  ],
+  "alt": "Figura [fig-dag_huros_helados_temp]: Relaciones de causa efecto entre las variables *Temperatura media anual*, *Ventas de helado* y *Número de Hurtos*.",
+  "existe": true
+ },
+ "Temas/Motivacion/img/hurtos_helados.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Motivacion/index.html"
+  ],
+  "contexto": [
+   "Imaginemos que se ha llevado a cabo un estudio observacional sobre una muestra de ciudades de tamaño similar. En cada una de ellas se registra el número total de helados vendidos y el número total de hurtos producidos durante un mismo año. En la Figura [[##fig-hurtosyhelados]] se muestra un gráfico de dispersión con los valores observados en la muestra. ![](img/hurtos_helados.png width=48%) ![Figu"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Motivacion/img/ols_hurtos_helados.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Motivacion/index.html"
+  ],
+  "contexto": [
+   "Imaginemos que se ha llevado a cabo un estudio observacional sobre una muestra de ciudades de tamaño similar. En cada una de ellas se registra el número total de helados vendidos y el número total de hurtos producidos durante un mismo año. En la Figura [[##fig-hurtosyhelados]] se muestra un gráfico de dispersión con los valores observados en la muestra. ![](img/hurtos_helados.png width=48%) ![Figu"
+  ],
+  "alt": "Figura [fig-hurtosyhelados]: (a) Número de total de ventas de helados y número total de hurtos durante un año en una muestra de ciudades de tamaño similar. En rojo se muestra la recta de mínimos cuadrados. Se incluye el coeficiente de correlación de Pearson. (b) Regresión lineal de mínimos cuadrados $Hurtos\\sim Helados$.",
+  "existe": true
+ },
+ "Temas/Variables_no_Observadas/img/dag_marginalization.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Variables_no_Observadas/index.html"
+  ],
+  "contexto": [
+   "Sea $G$ el DAG de la Figura [[##fig-dag_marginalization]], extraído del Ejemplo 2(i) de [@richardsonspirtes2002]. Se trata de la estructura causal de un SCM definido sobre las variables $\\mathbf{X}=(\\mathbf{O}, H)$ cuya distribución satisface la propiedad de Markov y la fidelidad con respecto a $G$. Esto significa que $G$ codifica todas las dependencias condicionales entre las variables de $\\mathb"
+  ],
+  "alt": "Figura [fig-dag_marginalization]: DAG tomado de [@richardsonspirtes2002] para ilustrar que la clase de los DAGs no es cerrada bajo marginalización. No existe ningún DAG sobre las variables $\\mathbf{O}=\\{A,B,C,D\\}$ capaz de codificar todas las independencias condicionales presentes en el DAG incluyendo $H$.",
+  "existe": true
+ },
+ "Temas/Variables_no_Observadas/img/ex_fci_fci.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Variables_no_Observadas/index.html"
+  ],
+  "contexto": [
+   "~~~~ ![](img/ex_fci_true_graph.png width=30%) ![](img/ex_fci_pc.png width=20%) ![](img/ex_fci_mag.png width=20%) ![Figura [fig-ex_fci]: (a) DAG real; (b) CPDAG (salida PC); (c) MAG; (d) PAG (salida FCI). El DAG (a) se corresponde con la estructura causal del SCM que genera los datos, en los que la variable $H$ no es observable. El CPDAG (b) se corresponde con la salida del algoritmo PC, que no adm"
+  ],
+  "alt": "Figura [fig-ex_fci]: (a) DAG real; (b) CPDAG (salida PC); (c) MAG; (d) PAG (salida FCI). El DAG (a) se corresponde con la estructura causal del SCM que genera los datos, en los que la variable $H$ no es observable. El CPDAG (b) se corresponde con la salida del algoritmo PC, que no admite interpretación causal. El MAG (c) refleja el conjunto de relaciones de independencias presentes en entre las variables observadas, conocido el DAG original. El PAG (d) es la salida del algoritmo FCI.",
+  "existe": true
+ },
+ "Temas/Variables_no_Observadas/img/ex_fci_mag.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Variables_no_Observadas/index.html"
+  ],
+  "contexto": [
+   "~~~~ ![](img/ex_fci_true_graph.png width=30%) ![](img/ex_fci_pc.png width=20%) ![](img/ex_fci_mag.png width=20%) ![Figura [fig-ex_fci]: (a) DAG real; (b) CPDAG (salida PC); (c) MAG; (d) PAG (salida FCI). El DAG (a) se corresponde con la estructura causal del SCM que genera los datos, en los que la variable $H$ no es observable. El CPDAG (b) se corresponde con la salida del algoritmo PC, que no adm"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Variables_no_Observadas/img/ex_fci_pc.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Variables_no_Observadas/index.html"
+  ],
+  "contexto": [
+   "~~~~ ![](img/ex_fci_true_graph.png width=30%) ![](img/ex_fci_pc.png width=20%) ![](img/ex_fci_mag.png width=20%) ![Figura [fig-ex_fci]: (a) DAG real; (b) CPDAG (salida PC); (c) MAG; (d) PAG (salida FCI). El DAG (a) se corresponde con la estructura causal del SCM que genera los datos, en los que la variable $H$ no es observable. El CPDAG (b) se corresponde con la salida del algoritmo PC, que no adm"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Variables_no_Observadas/img/ex_fci_true_graph.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Variables_no_Observadas/index.html"
+  ],
+  "contexto": [
+   "~~~~ ![](img/ex_fci_true_graph.png width=30%) ![](img/ex_fci_pc.png width=20%) ![](img/ex_fci_mag.png width=20%) ![Figura [fig-ex_fci]: (a) DAG real; (b) CPDAG (salida PC); (c) MAG; (d) PAG (salida FCI). El DAG (a) se corresponde con la estructura causal del SCM que genera los datos, en los que la variable $H$ no es observable. El CPDAG (b) se corresponde con la salida del algoritmo PC, que no adm"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Variables_no_Observadas/img/graph_iv.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Variables_no_Observadas/index.html"
+  ],
+  "contexto": [
+   "En la Figura [[##fig-graph_iv]] se muestra un DAG con una variable instrumental bajo el supuesto de la propiedad de Markov y fidelidad. ![Figura [fig-graph_iv]: DAG con una variable instrumental $Z$ para el par ordenado $(X,Y)$ con un confusor no observado $U$.](img/graph_iv.png width=50%) En el marco lineal, la estimación del efecto causal a partir de variables instrumentales suele realizarse med"
+  ],
+  "alt": "Figura [fig-graph_iv]: DAG con una variable instrumental $Z$ para el par ordenado $(X,Y)$ con un confusor no observado $U$.",
+  "existe": true
+ },
+ "Temas/Variables_no_Observadas/img/graph_suf1.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Variables_no_Observadas/index.html"
+  ],
+  "contexto": [
+   "Es evidente que el conjunto $\\{X,Y\\}$ no satisface la suficiencia causal, ya que existe una causa común $U$, que además tiene un efecto causal total sobre ambas variables. Sin embargo, el conjunto $\\{X,Y\\}$ sí satisface la suficiencia intervencional. Esto se debe a que podemos descomponer $U$ en dos variables aleatorias independientes $U_1:= \\mathbf{1}_{\\{U\\ge 2\\}}$ y $U_2:=U \\bmod 2$, que se corr"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Variables_no_Observadas/img/graph_suf2.png": {
+  "tipo": "figura_libro",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "importada de LaTeX",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Del TFM original (LaTeX): figura del autor.",
+  "revisado": true,
+  "paginas": [
+   "Temas/Variables_no_Observadas/index.html"
+  ],
+  "contexto": [
+   "Es evidente que el conjunto $\\{X,Y\\}$ no satisface la suficiencia causal, ya que existe una causa común $U$, que además tiene un efecto causal total sobre ambas variables. Sin embargo, el conjunto $\\{X,Y\\}$ sí satisface la suficiencia intervencional. Esto se debe a que podemos descomponer $U$ en dos variables aleatorias independientes $U_1:= \\mathbf{1}_{\\{U\\ge 2\\}}$ y $U_2:=U \\bmod 2$, que se corr"
+  ],
+  "alt": "Figura [fig-sufficiencies]: Dos DAGs que representan a SCMs intervencionalmente equivalentes según el Ejemplo [[##ex-sufficiencies]]. Sin embargo, solo el segundo hace que $\\{X,Y\\}$ satisfaga la suficiencia causal.",
+  "existe": true
+ },
+ "img/portada.jpg": {
+  "tipo": "ilustracion",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "herramientas/imagenes/portada/ (plantilla del sistema)",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "Portada de la ficha del libro en el portal (300×400, la que se publica). Se rehace con: node herramientas/imagenes/portada/pintar.mjs herramientas/imagenes/portada/portada.html img/portada.jpg \"siglas=IC&l1=Introducci%C3%B3n%20a%20la&l2=Inferencia%20Causal&l3=Modelos%20causales%20basados%20en%20grafos&autor=Juan%20Baeza%20Ruiz-Henestrosa&anio=Anno%20MMXXVI\" 300",
+  "revisado": true,
+  "paginas": [],
+  "contexto": []
+ },
+ "img/portada_original.png": {
+  "tipo": "ilustracion",
+  "origen": "propia",
+  "autor": "Juan Baeza Ruiz-Henestrosa",
+  "fuente": "herramientas/imagenes/portada/ (plantilla del sistema)",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "Original (900×1200) de la portada: se guarda sin publicar ([web] excluir). Se rehace con: node herramientas/imagenes/portada/pintar.mjs herramientas/imagenes/portada/portada.html img/portada_original.png \"siglas=IC&l1=Introducci%C3%B3n%20a%20la&l2=Inferencia%20Causal&l3=Modelos%20causales%20basados%20en%20grafos&autor=Juan%20Baeza%20Ruiz-Henestrosa&anio=Anno%20MMXXVI\"",
+  "revisado": true,
+  "paginas": [],
+  "contexto": []
+ }
+}

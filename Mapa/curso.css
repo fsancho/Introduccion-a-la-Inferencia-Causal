@@ -1,0 +1,35 @@
+/* curso.css — la página de un curso montado a partir de un itinerario del mapa (curso.js) */
+.md .curso-origen { font-size: .85em; color: #777; margin: -.6em 0 1.2em; }
+.md .curso-origen a { color: var(--color-enlace, #1d5a8e); }
+
+/* Recuadros «Antes de seguir» plegables (curso.js, hacerPlegables): se pliegan pulsando el título */
+.md .att.plegable > .admonition-title { cursor: pointer; user-select: none; }
+.md .att.plegable > .admonition-title::before {
+    content: "▾"; display: inline-block; width: 1.1em; transition: transform .15s; }
+.md .att.plegable.plegado > .admonition-title::before { transform: rotate(-90deg); }
+.md .att.plegable > .admonition-title:hover { text-decoration: underline; text-underline-offset: .2em; }
+.md .att.plegable > .admonition-title:focus-visible { outline: 2px solid var(--acento, #1d3a5f); outline-offset: 2px; }
+.md .att.plegable.plegado > :not(.admonition-title) { display: none; }
+.md .att.plegable.plegado { padding-bottom: .35em; }
+@media print {
+    .md .att.plegable.plegado > :not(.admonition-title) { display: block; }
+    .md .att.plegable > .admonition-title::before { content: none; }
+}
+
+/* Textos de enlace generados por un LLM (pegamento: introducción, transiciones y cierre) */
+.md .pegamento {
+    border-left: 3px solid var(--acento-suave, #b9c4d2); padding: .1em 0 .1em .9em; margin: 1.2em 0; color: #333; font-style: italic;
+    position: relative;
+}
+.md .pegamento p { margin: .4em 0; }
+.md .pegamento::before {
+    content: var(--t-texto-generado, "texto generado"); display: block; font-style: normal; font-size: .72em; letter-spacing: .05em;
+    font-variant: small-caps; color: #8a9fb8; margin-bottom: .1em;
+}
+
+/* Resumen de nivel 2 de un concepto, desplegable dentro de «Antes de seguir» (curso.js; Mapa/resumenes.js). El «más»
+   toma el estilo de pastilla de los desplegables del libro (newsmag2.css): aquí solo se ajusta el tamaño y el texto */
+.md details.resumen-2 { margin: .15em 0 .35em; }
+.md details.resumen-2 > summary { font-size: .82em; }
+.md .resumen-2-texto { display: block; font-size: .95em; line-height: 1.45; }
+@media print { .md details.resumen-2 > summary { display: none; } }

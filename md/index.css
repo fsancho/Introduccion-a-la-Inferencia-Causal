@@ -1,0 +1,259 @@
+/* =====================================================================
+   index.css — estilos propios de la portada del libro (index.html) y de las páginas de los cursos
+   del sistema de libros vivos (se configura para cada libro con libro.toml)
+   La portada lo carga en su CUERPO (primera línea tras <plaintext>), no en
+   la cabecera: así se aplica DESPUÉS de newsmag2.css (que carga md/tema.js)
+   y sus reglas le ganan (p. ej. #article o .md h2).
+
+   Índice
+     1. Página: fondo, márgenes y división de palabras
+     2. Temario y lecturas: rejilla de tarjetas
+     3. Títulos de sección
+     4. El curso: pestañas (input radio + label + panel)
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   1. Página
+   --------------------------------------------------------------------- */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    padding: 10px;
+    background: #fff;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    -moz-hyphens: auto;
+    -ms-hyphens: auto;
+}
+
+body#md {
+    max-width: 100%;
+}
+
+/* División de sílabas para elementos de texto */
+p, li, div, blockquote, td, th, .panel {
+    -webkit-hyphens: auto;
+    -moz-hyphens: auto;
+    -ms-hyphens: auto;
+    hyphens: auto;
+    -webkit-hyphenate-limit-before: 3;
+    -webkit-hyphenate-limit-after: 2;
+    -webkit-hyphenate-limit-lines: 2;
+    hyphenate-limit-chars: 6 3 2;
+}
+
+/* La portada no tiene notas al margen: aprovecha todo el ancho */
+#article {
+    max-width: 1200px;
+    padding-right: var(--article-padding);
+}
+
+.md h1 { margin-bottom: 0; }
+.portada-autor { text-align: center; font-size: 1.15em; margin: .5em 0 0; }
+.portada-autor a { color: #444; text-decoration: none; }
+.portada-sub { text-align: center; color: #999; font-style: italic; margin: .2em 0 1.5em; }
+
+/* La portada del libro, como una cubierta: sin la barra superior (que repetiría el título;
+   las páginas de los cursos, que también usan este CSS, la conservan) y con el título
+   grande, en la letra de la barra y en el color de acento. La clase la pone md/tema.js. */
+html.portada .md #site_header { display: none; }
+html.portada #main_header { padding-top: 0; }
+html.portada .md h1 {
+    margin-top: 1.2em;
+    font-family: "Playfair Display", serif;
+    font-weight: 900;
+    font-size: 52px;
+    line-height: 1.1;
+    color: var(--acento);
+}
+html.portada .portada-autor { margin-top: .9em; font-size: 1.25em; letter-spacing: .02em; }
+html.portada .portada-sub { margin-top: .4em; }
+
+.markdeepFooter {
+    font-size: 9px;
+    text-align: right;
+    padding-top: 8px;
+    color: #999;
+}
+
+
+/* ---------------------------------------------------------------------
+   2. Temario y lecturas: tarjetas en una rejilla de columnas
+   --------------------------------------------------------------------- */
+
+/* Introducción: una franja a todo el ancho, sobre los bloques, con sus tarjetas en fila */
+.intro-banda { margin-bottom: 1.2em; }
+.final-banda { margin: 1.4em 0 0; }
+.intro-tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 1.5em; }
+
+/* Los tres bloques en paralelo, uno por columna (se apilan en pantallas estrechas) */
+.temario { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5em; }
+@media (max-width: 900px) { .temario { grid-template-columns: 1fr; } }
+
+/* Cursos que usan el libro (portada) y la página de cada curso (Cursos/<id>/) */
+.cursos-registro { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: .55em 1.5em; }
+.cursos-registro .tarjeta { margin-bottom: 0; }
+.tarjeta .corto { font-weight: normal; color: var(--acento); font-size: .85em; margin-left: .3em; }
+.cursos-enlaces { text-align: center; margin: -1em 0 1.2em; font-size: .95em; color: #888; }
+.cursos-enlaces a { font-weight: bold; color: var(--acento); text-decoration: none; }
+.cursos-enlaces a:hover { text-decoration: underline; }
+.curso-libro { max-width: 820px; margin: 0 auto 1em; text-align: center; color: #666; font-size: .95em; }
+/* los enlaces de la cabecera de la portada y de los cursos (van en <div>, no en <p>) */
+.md :is(.curso-libro, .portada-sub) a { color: var(--color-enlace, #1d5a8e); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--color-enlace, #1d5a8e) 35%, transparent);
+    text-underline-offset: .18em; }
+.temario.temario-1 { grid-template-columns: minmax(0, 1fr); }
+.temario.temario-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bloque-nota { font-size: .8em; color: #888; font-style: italic; margin-top: .2em; }
+
+/* Recursos: las mismas tarjetas, en una rejilla que se adapta al ancho */
+.recursos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55em 1em; }
+@media (max-width: 900px) { .recursos { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } }
+.recursos .tarjeta { margin-bottom: 0; grid-template-columns: 1fr; align-content: start; }
+/* en Recursos, el icono encima del título: seis tarjetas en dos filas de tres */
+.recursos .tarjeta .num { grid-column: 1; grid-row: auto; text-align: left; margin-bottom: .2em; }
+.recursos .tarjeta .tit, .recursos .tarjeta .desc { grid-column: 1; }
+
+/* Lecturas complementarias: apéndices, en una lista compacta a dos columnas */
+.apendices-tit {
+    margin: 1.6em 0 .5em; font-size: 17px; font-variant: small-caps; letter-spacing: .04em; color: var(--acento);
+    border-bottom: 2px solid var(--acento-suave); padding-bottom: 4px;
+}
+.apendices-tit span { text-transform: none; letter-spacing: 0; color: #999; font-style: italic; font-size: 13px; margin-left: .5em; }
+.apendices { columns: 2 340px; column-gap: 2em; }
+.apendice {
+    display: grid; grid-template-columns: 1.6em 1fr auto; column-gap: .5em; align-items: baseline;
+    padding: .35em .2em; border-bottom: 1px dotted #d9d9d9; break-inside: avoid;
+    text-decoration: none !important; color: #333 !important;
+}
+.apendice:hover { background: #f4f6f9; }
+.apendice .ico { grid-column: 1; grid-row: 1 / span 2; color: color-mix(in srgb, var(--acento, #1d3a5f) 60%, white); }
+.apendice .tit { grid-column: 2; grid-row: 1; font-weight: bold; color: #222; font-size: .95em; }
+.apendice .rel { grid-column: 3; grid-row: 1; font-size: .72em; color: var(--acento); text-align: right; white-space: nowrap; }
+.apendice .desc { grid-column: 2 / span 2; grid-row: 2; font-size: .8em; color: #888; }
+/* Itinerarios recomendados en la página de un curso (md/cursos.js): la misma lista, con descripciones más largas */
+.itinerarios-recomendados { margin-top: 1.2em; }
+.itinerarios-recomendados .apendice .tit, .itinerarios-recomendados .apendice .desc { text-align: left; }
+.itinerarios-recomendados .apendice .desc { line-height: 1.45; margin-top: .15em; }
+.bloque-tit {
+    line-height: 1.4; min-height: 2.8em; display: flex; align-items: flex-end; text-align: left;
+    font-size: 17px; font-variant: small-caps; letter-spacing: .04em; color: var(--acento);
+    border-bottom: 2px solid var(--acento); padding-bottom: 4px; margin: 0 0 .6em; font-style: normal;
+}
+.tarjeta {
+    display: grid; grid-template-columns: 2.6em 1fr; grid-auto-rows: auto;
+    column-gap: .6em; padding: .55em .8em; margin-bottom: .55em;
+    background: #fff; border: 1px solid #e1e3e8; border-radius: 6px;
+    text-decoration: none !important; color: #333 !important;
+    transition: transform .15s, box-shadow .15s, border-color .15s;
+}
+.tarjeta:hover { transform: translateY(-2px); border-color: var(--acento); box-shadow: 0 6px 16px color-mix(in srgb, var(--acento, #1d3a5f) 10%, transparent); }
+.tarjeta .tit, .tarjeta .desc, .tarjeta .rel { grid-column: 2; }
+.tarjeta .num { grid-column: 1; grid-row: 1 / span 3; align-self: center; text-align: center; font-weight: bold;
+    font-size: 1.15em; color: var(--acento); }
+.tarjeta .tit { font-weight: bold; color: #222; line-height: 1.3; text-align: left; hyphens: manual; }
+.tarjeta .desc { font-size: .82em; color: #777; line-height: 1.35; text-align: left; hyphens: manual; }
+
+/* Lecturas: las mismas tarjetas, en la misma rejilla que el temario, con acento más claro */
+.lecturas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: .55em 1.5em; }
+.lecturas .tarjeta { margin-bottom: 0; background: #fafbfc; }
+.lecturas .tarjeta .num { color: color-mix(in srgb, var(--acento, #1d3a5f) 60%, white); font-size: 1.3em; }
+.tarjeta .rel { font-size: .75em; color: var(--acento); margin-top: .15em; }
+/* (en la página de un curso: las secciones que el curso quita de ese capítulo, campo «sin» de curso.json) */
+.tarjeta .sin-secciones { grid-column: 2; font-size: .75em; color: #8a5a12; margin-top: .2em; line-height: 1.3; text-align: left; }
+.lecturas-intro { text-align: center; color: #888; font-style: italic; font-size: .92em; margin: -.4em 0 1em; }
+
+
+/* ---------------------------------------------------------------------
+   3. Títulos de sección: centrados entre dos filetes
+   --------------------------------------------------------------------- */
+
+.md h2 { display: flex; align-items: center; gap: .8em; text-align: center; border: none;
+    margin: 1.8em 0 1em; font-size: 22px; color: var(--acento); }
+.md h2::before, .md h2::after { content: ""; flex: 1; border-top: 1px solid var(--acento-suave); }
+.md h2 a { color: inherit; }
+
+
+/* ---------------------------------------------------------------------
+   4. El curso: pestañas como una tarjeta grande, a todo el ancho
+      (cada pestaña: input radio oculto + label + panel)
+   --------------------------------------------------------------------- */
+
+.input {
+    position: absolute;
+    opacity: 0;
+}
+
+.label {
+    width: 100%;
+    padding: 20px 30px;
+    background: #e5e5e5;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 16px;
+    color: #7f7f7f;
+    transition: background .2s, color .2s;
+}
+.label:hover { background: #d8d8d8; }
+.label:active { background: #ccc; }
+
+.input:focus + .label {
+    box-shadow: inset 0px 0px 0px 3px var(--acento);
+    z-index: 1;
+}
+.input:checked + .label {
+    background: #fff;
+    color: #000;
+}
+
+.panel {
+    display: none;
+    padding: 20px 30px 30px;
+    background: #fff;
+}
+.input:checked + .label + .panel {
+    display: block;
+}
+
+@media (min-width: 600px) {
+    .label { width: auto; }
+    .panel { order: 99; }
+}
+
+.tab-index {
+    display: flex;
+    flex-wrap: wrap;
+    max-width: none;
+    margin: 0 auto;
+    background: #ffffff;
+    box-shadow: 0 6px 16px rgba(0,0,0,.06);
+    margin-top: .5em;
+    border: 1px solid #e1e3e8;
+    border-radius: 6px;
+    overflow: hidden;
+}
+.tab-index .label { background: #f4f4f4; padding: 14px 26px; font-size: 15px; color: #888;
+    border-bottom: 3px solid transparent; }
+.tab-index .label:hover { background: #ececec; }
+.tab-index .input:checked + .label { background: #fff; color: #222; border-bottom-color: var(--acento); }
+
+
+/* ---------------------------------------------------------------------
+   5. Móvil (pantallas estrechas)
+   --------------------------------------------------------------------- */
+
+@media (max-width: 700px) {
+    html.portada .md h1 { font-size: 36px; margin-top: .6em; }
+    /* sin los huecos de la justificación en una columna estrecha */
+    .tarjeta .tit, .tarjeta .desc, .apendice, .apendices-tit, .bloque-tit { text-align: left; }
+    /* apéndices: la etiqueta del tema, debajo del título (a su derecha no cabe) */
+    .apendice { grid-template-columns: 1.6em 1fr; }
+    .apendice .ico { grid-row: 1 / span 3; }
+    .apendice .rel { grid-column: 2; grid-row: 2; text-align: left; white-space: normal; margin-top: .1em; }
+    .apendice .desc { grid-column: 2; grid-row: 3; }
+    .apendices-tit { display: block; }
+    .apendices-tit span { display: block; margin: .2em 0 0; }
+}

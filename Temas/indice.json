@@ -1,0 +1,94 @@
+{
+ "descripcion": "El ÍNDICE del códice: partes y capítulos, en orden. La sección «Contenido» de la portada se genera desde aquí (herramientas/indice/indice.jl; en el panel, página «Contenido»).",
+ "partes": [
+  {
+   "titulo": "Prólogo",
+   "banda": true,
+   "capitulos": [
+    {
+     "carpeta": "Prologo",
+     "titulo": "Prólogo",
+     "descripcion": "Resumen del trabajo (en español y en inglés) y la notación que se usa en él.",
+     "numerado": false
+    }
+   ]
+  },
+  {
+   "titulo": "Preliminares",
+   "capitulos": [
+    {
+     "carpeta": "Introduccion",
+     "titulo": "Introducción",
+     "descripcion": "El razonamiento causal, su historia y el estado del arte; los objetivos y la estructura del trabajo.",
+     "numerado": true
+    },
+    {
+     "carpeta": "Motivacion",
+     "titulo": "Motivación",
+     "descripcion": "Por qué hace falta la inferencia causal: correlación y causalidad, la paradoja de Simpson y la escalera de Pearl.",
+     "numerado": true
+    },
+    {
+     "carpeta": "Supuestos_de_la_Inferencia_Causal",
+     "titulo": "Supuestos de la inferencia causal",
+     "descripcion": "El principio de los mecanismos independientes, las fuentes del conocimiento causal y la refutabilidad de los modelos.",
+     "numerado": true
+    }
+   ]
+  },
+  {
+   "titulo": "Desarrollo teórico",
+   "capitulos": [
+    {
+     "carpeta": "Modelos_Causales_Basados_en_Grafos",
+     "titulo": "Modelos causales basados en grafos",
+     "descripcion": "Modelos causales estructurales y redes bayesianas: d-separación, intervenciones, do-cálculo, contrafactuales y potential outcomes.",
+     "numerado": true
+    },
+    {
+     "carpeta": "Aprendizaje_de_Modelos_Causales",
+     "titulo": "Aprendizaje de modelos causales",
+     "descripcion": "Descubrimiento causal a partir de los datos: identificabilidad, los algoritmos PC y GES y el conocimiento a priori.",
+     "numerado": true
+    },
+    {
+     "carpeta": "Variables_no_Observadas",
+     "titulo": "Variables no observadas",
+     "descripcion": "Cuando no todo se observa: suficiencia causal, variables instrumentales, MAG y PAG, y el algoritmo FCI.",
+     "numerado": true
+    }
+   ]
+  },
+  {
+   "titulo": "Conclusiones",
+   "capitulos": [
+    {
+     "carpeta": "Conclusiones",
+     "titulo": "Conclusiones",
+     "descripcion": "Recapitulación del trabajo, líneas de trabajo futuro y una reflexión personal.",
+     "numerado": true
+    }
+   ]
+  },
+  {
+   "titulo": "Apéndices",
+   "banda": true,
+   "capitulos": [
+    {
+     "carpeta": "Inferencia_Causal_en_Python",
+     "titulo": "Inferencia causal en Python",
+     "descripcion": "La inferencia causal en la práctica, con las bibliotecas DoWhy y causal-learn de Python.",
+     "numerado": true,
+     "letra": "A"
+    },
+    {
+     "carpeta": "Inferencia_Causal_en_Julia",
+     "titulo": "Inferencia causal en Julia",
+     "descripcion": "La librería propia, en Julia puro, de los ejemplos del códice: qué implementa, sus funciones y en qué se diferencia de DoWhy y causal-learn.",
+     "numerado": true,
+     "letra": "B"
+    }
+   ]
+  }
+ ]
+}

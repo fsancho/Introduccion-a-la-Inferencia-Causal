@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- (los textos del mapa, en el idioma del códice: el de <html lang>, que pone aplicar.jl desde libro.toml) -->
+<script src="../md/idioma.js"></script>
+<title data-t>Mapa de conceptos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Playfair+Display&display=swap">
+<link rel="stylesheet" href="mapa.css">
+<style id="estilo-libro"></style>
+<script id="libro-datos">window.LIBRO = window.LIBRO || {clave: 'InferenciaCausal', titulo: 'Introducción a la Inferencia Causal', idioma: 'es', web: 'https://fsancho.github.io/Introduccion-a-la-Inferencia-Causal/'};</script>
+<!--
+  Mapa de conceptos: un índice dinámico y un grafo de dependencias de un curso.
+  El motor (mapa.js) es genérico: todo lo propio del libro está en el fichero de
+  datos, conceptos.json (o el que se indique con ?datos=fichero.json).
+-->
+</head>
+<body>
+<header class="cabecera">
+  <a class="volver" href="../index.html" title="Volver a la portada del libro" data-t-title>←</a>
+  <div>
+    <h1 id="titulo" data-t>Mapa de conceptos</h1>
+    <div id="subtitulo" class="subtitulo"></div>
+  </div>
+  <button id="ayuda-boton" class="boton-ligero" title="Cómo se usa" data-t-title>?</button>
+</header>
+
+<div id="ayuda" class="ayuda oculto">
+  <p data-t><strong>Cómo se usa.</strong> Cada nodo es un concepto del libro; una flecha <em>A → B</em> significa que para entender <em>B</em> hace falta <em>A</em> (discontinua: recomendable; roja: el requisito se estudia en una unidad <em>posterior</em>).</p>
+  <ul>
+    <li data-t><strong>Pasa el ratón</strong> por un concepto para ver una ficha con lo básico: nombre, tipo, dónde se explica, de qué trata, su código y cuántas dependencias tiene.</li>
+    <li data-t><strong>Pulsa</strong> un concepto para ver su descripción, dónde se explica, dónde se usa y sus requisitos. En el grafo se resaltan <span class="muestra antes">lo que necesita</span> y <span class="muestra despues">lo que depende de él</span>.</li>
+    <li data-t><strong>Al pulsar un concepto</strong> elige qué pasa:
+      <em>resaltar</em> sus relaciones en el mapa;
+      <em>enfocar</em> (lo habitual): el mapa se reduce al concepto y a sus relacionados, recolocados en capas (encima, sus requisitos; debajo, lo que depende de él, hasta la <strong>profundidad</strong> elegida), y pulsar otro lo enfoca a él;
+      o <em>explorar paso a paso</em>: se empieza solo con el concepto y se van abriendo, desde el panel de la derecha o con <strong>doble clic</strong>, sus requisitos (▲) o lo que lo necesita (▼), solo de los tipos y unidades elegidos. Cada concepto muestra cuántos le quedan por abrir (▲ 2 · ▼ 5), y el grafo se recoloca en capas con lo que se ve. Lo que buscas se añade a la exploración, y el enlace de la página la guarda.</li>
+    <li data-t>El panel de la derecha tiene tres <strong>pestañas</strong>: <em>Concepto</em> (los detalles del concepto pulsado), <em>Itinerario</em> (el actual, con su número de conceptos) y <em>Catálogo</em> (itinerarios preparados, con título y descripción: pulsa uno para cargarlo como itinerario actual, o «📖 curso» para abrir su curso). Un itinerario se comparte con su enlace («🔗 Copiar enlace», en la pestaña Itinerario) y se guarda con «💾 Guardar» en <em>Mis itinerarios</em>, en la pestaña Catálogo (solo en tu navegador). Las listas largas y los grupos de opciones de la izquierda se pliegan pulsando su título, y recuerdan cómo los dejaste.</li>
+    <li data-t>En el panel de <strong>itinerario</strong>, «📖 Ver como curso» abre el curso montado con él, y «🕸 Ver como grafo» muestra en el lienzo solo sus conceptos, en capas y numerados en orden de estudio: los que el curso estudia <em>completos</em>, con borde marcado; los que recuerda <em>en resumen</em>, claros y con borde discontinuo; los objetivos, con un halo.</li>
+    <li data-t>Para <strong>volver al mapa completo</strong>: el botón «← Mapa completo» de arriba a la izquierda o la tecla <strong>Esc</strong>. «↶ Anterior» (o «atrás» del navegador) vuelve al concepto enfocado antes.</li>
+    <li data-t><strong>Doble clic</strong> abre el capítulo por la sección en la que se explica (al explorar, abre el concepto).</li>
+    <li data-t>Con <strong>Añadir al itinerario</strong> eliges conceptos objetivo: el mapa calcula todo lo que hay que estudiar antes, en orden.</li>
+    <li data-t>Las <strong>vistas</strong> organizan el grafo por unidades, por niveles de dependencia o libremente; la rueda del ratón acerca y aleja.</li>
+    <li data-t><strong>Mi avance</strong> colorea lo que ya dominas (una pregunta suya acertada, o su tarjeta del repaso recordada) y lo que has leído; la ficha de cada concepto dice lo que te falta para entenderlo.</li>
+  </ul>
+  <p class="licencia">© 2026 Juan Baeza Ruiz-Henestrosa · <span data-t>Textos:</span> <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" rel="license">CC BY-NC-SA 4.0</a> · <span data-t>Código:</span> <a href="../LICENSE">MIT</a> · Cytoscape.js (MIT) · <a href="../LICENCIA.md" data-t>Detalles</a></p>
+  <button class="boton-ligero" id="ayuda-cerrar" data-t>Entendido</button>
+</div>
+
+<main class="disposicion">
+  <aside class="lateral">
+    <input id="buscar" type="search" placeholder="Buscar un concepto…" data-t-placeholder autocomplete="off">
+    <ul id="resultados" class="resultados"></ul>
+    <button id="opciones-boton" class="boton-ligero opciones-boton" aria-expanded="false" data-t>⚙ Opciones y unidades</button>
+
+    <details class="grupo" data-recordar="vista" open>
+      <summary class="grupo-tit" data-t>Vista</summary>
+      <div class="vistas">
+        <button data-vista="unidades" class="activa" data-t>Por unidades</button>
+        <button data-vista="niveles" data-t>Por dependencias</button>
+        <button data-vista="libre" data-t>Libre</button>
+      </div>
+      <label class="opcion"><input type="checkbox" id="ver-recomendables" checked> <span data-t>Requisitos recomendables</span></label>
+    </details>
+
+    <details class="grupo" data-recordar="modo" open>
+      <summary class="grupo-tit" data-t>Al pulsar un concepto</summary>
+      <label class="opcion" title="Se resaltan sus requisitos y lo que depende de él; el resto del mapa se queda donde está" data-t-title><input type="radio" name="modo" value="resaltar"> <span data-t>Resaltar sus relaciones</span></label>
+      <label class="opcion" title="Se ocultan los demás y sus requisitos y lo que depende de él se recolocan en capas (encima y debajo)" data-t-title><input type="radio" name="modo" value="enfocar" checked> <span data-t>Enfocar, a profundidad</span>
+        <select id="profundidad"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="0" data-t>todo</option></select></label>
+      <label class="opcion" title="Se empieza solo con el concepto y se van abriendo sus requisitos o lo que lo necesita, poco a poco" data-t-title><input type="radio" name="modo" value="explorar"> <span data-t>Explorar paso a paso</span></label>
+      <div id="filtro-explorar" class="filtro-explorar" hidden>
+        <div class="leyenda-tit" data-t>Al abrir un concepto, mostrar solo estos tipos (y solo de las unidades marcadas):</div>
+        <div id="tipos-explorar" class="tipos-explorar"></div>
+      </div>
+    </details>
+
+    <details class="grupo" data-recordar="unidades">
+      <summary class="grupo-tit"><span data-t>Unidades</span> <span id="unidades-cuenta" class="grupo-cuenta"></span></summary>
+      <div class="acciones-unidades"><a href="#" id="todas" data-t>todas</a> · <a href="#" id="ninguna" data-t>ninguna</a></div>
+      <div id="unidades"></div>
+    </details>
+
+  </aside>
+
+  <section class="lienzo-caja">
+    <div id="lienzo"></div>
+    <div id="barra-vuelta" class="barra-vuelta" hidden>
+      <button id="volver-mapa" class="boton-ligero" title="Volver al mapa completo (tecla Esc)" data-t-title data-t>← Mapa completo</button>
+      <button id="anterior" class="boton-ligero" title="Volver al concepto enfocado antes (también con «atrás» del navegador)" data-t-title data-t hidden>↶ Anterior</button>
+      <span id="barra-texto" class="barra-texto"></span>
+    </div>
+    <div class="controles">
+      <button id="ajustar" title="Ver todo" data-t-title>⤢</button>
+      <button id="limpiar" title="Quitar la selección" data-t-title>✕</button>
+    </div>
+    <div id="estado" class="estado"></div>
+    <button id="ir-detalle" class="boton-ligero ir-detalle" data-t hidden>Detalles ↓</button>
+    <details class="leyenda-lienzo" id="leyenda-caja" open>
+      <summary data-t>Leyenda</summary>
+      <div class="leyenda-tit" data-t>Tipos de concepto</div>
+      <div id="leyenda" class="leyenda"></div>
+      <div class="leyenda-tit" data-t>Dependencias</div>
+      <div class="leyenda leyenda-lineas">
+        <span><svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="#999" stroke-width="2"/></svg><span data-t>necesaria</span></span>
+        <span><svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="#999" stroke-width="2" stroke-dasharray="4 3"/></svg><span data-t>recomendable</span></span>
+        <span><svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="#cc0000" stroke-width="2"/></svg><span data-t>hacia delante</span></span>
+        <span><svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="#e69138" stroke-width="2.5"/></svg><span data-t>lo que necesita</span></span>
+        <span><svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="#3d85c6" stroke-width="2.5"/></svg><span data-t>lo que depende</span></span>
+      </div>
+    </details>
+  </section>
+
+  <aside class="panel" id="panel">
+    <div class="pestanas" role="tablist">
+      <button role="tab" data-pestana="detalle" class="activa" aria-selected="true" data-t>Concepto</button>
+      <button role="tab" data-pestana="itinerario" aria-selected="false"><span data-t>Itinerario</span> <span id="cuenta-itinerario" class="cuenta-pestana"></span></button>
+      <button role="tab" data-pestana="propuestos" aria-selected="false"><span data-t>Catálogo</span> <span id="cuenta-propuestos" class="cuenta-pestana"></span></button>
+    </div>
+    <div id="detalle" class="detalle hoja" data-hoja="detalle" role="tabpanel">
+      <p class="vacio" data-t>Pulsa un concepto del mapa (o búscalo) para ver sus detalles.</p>
+    </div>
+    <div id="itinerario" class="itinerario hoja" data-hoja="itinerario" role="tabpanel" hidden></div>
+    <div id="propuestos" class="propuestos hoja" data-hoja="propuestos" role="tabpanel" hidden></div>
+  </aside>
+</main>
+
+<script src="../md/cytoscape.min.js"></script>
+<script src="conceptos.js"></script>
+<script src="itinerario.js"></script>
+<script src="itinerarios.js"></script>
+<script src="fuentes.js"></script>
+<script src="otros_codices.js"></script>
+<!-- lo del lector (md/almacen.js, con la clave del libro de la línea libro-datos): lo acertado y su avance -->
+<script src="../md/almacen.js"></script>
+<!-- (opcional) las preguntas de autoevaluación del libro en la ficha de cada concepto -->
+<script src="../md/autoevaluacion.js"></script>
+<!-- su avance: lo leído y lo que domina, para colorear el mapa (md/avance.js) -->
+<script src="../md/avance.js"></script>
+<script src="mapa.js"></script>
+</body>
+</html>

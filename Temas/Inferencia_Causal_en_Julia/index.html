@@ -1,0 +1,246 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Inferencia causal en Julia
+
+Los ejemplos de código de este códice se muestran en dos lenguajes, en pestañas: **Python**, el del trabajo original, con las bibliotecas *DoWhy* [@dowhy; @dowhy-gcm] y *causal-learn* [@causal-learn] que presenta el apéndice [Inferencia causal en Python](../Inferencia_Causal_en_Python/index.html), y **Julia**, con bloques que se pueden ejecutar y modificar desde la propia página. Al elegir una pestaña, se elige la del mismo lenguaje en toda la página, y el navegador lo recuerda en las demás.
+
+Los bloques de Julia no usan ningún paquete externo: se apoyan en una **librería propia del códice**, escrita en Julia puro (solo con `Random`, `LinearAlgebra` y `Statistics`, que vienen con el lenguaje), que reproduce lo que hacen esas bibliotecas de Python en los ejemplos del texto. Se ha escrito así por dos razones:
+
+* **Para entender lo que se hace.** El código sigue de cerca la teoría de los capítulos: la $d$-separación se comprueba con el grafo moral ancestral, PC elimina aristas con tests de independencia y aplica las reglas de Meek, los contrafactuales se calculan con los tres pasos de abducción, acción y predicción… Cada función es corta y está comentada, y leerla es otra forma de estudiar el algoritmo.
+* **Para que el códice sea ligero.** No hay nada que instalar aparte de Julia, y los bloques se ejecutan en pocos segundos.
+
+!!!warn: No es una librería oficial
+    La librería es un recurso **didáctico**, pensado para acompañar a este texto: implementa lo que los ejemplos necesitan, en su versión más sencilla (modelos lineales y gaussianos, sobre todo), sin buscar la eficiencia ni cubrir todas las opciones de las bibliotecas de Python. Para un análisis causal real conviene usar bibliotecas mantenidas y probadas por su comunidad, como las del apéndice [Inferencia causal en Python](../Inferencia_Causal_en_Python/index.html).
+
+Este apéndice es su manual: cómo está organizada, qué funciones ofrece, cómo se corresponden con las de Python y qué conviene tener en cuenta al usarla.
+
+## Cómo se usa
+
+La librería está en la carpeta `Julia/Librerias` del códice, repartida en cinco ficheros que se cargan juntos con su fichero de entrada, `Causal.jl`:
+
+| Fichero | Qué contiene | En Python |
+|:--|:--|:--|
+| `Estadistica.jl` | Tablas de datos, regresión lineal y logística, test $Z$ de Fisher, remuestreo | *pandas*, *statsmodels*, *scikit-learn* |
+| `Grafos.jl` | DAGs, $d$-separación y criterios de identificación (puerta trasera, puerta delantera, instrumentos) | *networkx*, *DoWhy* |
+| `Efectos.jl` | Los cuatro pasos de *DoWhy*: modelizar, identificar, estimar y refutar | *DoWhy* |
+| `ModelosGenerativos.jl` | Mecanismos causales, muestras intervencionales y contrafactuales, evaluación del modelo | *DoWhy* (`gcm`) |
+| `Descubrimiento.jl` | Los algoritmos PC, GES y FCI | *causal-learn* |
+
+En un bloque de una página basta con `include("Causal.jl")` (el servidor del códice busca los ficheros en la carpeta de las librerías). Todos los bloques de una página comparten la misma sesión, así que la librería se carga una sola vez, en el primero. Desde un fichero propio, se carga con su ruta, por ejemplo `include("../Julia/Librerias/Causal.jl")`.
+
+Todas las funciones tienen su documentación: en una página, al pasar el ratón por encima de su nombre en un bloque; en la consola de Julia, con `?` delante del nombre (`?estimar_efecto`).
+
+## Datos y estadística
+
+**Las tablas de datos son `NamedTuple` de vectores**, una estructura de Julia que no necesita ningún paquete: `(Temperatura = t, Helados = h)` es una tabla con dos columnas, a las que se accede como `datos.Temperatura` o `datos[:Temperatura]`. Las variables se nombran siempre con *símbolos* (`:Temperatura`).
+
+| Función | Qué hace |
+|:--|:--|
+| `columnas(datos)`, `filas(datos)` | Los nombres de las columnas y el número de filas |
+| `mostrar_tabla(datos; cuantas = 5)` | Escribe las primeras filas |
+| `matriz(datos, nombres)` | Las columnas pedidas, como una matriz |
+| `seleccionar_filas(datos, indices)`, `seleccionar_columnas(datos, nombres)`, `con_columna(datos, nombre, valores)` | Una tabla nueva con algunas filas, algunas columnas o una columna más |
+| `regresion_lineal(datos, y, xs)` | Ajuste por mínimos cuadrados; con `resumen`, `coeficiente` y `predecir` |
+| `TestFisherZ(datos)` | Test de independencia condicional para datos gaussianos: `test(i, j, S)` da el p-valor de $X_i \perp\!\!\!\perp X_j \mid X_S$ (por número de columna) |
+| `remuestra(datos)` | Una muestra con reemplazamiento de las filas (para el *bootstrap*) |
+
+~~~~ Julia live
+include("Causal.jl")
+using Random, Statistics
+
+# El SCM lineal del ejemplo de los hurtos y los helados
+Random.seed!(42)
+n = 1000
+temperatura = 15 .+ 12 .* randn(n)
+helados = 60 .+ 2 .* temperatura .+ 5 .* randn(n)
+hurtos = 10 .+ 0.3 .* temperatura .+ 2 .* randn(n)
+datos = (Temperatura = temperatura, Helados = helados, Hurtos = hurtos)
+mostrar_tabla(datos; cuantas = 3)
+
+# Regresión de los hurtos sobre los helados, ajustando por la temperatura
+ajuste = regresion_lineal(datos, :Hurtos, [:Helados, :Temperatura])
+b = coeficiente(ajuste, :Helados)
+println("Coeficiente de Helados: ", round(b; digits = 3))
+
+# Independencia condicional (columnas: 1 Temperatura, 2 Helados, 3 Hurtos)
+test = TestFisherZ(datos)
+p_marginal = round(test(2, 3, Int[]); digits = 4)   # sin condicionar
+p_condicional = round(test(2, 3, [1]); digits = 4)  # dada la temperatura
+println("Helados ⫫ Hurtos:               p = ", p_marginal)
+println("Helados ⫫ Hurtos | Temperatura: p = ", p_condicional)
+~~~~
+
+## Grafos causales
+
+Un grafo causal se escribe con sus aristas, `DAG(:X => :Y, :Z => :Y)` («$X$ causa $Y$», «$Z$ causa $Y$»), y la construcción comprueba que no tiene ciclos. Las funciones siguen las definiciones del capítulo [Modelos causales basados en grafos](../Modelos_Causales_Basados_en_Grafos/index.html):
+
+| Función | Qué hace |
+|:--|:--|
+| `padres`, `hijos`, `ancestros`, `descendientes`, `aristas`, `orden_topologico` | La estructura del grafo |
+| `ver_grafo(g)` | Escribe cada nodo con sus padres |
+| `d_separados(g, X, Y, Z)` | Si $X$ e $Y$ están $d$-separados dado $Z$ (por el grafo moral del subgrafo ancestral) |
+| `criterio_puerta_trasera(g, x, y, Z)`, `criterio_puerta_delantera(g, x, y, M)`, `es_instrumento(g, z, x, y)` | Si un conjunto cumple el criterio |
+| `conjuntos_puerta_trasera`, `conjuntos_puerta_delantera`, `instrumentos` | Todos los conjuntos mínimos (o instrumentos) entre las variables observadas |
+| `quitar_aristas(g; salientes, entrantes)` | El grafo con las aristas quitadas (el de una intervención, o el de la puerta trasera) |
+
+~~~~ Julia live
+# Un tratamiento X con un confusor no observado U, un mediador M
+# y un instrumento Z
+g = DAG(:U => :X, :U => :Y, :X => :M, :M => :Y, :Z => :X)
+ver_grafo(g)
+
+println("¿X ⫫ Y | M?               ", d_separados(g, :X, :Y, [:M]))
+println("¿Z ⫫ Y | X?               ", d_separados(g, :Z, :Y, [:X]))
+println("¿Puerta trasera con {}?   ",
+        criterio_puerta_trasera(g, :X, :Y, Symbol[]))
+println("¿Puerta delantera con M?  ",
+        criterio_puerta_delantera(g, :X, :Y, [:M]))
+println("¿Z es un instrumento?     ", es_instrumento(g, :Z, :X, :Y))
+~~~~
+
+## Estimación de efectos (como *DoWhy*)
+
+`Efectos.jl` sigue los cuatro pasos de *DoWhy* que describe el apéndice [Inferencia causal en Python](../Inferencia_Causal_en_Python/index.html), con funciones del mismo nombre traducido:
+
+| Paso | *DoWhy* | Julia |
+|:--|:--|:--|
+| Modelizar | `CausalModel(data, treatment, outcome, graph)` | `ModeloCausal(; datos, grafo, tratamiento, resultado)` |
+| Identificar | `model.identify_effect()` | `identificar_efecto(modelo)` |
+| Estimar | `model.estimate_effect(estimand, method_name = …)` | `estimar_efecto(modelo, estimando; metodo = …)` |
+| Intervalo | `estimate.get_confidence_intervals()` | `intervalo_confianza(modelo, estimacion)` |
+| Refutar | `model.refute_estimate(estimand, estimate, method_name = …)` | `refutar_estimacion(modelo, estimando, estimacion; metodo = …)` |
+
+Las variables del grafo que no son columnas de los datos se toman como **no observadas**. La identificación busca todas las formas de identificar el efecto medio con las observadas: los conjuntos mínimos de ajuste por la puerta trasera, los de la puerta delantera y los instrumentos. Los métodos de estimación son:
+
+| Método: en Julia (`metodo =`) y en *DoWhy* | Cómo estima |
+|:--|:--|
+| `:regresion_lineal`<br><small>`backdoor.linear_regression`</small> | Coeficiente del tratamiento en la regresión del resultado sobre el tratamiento y el conjunto de ajuste |
+| `:ponderacion_propension`<br><small>`backdoor.propensity_score_weighting`</small> | Ponderación por la inversa de la probabilidad de tratamiento (IPW) |
+| `:estratificacion_propension`<br><small>`backdoor.propensity_score_stratification`</small> | Diferencia de medias en 5 estratos de la puntuación de propensión |
+| `:emparejamiento_propension`<br><small>`backdoor.propensity_score_matching`</small> | Cada caso, con el del otro grupo de propensión más cercana |
+| `:wald`<br><small>`iv.instrumental_variable`</small> | Estimador de Wald con el primer instrumento: $\mathrm{cov}(Z, Y) / \mathrm{cov}(Z, X)$ |
+| `:dos_etapas`<br><small>`iv.instrumental_variable`</small> | Mínimos cuadrados en dos etapas (2SLS) con todos los instrumentos |
+| `:puerta_delantera`<br><small>`frontdoor.two_stage_regression`</small> | Producto de las dos regresiones de la puerta delantera |
+
+Los tres métodos de propensión necesitan un tratamiento binario; la propensión se estima con una regresión logística (método de Newton). Con `significacion = true`, `estimar_efecto` añade un test de permutaciones.
+
+Los refutadores (`metodo =` en `refutar_estimacion`) son `:causa_comun_aleatoria`, `:subconjunto`, `:tratamiento_placebo` y `:causa_comun_no_observada`, como los de *DoWhy* que describe el apéndice [Inferencia causal en Python](../Inferencia_Causal_en_Python/index.html). `sensibilidad_causa_no_observada` escribe la tabla de efectos para varias fuerzas del confusor oculto. Por último, `datos_lineales` genera datos de práctica como los del conjunto de ejemplo de *DoWhy*: causas comunes `W0, W1…`, instrumentos `Z0, Z1…`, un tratamiento `v0` y un resultado `y`.
+
+~~~~ Julia live
+# Datos de práctica con un efecto causal de 10, y su grafo
+Random.seed!(0)
+datos_dw, grafo_dw = datos_lineales(efecto = 10, n = 1000)
+modelo = ModeloCausal(datos = datos_dw, grafo = grafo_dw,
+                      tratamiento = :v0, resultado = :y)
+estimando = identificar_efecto(modelo)
+
+# El mismo efecto, estimado con cada método
+for metodo in (:regresion_lineal, :ponderacion_propension,
+               :estratificacion_propension, :emparejamiento_propension,
+               :wald, :dos_etapas)
+    e = estimar_efecto(modelo, estimando; metodo)
+    println(rpad(string(metodo), 28), round(e.valor; digits = 2))
+end
+~~~~
+
+Los dos estimadores con instrumentos son los que más se alejan de 10. No tienen sesgo: repetido con muchas muestras, aciertan en promedio. Pero varían mucho de una muestra a otra, porque en estos datos los instrumentos influyen poco en el tratamiento (son *débiles*), y el de Wald, que usa uno solo, más que el de dos etapas.
+
+## Modelos generativos (como `gcm`)
+
+`ModelosGenerativos.jl` corresponde al módulo `gcm` de *DoWhy*: un modelo con un **mecanismo causal** para cada variable, con el que se generan muestras observacionales, intervencionales y contrafactuales.
+
+| `gcm` | Julia |
+|:--|:--|
+| `ProbabilisticCausalModel(…)` | `ModeloCausalProbabilistico(grafo)` |
+| `InvertibleStructuralCausalModel(…)` | `ModeloCausalEstructuralInvertible(grafo)` |
+| `EmpiricalDistribution()` | `DistribucionEmpirica()` |
+| `AdditiveNoiseModel(…)` | `RuidoAditivo(RegresorLineal())` o `RuidoAditivo(RegresorPolinomico(grado))` |
+| `ClassifierFCM(…)` | `ClasificadorLogistico()` |
+| `set_causal_mechanism(…)` | `asignar_mecanismo!(modelo, nodo, mecanismo)` |
+| `auto.assign_causal_mechanisms(…)` | `asignar_mecanismos!(modelo, datos)` |
+| `fit(…)` | `ajustar!(modelo, datos)` |
+| `interventional_samples(…)` | `muestras_intervencionales(modelo, intervenciones, n)` |
+| `counterfactual_samples(…)` | `muestras_contrafactuales(modelo, intervenciones, observados)` |
+| `evaluate_causal_model(…)` | `evaluar_modelo(modelo, datos)` |
+
+Las intervenciones son un diccionario de funciones, como en `gcm`: `Dict(:X => x -> 8)` fija $X$ (la intervención $do(X := 8)$) y `Dict(:X => x -> x + 4)` la desplaza. La elección automática de mecanismos escribe lo que elige y por qué: un nodo sin padres toma su distribución empírica, una variable binaria (en un modelo no invertible), un clasificador logístico, y las demás, ruido aditivo con el regresor (lineal o polinómico de grado 2 o 3) que menor error da en una parte de los datos apartada para probar. Los contrafactuales necesitan un modelo invertible y siguen los tres pasos del capítulo [Modelos causales basados en grafos](../Modelos_Causales_Basados_en_Grafos/index.html): abducción del ruido de cada variable, acción y predicción con el mismo ruido.
+
+~~~~ Julia live
+# Una cadena X → Y → Z, con Y = 2X + ruido y Z = 0.5Y + ruido
+Random.seed!(2)
+n = 1000
+X = randn(n)
+Y = 2 .* X .+ randn(n)
+Z = 0.5 .* Y .+ 0.3 .* randn(n)
+datos_cadena = (X = X, Y = Y, Z = Z)
+
+scm = ModeloCausalEstructuralInvertible(DAG(:X => :Y, :Y => :Z))
+asignar_mecanismos!(scm, datos_cadena)
+ajustar!(scm, datos_cadena)
+
+# ¿Qué habría pasado en las tres primeras filas si X hubiera valido
+# 1 más?
+# (Z tendría que subir 2 · 0.5 = 1)
+observados = seleccionar_filas(datos_cadena, 1:3)
+println("Observado:")
+mostrar_tabla(observados)
+println("Contrafactual:")
+contrafactuales = muestras_contrafactuales(scm, Dict(:X => x -> x + 1),
+                                          observados)
+mostrar_tabla(contrafactuales)
+~~~~
+
+## Descubrimiento causal (como *causal-learn*)
+
+`Descubrimiento.jl` contiene los tres algoritmos de los capítulos [Aprendizaje de modelos causales](../Aprendizaje_de_Modelos_Causales/index.html) y [Variables no observadas](../Variables_no_Observadas/index.html):
+
+| Función | En *causal-learn* | Devuelve |
+|:--|:--|:--|
+| `pc(datos; α = 0.05, test = TestFisherZ(datos))` | `pc(data, alpha, fisherz)` | El CPDAG |
+| `ges(datos; puntuacion = PuntuacionBIC(datos), traza = false)` | `ges(data, score_func = "local_score_BIC")` | El CPDAG |
+| `fci(datos; α = 0.05, test = TestFisherZ(datos))` | `fci(data, fisherz, alpha)` | El PAG |
+| `cpdag(dag)` | `dag2cpdag(dag)` | El CPDAG de un DAG |
+
+Los tres devuelven un **grafo mixto**, que se escribe arista a arista con una marca en cada extremo: cola (`-`), punta de flecha (`>`) o círculo (`o`, «no se sabe»). Así, `A --> B` es una arista dirigida, `A --- B` una no dirigida del CPDAG, `A o-> B` una arista de un PAG y `A <-> B` una bidirigida, que indica una causa común no observada.
+
+Para comprobar un algoritmo sin el ruido de una muestra, `TestOraculo(dag, observadas)` es un test de independencia «perfecto», que responde con la $d$-separación en el DAG verdadero. Con él, PC y FCI dan exactamente el CPDAG o el PAG de la estructura (`tabla_vacia_de(observadas)` hace las veces de los datos). Con `traza = true`, GES escribe cada inserción o borrado de aristas y el CPDAG que resulta.
+
+~~~~ Julia live
+# Un DAG con una variable oculta U, causa común de B y C
+verdadero = DAG(:A => :B, :U => :B, :U => :C, :D => :C)
+visibles = [:A, :B, :C, :D]
+oraculo = TestOraculo(verdadero, visibles)
+sin_datos = tabla_vacia_de(visibles)
+
+# FCI descubre la causa común oculta (B <-> C)
+display(fci(sin_datos; test = oraculo))
+
+# PC supone que no hay variables ocultas: la causa común no se ve,
+# y la relación entre B y C sale orientada (C --> B)
+display(pc(sin_datos; test = oraculo))
+~~~~
+
+## Qué conviene tener en cuenta
+
+**Los números no coinciden exactamente con los de Python.** Los generadores de números aleatorios son distintos, y por eso lo son las muestras de los ejemplos (los datos que el texto original no da se generan en las pestañas de Julia con un modelo parecido), los intervalos *bootstrap*, los tests de permutaciones y los refutadores. Las diferencias son pequeñas y las conclusiones, las mismas. Los métodos de propensión pueden diferir algo más, porque *DoWhy* estima la propensión con *scikit-learn*, que regulariza la regresión logística, y aquí se ajusta sin regularizar.
+
+**Solo modelos lineales y gaussianos (o casi).** El único test de independencia es el $Z$ de Fisher, la única puntuación es el BIC gaussiano y los regresores son lineales o polinómicos. Las bibliotecas de Python ofrecen tests no paramétricos (KCI, $\chi^2$…), otras puntuaciones y cualquier modelo de *scikit-learn*. Con datos discretos o relaciones muy no lineales, los resultados de la librería pueden no ser fiables.
+
+**Los algoritmos de descubrimiento, en su versión de libro.** PC usa la variante «estable» (el orden de las variables no cambia el esqueleto), orienta las v-estructuras con la unión de los conjuntos separadores y, si dos se contradicen, respeta los colisionadores ya orientados; después aplica las reglas de Meek [@meek1995orientationrules]. GES [@geschickering2003] recorre la fase hacia delante y la de hacia atrás con los operadores de inserción y borrado. FCI aplica las reglas de orientación R1–R4 y R8–R10 de Zhang [@zhang_completeness_2008], pero no R5–R7, que solo hacen falta cuando puede haber sesgo de selección.
+
+**Escala pequeña.** El código busca ser legible, no rápido: está pensado para las decenas de variables y los miles de filas de los ejemplos.
+
+**Los tests de PC y FCI trabajan con números de columna.** Un test propio es cualquier función `test(i, j, S)` que devuelva un p-valor, con `i` y `j` números de columna y `S` un vector de ellos; se pasa con `pc(datos; test = mi_test)`.
+
+## Cómo se ha comprobado
+
+Cada parte se ha comparado con la biblioteca de Python a la que sustituye, con los mismos datos:
+
+* **Estimación de efectos** (*DoWhy*): la regresión lineal, la puerta delantera y las variables instrumentales dan los mismos valores; los métodos de propensión difieren en unas décimas, por la regularización de *scikit-learn*.
+* **Contrafactuales** (`gcm`): los mismos valores.
+* **PC** (*causal-learn*): con un test oráculo, el CPDAG verdadero y el mismo grafo que *causal-learn* en 300 DAGs aleatorios; con datos, el mismo grafo en 100 muestras.
+* **GES** (*causal-learn*): el mismo grafo en 100 muestras.
+* **FCI** (*causal-learn*): con un test oráculo, el mismo PAG en 298 de 300 DAGs aleatorios (los dos restantes, por las reglas R5–R7, que aquí no se aplican); con datos, en 93 de 100 muestras (en las demás, los dos programas resuelven de forma distinta las contradicciones entre tests).
+
+## Referencias
+
+<div class="referencias" data-lecturas="elemementsofcausalinference,spirtes2000causationpredictionsearch"></div>

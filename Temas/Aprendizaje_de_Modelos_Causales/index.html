@@ -1,0 +1,341 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Aprendizaje de modelos causales
+
+En los capítulos anteriores se han presentado los fundamentos formales de la inferencia causal, incluyendo conceptos clave como las intervenciones y los contrafactuales, así como los modelos causales estructurales y propiedades esenciales como la propiedad de Markov y la condición de fidelidad. Este marco teórico proporciona el lenguaje y las herramientas necesarias para razonar de manera precisa sobre relaciones causales entre variables y hacer inferencia.
+
+En este capítulo abordaremos una cuestión central: ¿cómo reconstruir el modelo causal subyacente que gobierna el fenómeno de interés? Disponer de dicho modelo es un requisito previo para la mayoría de las tareas de inferencia causal, desde la estimación del efecto de intervenciones hasta la predicción de escenarios contrafactuales. Sin embargo, su recuperación a partir de datos y conocimiento previo es un problema complejo, que involucra tanto limitaciones estadísticas como supuestos estructurales.
+
+La presentación y el análisis que siguen se basan principalmente en [@elemementsofcausalinference], [@spirtes2000causationpredictionsearch] y [@causalinferencediscoverypython], que sintetizan los fundamentos teóricos del descubrimiento causal, describen sus principales algoritmos y muestran su implementación práctica en Python.
+
+Comenzaremos revisando las hipótesis y limitaciones inherentes al problema de descubrimiento causal. Posteriormente, presentaremos resultados de identificabilidad en el marco de modelos con ruido aditivo, que ofrecen condiciones bajo las cuales es posible recuperar la estructura causal a partir de la distribución observada. A continuación, clasificaremos las principales familias de métodos de aprendizaje de estructuras causales, sus algoritmos más representativos, los supuestos en los que se basan y un análisis crítico de sus ventajas y limitaciones. Finalmente, exploraremos diversas estrategias para incorporar conocimiento a priori a la hora de recuperar la estructura causal.
+
+## Descubrimiento causal: limitaciones e hipótesis fundamentales
+
+En primer lugar, observemos que la clase de los modelos causales estructurales es, en general, demasiado flexible: dada una distribución de probabilidad $P_{\mathbf{X}}$, pueden existir múltiples SCMs distintos capaces de generarla.
+
+!!!proposicion:#pr-non_uniqueness_graph No unicidad de la estructura causal
+    Sea $\mathbf{X} = (X_1, \dots, X_d)$ un vector aleatorio con distribución $P_{\mathbf{X}}$ que admite densidad respecto a la medida de Lebesgue, y supongamos que es markoviano respecto a un grafo $G$. Entonces, existe un SCM
+    $\mathcal{C} = (\mathbf{X},\mathbf{N},\mathbf{f})$
+    con grafo asociado $G$ que induce la distribución $P_{\mathbf{X}}$.
+
+La demostración puede consultarse en el Apéndice C.9 de [@elemementsofcausalinference]. Este resultado muestra que cualquier grafo que satisfaga la propiedad de Markov respecto a una distribución $P_{\mathbf{X}}$ admite al menos un SCM compatible que la genere.
+
+Como caso particular, se tiene el siguiente corolario:
+
+!!!corolario:#
+    Sea $P$ una distribución de probabilidad. Para cualquier DAG completo, $G$, existe un SCM, $\mathcal{C}$, con estructura causal $G$ cuya distribución inducida coincide con $P$.
+
+!!!demo
+    En un DAG completo todos los nodos son adyacentes y, por tanto, *d-conectados* ^[Es decir, no existen subconjuntos de nodos que hagan que estén *d-separados*]. Esto implica que la condición de Markov no impone restricciones sobre las independencias condicionales entre las variables, de modo que cualquier distribución de probabilidad satisface la propiedad de Markov respecto a $G$.
+
+De estas observaciones se deduce la necesidad de hipótesis adicionales para obtener resultados de identificabilidad no triviales. Estas hipótesis suelen abordarse por dos vías: (i) acotar la clase funcional de las asignaciones estructurales del SCM y las distribuciones de las variables exógenas y, (ii) asumir propiedades específicas de la distribución observada con respecto al grafo subyacente. La primera vía se tratará en la siguiente sección mediante la restricción a modelos con ruido aditivo y ciertas hipótesis distribucionales adicionales que permiten identificar el grafo causal a partir de la distribución observacional. En esta sección, nos centraremos en la segunda vía, que es común a la mayoría de los métodos de inferencia causal y requiere suposiciones sobre la distribución para lograr identificabilidad.
+
+La primera de estas propiedades es la **propiedad de Markov**, discutida en el capítulo anterior, que garantiza que el grafo subyacente respeta las relaciones de dependencia observadas entre las variables. En el contexto del descubrimiento causal, aplicamos esta propiedad en sentido inverso: partimos de la distribución y buscamos inferir un grafo que refleje las independencias condicionales presentes. Por ello, la mayoría de los algoritmos asumen además la **fidelidad**, que garantiza que no existen cancelaciones entre caminos causales en el grafo subyacente (véase el Ejemplo [5](../Modelos_Causales_Basados_en_Grafos/index.html#mdp-ex-fidelity_violation)).
+
+Bajo las hipótesis de fidelidad y la propiedad de Markov, la clase de equivalencia de Markov de un grafo $G_0$ está representada por un grafo acíclico parcialmente dirigido completado (CPDAG, véase la Subsección [Propiedad de Markov](../Modelos_Causales_Basados_en_Grafos/index.html#propiedades_de_los_modelos_basados_en_grafos/propiedad_de_markov)), el cual es identificable a partir de $P_{\mathbf{X}}$. Formalmente:
+
+!!!lema:# Identificabilidad de la clase de equivalencia de Markov
+    Supongamos que $P_{\mathbf{X}}$ es markoviana y fiel respecto de $G_0$. Entonces, para cada grafo $G \in \mathrm{CPDAG}(G_0)$ existe un SCM que induce $P_{\mathbf{X}}$, y no existe ningún grafo $G \notin \mathrm{CPDAG}(G_0)$ respecto al cual $P_{\mathbf{X}}$ sea markoviana y fiel.
+
+!!!demo
+    La primera afirmación se deduce de la Proposición [[##pr-non_uniqueness_graph]], y la segunda de la definición de equivalencia de Markov (Definición [17](../Modelos_Causales_Basados_en_Grafos/index.html#mdp-def-markov)).
+
+Los métodos basados en independencias asumen la propiedad de markovianidad y fidelidad, estimando así la clase de equivalencia de Markov correspondiente. Además, en nuestro marco de inferencia asumiremos dos propiedades adicionales: que el grafo causal es **acíclico**, y que no existen variables de confusión ocultas, lo que se conoce como **suficiencia causal** (la definiremos formalmente en el capítulo [Variables no observadas](../Variables_no_Observadas/index.html#mdp-def-causal_sufficiency)).
+
+En algunos casos, la fidelidad estricta puede ser problemática, por ejemplo, debido al error de muestreo o a cancelaciones de efectos a través de distintos caminos. En tales situaciones se puede relajar la fidelidad recurriendo a la **minimalidad causal**, que establece que el grafo estimado es el más simple que satisface la propiedad de Markov con respecto a la distribución observada (Definición [21](../Modelos_Causales_Basados_en_Grafos/index.html#mdp-def-causal_minimality)). Esta hipótesis resulta natural, pues busca la explicación más parsimoniosa del fenómeno observado.
+
+## Resultados de identificabilidad en ANMs
+
+Hemos visto en la Proposición [[##pr-non_uniqueness_graph]] que, en general, el grafo causal no es recuperable a partir de la distribución conjunta de probabilidad. Incluso bajo la hipótesis de fidelidad, en muchos casos solo el CPDAG puede ser identificable. Sin embargo, bajo supuestos distribucionales adicionales, existen resultados no triviales de identificabilidad estructural.
+
+Nos centraremos en una clase particular de SCM, los modelos de ruido aditivo, ya que en esta clase la mayoría de los SCMs son identificables a partir de la distribución observacional.
+
+!!!def:# Modelos de ruido aditivo
+    Diremos que un modelo causal estructural, $\mathcal{C}$, es un **modelo de ruido aditivo** (ANM) si sus asignaciones estructurales son de la forma
+
+    $$ X_j := f_j(\mathbf{PA}_j) + N_j, \quad j = 1, \dots, m $$
+
+    donde $\mathbf{PA}_j$ denota el conjunto de padres de $X_j$. Supondremos además que las funciones $f_j$ son diferenciables y que las variables de ruido $N_j$ poseen densidad estrictamente positiva y son mutuamente independientes.
+
+Dentro de los modelos de ruido aditivo se distinguen dos tipos que aparecen con frecuencia en la literatura: los **modelos aditivos causales (CAM)** y los **modelos lineales no gaussianos (LiNGAM)**. Los CAM corresponden a un caso particular de ANM con ruido gaussiano en el que cada variable es una suma de funciones no lineales de sus padres, mientras que los LiNGAM se caracterizan por relaciones lineales entre las variables pero con variables de ruido no gaussianas.
+
+!!!def:# CAM y LiNGAM
+    Dado un SCM $\mathcal{C}=(\mathbf{X},\mathbf{N},\mathbf{f})$, se definen dos tipos particulares de ANM:
+
+    - **Modelo aditivo causal (CAM):**
+
+      $$ X_j := \sum_{k \in \mathbf{PA}_j} f_{jk}(X_k) + N_j, \quad j = 1, \dots, m $$
+
+          donde $N_j \sim N(0, \sigma_j)$ y las funciones $f_{jk}$ son no lineales.
+    - **Modelo lineal no gaussiano (LiNGAM):**
+
+      $$ X_j := \sum_{k \in \mathbf{PA}_j} \beta_{jk} X_k + N_j, \quad j = 1, \dots, m $$
+
+          con $N_j$ variables de ruido no gaussianas y mutuamente independientes.
+
+En la Tabla [[##tab-tipos_asignacion]] se resumen los principales resultados de identificabilidad para distintos tipos de asignaciones estructurales dentro de los modelos de ruido aditivo. En muchos casos, para lograr la identificabilidad es necesario asumir propiedades adicionales de las funciones estructurales, como un cierto grado de diferenciabilidad o condiciones específicas de no linealidad. Por ejemplo, en los CAMs se requiere que las funciones sean al menos tres veces diferenciables. El lector interesado puede consultar [@elemementsofcausalinference] para conocer las condiciones precisas que garantizan la identificabilidad en cada modelo. Además, algunos métodos concretos de descubrimiento causal tienen condiciones específicas sobre la diferenciabilidad de las funciones estructurales para asegurar la convergencia de los algoritmos de estimación.
+
+| **Tipo de asignación**<br>**estructural** | **Condición**<br>**sobre funciones** | **Identificabilidad**<br>**del DAG** |
+|:--|:--|:--|
+| SCM general: | — | No |
+| $X_j := f_j(\mathbf{X}_{\mathbf{PA}_j}, N_j)$ |  |  |
+| ANM: | no lineal | Sí |
+| $X_j := f_j(\mathbf{X}_{\mathbf{PA}_j}) + N_j$ |  |  |
+| CAM: | no lineal | Sí |
+| $X_j := \sum_{k \in \mathbf{PA}_j} f_{jk}(X_k) + N_j$ |  |  |
+| Lineal Gaussiano: | lineal | No |
+| $X_j := \sum_{k \in \mathbf{PA}_j} \beta_{jk} X_k + N_j$ |  |  |
+| Lineal Gaussiano, igual varianza de las $N_j$: | lineal | Sí |
+| $X_j := \sum_{k \in \mathbf{PA}_j} \beta_{jk} X_k + N_j$ |  |  |
+| LiNGAM | lineal | Sí |
+| $X_j := \sum_{k \in \mathbf{PA}_j} \beta_{jk} X_k + N_j$ |  |  |
+[Tabla [tab-tipos_asignacion]: Tipos de asignación estructural con condiciones para la identificabilidad del DAG. Fuente: [@elemementsofcausalinference]]
+
+La idea fundamental detrás de los resultados de identificabilidad presentados en la tabla anterior es la siguiente:
+
+- En modelos lineales gaussianos, la simetría de la regresión en ambos sentidos mantiene la normalidad de los residuos, lo que impide determinar la dirección causal únicamente a partir de la distribución observacional.
+- La introducción de no linealidad o de ruido no gaussiano rompe esta simetría, permitiendo que el DAG sea identificable. Esta idea subyace en los modelos ANM no lineales y LiNGAM [@causalinferencediscoverypython].
+- En modelos lineales gaussianos, la condición adicional de igualdad de varianzas de los errores genera una asimetría suficiente para que la dirección del efecto causal pueda ser identificada.
+
+En general, estos resultados muestran que imponer restricciones funcionales y estructurales —como linealidad, no linealidad o independencia del ruido— es clave para lograr la identificabilidad a partir de datos observacionales.
+
+## Métodos de descubrimiento causal
+
+### Métodos basados en independencia
+
+Los métodos basados en independencia condicional constituyen una de las aproximaciones clásicas para la recuperación de la estructura causal a partir de datos observacionales. La idea central es que la estructura causal subyacente puede representarse mediante un DAG, en el cual las relaciones causales se traducen en patrones de dependencia e independencia estadísticas entre las variables.
+
+Estos métodos, también denominados métodos basados en restricciones, se basan en las relaciones de independencias condicionales impuestas por la distribución de los datos. La estrategia consiste en explotar las propiedades distintivas de las tres configuraciones estructurales elementales: cadenas ($A \rightarrow B \rightarrow C$), bifurcaciones ($A \leftarrow B \rightarrow C$) e inmoralidades ($A \rightarrow B \leftarrow C$), véase el Ejemplo [1](../Modelos_Causales_Basados_en_Grafos/index.html#mdp-ex-structures). Para las cadenas y bifurcaciones, la independencia condicional entre los extremos se verifica al condicionar sobre la variable central; en cambio, en una inmoralidad, condicionar sobre la variable central (colisionador) genera dependencia entre los extremos, rompiendo la independencia original.
+
+Estos métodos asumen que la distribución de probabilidad subyacente satisface la *propiedad de Markov* y la *condición de fidelidad* respecto al DAG causal. Bajo estas hipótesis, es posible recuperar al menos el *CPDAG* correspondiente, es decir, el conjunto de grafos equivalentes bajo independencias condicionales.
+
+#### Idea general
+
+El procedimiento típico de los métodos basados en independencia puede resumirse en dos etapas:
+
+1. **Estimación del esqueleto del grafo:** se determinan las adyacencias entre variables a partir de pruebas de independencia condicional. En particular, el Lema 1 de [@vermapearl1991] establece que si dos variables son siempre dependientes, independientemente del conjunto de variables sobre el que se condicione (*unseparable*), deben ser adyacentes en el grafo.
+2. **Orientación de aristas:** una vez estimado el esqueleto, se orientan primero las inmoralidades (según el Lema [1](../Modelos_Causales_Basados_en_Grafos/index.html#mdp-lem-markov_eq)), y posteriormente se aplican reglas de propagación de orientaciones, como las *Meek's orientation rules* [@meek1995orientationrules], para orientar las demás aristas que puedan ser determinadas sin ambigüedad.
+
+#### Algoritmo PC
+
+Como ejemplo representativo se presenta el **algoritmo PC** [@spirtes2000causationpredictionsearch] para reconstruir la estructura causal a partir de datos observacionales. El nombre proviene de los creadores Peter (Spirtes) y Clark (Glymour), y hace referencia a su predecesor, el algoritmo **IC** [@vermapearl1991] propuesto por Verma y Pearl en 1990.
+
+A continuación, se presenta una descripción del algoritmo en forma de pseudocódigo, resaltando sus principales fases y la lógica general de su funcionamiento:
+
+!!!alg:#alg-pc Algoritmo PC
+    **Entrada:** Datos sobre un conjunto de variables observadas $\mathbf{O}$; un procedimiento consistente de test de independencia condicional.<br>
+    **Salida:** Un CPDAG que representa la clase de equivalencia de DAGs compatible con las independencias detectadas en los datos.
+
+    **1. Inicialización:** <br>
+    Construir el grafo completo no dirigido $G$ sobre $\mathbf{O}$.
+
+    **2. Eliminación de aristas:** <br>
+    **para cada** par $(X,Y)$ de variables en $\mathbf{O}$ **hacer**<br>
+    &emsp;&emsp;Buscar subconjuntos $S \subseteq \mathrm{Adj}(X)$ (vecinos de $X$), de tamaño creciente, tales que $X \perp\!\!\!\perp Y \mid S$.<br>
+    &emsp;&emsp;**si** se encuentra un conjunto separador $S$ **entonces**<br>
+    &emsp;&emsp;&emsp;&emsp;Eliminar la arista $X - Y$ de $G$.<br>
+    &emsp;&emsp;&emsp;&emsp;Registrar $S$ como conjunto separador de $(X,Y)$.
+
+    **3. Identificación de v-estructuras:** <br>
+    **para cada** triple $X - Z - Y$ tal que $X$ y $Y$ no están conectados **hacer**<br>
+    &emsp;&emsp;**si** $Z \notin \mathrm{SepSet}(X,Y)$ **entonces**<br>
+    &emsp;&emsp;&emsp;&emsp;Orientar como v-estructura: $X \to Z \leftarrow Y$.
+
+    **4. Orientación adicional:** <br>
+    Aplicar de forma iterativa las *reglas de orientación de Meek* para:
+
+    - Mantener la aciclicidad del grafo.
+    - Evitar la creación de v-estructuras no justificadas.
+    - Orientar todas las aristas cuya orientación se deduzca lógicamente.
+
+    **5. Salida:** <br>
+    El grafo resultante es un CPDAG que representa la clase de equivalencia de DAGs consistente con las independencias condicionales detectadas.
+
+!!!observacion:# Comentarios sobre el algoritmo PC:
+    - En la fase de **eliminación de aristas**, se comienza eliminando las aristas entre pares de variables que resulten independientes incondicionalmente (es decir, separadas por el conjunto vacío $\emptyset$). Luego, de manera iterativa, se prueban conjuntos condicionantes de mayor tamaño hasta encontrar un conjunto $S$ tal que $X \perp\!\!\!\perp Y \mid S$. Para cada par de variables $(X,Y)$ que resulte separable, se construye el **SepSet**$(X,Y)$, que contiene al conjunto de variables que logra separar condicionalmente a $X$ e $Y$.
+    - Dado que el número de subconjuntos posibles que podrían separar a dos variables crece de forma exponencial con el tamaño del grafo, la búsqueda se restringe a los nodos adyacentes a $X$ y $Y$ en el grafo actual. Bajo el supuesto de **suficiencia causal** y ausencia de variables ocultas, esta restricción es suficiente para garantizar que el algoritmo detecte correctamente las independencias condicionales [@spirtes2000causationpredictionsearch].
+    - Tras la construcción del esqueleto y del conjunto de separadores, se aplican reglas de propagación para orientar otras aristas sin ambigüedad. Por ejemplo, una estructura del tipo $A \to B - C$, donde $A$ y $C$ no son adyacentes, se orienta como $A \to B \to C$. Estas reglas permiten inferir orientaciones adicionales sin crear ciclos ni nuevas v-estructuras. Un ejemplo de estas reglas lo constituyen las reglas de orientación de Meek [@meek1995orientationrules].
+
+El algoritmo PC es **consistente**, es decir, en el límite de una muestra infinita converge al CPDAG real en probabilidad, bajo los supuestos de la propiedad de Markov y fidelidad y empleando test de independencia consistentes. Entre sus variantes se encuentra *PC-stable*, que mejora la estabilidad frente al orden de procesamiento de las variables, así como extensiones diseñadas para datos categóricos, en las que se emplean pruebas de independencia como la $\chi^2$. Otros algoritmos basados en independencia incluyen *IC*, *SGS* y *FCI* (*Fast Causal Inference*), siendo este último capaz de manejar la presencia de variables latentes [@spirtes2000causationpredictionsearch].
+
+Es posible también formular la recuperación de DAGs dentro del marco de los métodos basados en independencia como un problema de satisfacibilidad booleana (SAT) [@pmlr-v9-triantafillou10a], pudiendo así hacer uso de la potencia de los solvers modernos. A pesar de que el problema SAT es conocido por ser NP-completo [@cook-levin-theorem], en la práctica existen algoritmos heurísticos capaces de resolver instancias con millones de variables, lo que podría hacer viable su uso en problemas de aprendizaje causal a gran escala.
+
+!!!ejemplo:#ex-pc_consistency Consistencia del algoritmo PC
+    El objetivo de este ejemplo es ilustrar cómo el algoritmo PC converge al CPDAG correcto a medida que aumenta el tamaño muestral. En la Figura [[##fig-ex_pc_all]] (a) se muestra la estructura causal real de un SCM lineal gaussiano con coeficientes aleatorios que satisface la fidelidad. A continuación, se emplea el algoritmo PC con el test Z de Fisher para estimar la estructura causal para distintos tamaños muestrales $n\in\{1000, 10000, 50000, 100000\}$. Se observa que para un tamaño muestral de $1000$ (b), la estimación del esqueleto es muy pobre y hay muchas violaciones del orden causal del grafo original. Para $n=10000$ (c), la estimación del esqueleto mejora —aunque hay aristas faltantes, como $(X_2,X_9)$, y sobrantes, como $(X_0,X_6)$— y aún se producen algunas violaciones del orden causal real. Ya para $n=50000$ (d), tan solo falta una arista en el esqueleto $(X_0,X_5)$, lo que provoca que también aparezca indeterminada la dirección de la arista $(X_1,X_5)$, y ya no hay errores en el orden causal. Con $n=100000$, la estimación es perfecta ^[El código empleado para aplicar el algoritmo PC sobre los datos y generar cada uno de los grafos de la Figura [[##fig-ex_pc_all]] se muestra en la Sección [Métodos basados en restricciones](../Inferencia_Causal_en_Python/index.html#descubrimiento_causal_con_causallearn/m%C3%A9todos_basados_en_restricciones) del apéndice]. Nótese que la orientación de la arista $(X_1,X_3)$ no es identificable empleando tests de independencia, ya que ambas direcciones dan lugar a DAGs equivalentes: no generan inmoralidades y el esqueleto permanece igual (Lema [1](../Modelos_Causales_Basados_en_Grafos/index.html#mdp-lem-markov_eq)).
+
+![](img/ex_pc_real.png width=20%) ![](img/ex_pc_1k.png width=10%) ![](img/ex_pc_10k.png width=14%) ![](img/ex_pc_50k.png width=20%) ![Figura [fig-ex_pc_all]: (a) Real; (b) $n=1000$; (c) $n=10000$; (d) $n=50000$; (e) $n=100000$. Comparación de la estructura causal real con el CPDAG estimado empleando el algoritmo PC y el test Z de Fisher para distintos tamaños muestrales *n*.](img/ex_pc_100k.png width=20%)
+
+#### Tests de independencia condicional
+
+Los métodos de aprendizaje causal basados en independencia se apoyan en la evaluación sistemática de relaciones de independencia (condicional) entre variables aleatorias. En la práctica, para determinar a partir de una muestra si dos variables son (condicionalmente) independientes se recurre a *test de independencia (condicional)*. La idea de estos test es realizar un contraste de hipótesis teniendo como hipótesis nula la independencia (condicional) entre las variables y emplear un estadístico de contraste adecuado para rechazar o no dicha hipótesis. Por tanto, la diferencia entre seleccionar un test u otro será el estadístico empleado en el contraste y su elección vendrá dada, principalmente, por la naturaleza de las variables (continuas, discretas, mixtas) y el tamaño muestral disponible.
+
+Entre los tests más utilizados destacan los siguientes:
+
+**Test de chi-cuadrado.**
+Empleados en variables categóricas. A partir de una tabla de contingencia, se comparan las frecuencias observadas $O_{ij}$ con las frecuencias esperadas bajo independencia $E_{ij}$. El estadístico se define como
+
+$$ \chi^2 = \sum_{i}\sum_{j} \frac{(O_{ij} - E_{ij})^2}{E_{ij}} $$
+
+el cual, bajo la hipótesis nula de independencia, sigue asintóticamente una distribución $\chi^2$ con grados de libertad $(r-1)(c-1)$, donde $r$ y $c$ corresponden al número de categorías de cada variable.
+
+En el caso de independencia condicional, se construyen tablas de contingencia separadas para cada una de las $k$ configuraciones posibles del conjunto de variables de control $Z$. Para cada configuración se calcula el estadístico $\chi^2$ apenas descrito y, posteriormente, se suman todos los valores parciales. De este modo, el estadístico total sigue asintóticamente una distribución $\chi^2$ con grados de libertad $k(r-1)(c-1)$.
+
+**Test G$^2$ (*likelihood ratio test*).**
+Alternativa al $\chi^2$, también basado en tablas de contingencia. Se fundamenta en la razón de verosimilitudes entre el modelo saturado y el modelo restringido de independencia. El estadístico es
+
+$$ G^2 = 2 \sum_{i}\sum_{j} O_{ij} \, \ln \left(\frac{O_{ij}}{E_{ij}}\right) $$
+
+que bajo la hipótesis nula sigue igualmente una distribución $\chi^2$ con los mismos grados de libertad. Para el caso de independencia condicional, se adapta de la misma forma que en el caso anterior.
+
+**Correlación parcial y test Z de Fisher.**
+Apropiado para variables continuas que cumplen el supuesto de normalidad multivariante. La correlación parcial $\rho_{XY\mid Z}$ mide la relación lineal entre $X$ e $Y$ controlando por un conjunto de variables $Z$. El estadístico de contraste se obtiene mediante la transformación de Fisher:
+
+$$ Z = \frac{1}{2} \ln\left(\frac{1+\hat{\rho}_{XY\mid Z}}{1-\hat{\rho}_{XY\mid Z}}\right) \cdot \sqrt{n - |Z| - 3} $$
+
+donde $\hat{\rho}_{XY\mid Z}$ es la correlación parcial estimada, $n$ el tamaño muestral y $|Z|$ el número de variables condicionantes. Bajo la hipótesis nula de independencia condicional, $Z$ se distribuye asintóticamente como una normal estándar.
+
+**Otros tests.**
+
+- **Información mutua**: cuantifica la dependencia entre variables en términos de teoría de la información, midiendo la reducción de incertidumbre de una variable dado el conocimiento de otra. Para variables discretas, resulta equivalente al test G$^2$.
+- **Métodos no paramétricos basados en kernels**: como el *Hilbert-Schmidt independence criterion* (HSIC) y el *kernel conditional independence test* (KCIT), que permiten detectar dependencias de forma flexible en datos continuos relajando los supuestos de distribucionales. Más costosos computacionalmente.
+- **Test exacto de Fisher**: aplicables en tablas de contingencia de baja dimensión y muestras pequeñas, aunque su escalabilidad es limitada.
+
+En la práctica, los algoritmos de descubrimiento causal suelen integrar una de estas pruebas como módulo central, de modo que las propiedades estadísticas del test (consistencia, potencia, supuestos de distribución) influyen directamente en la calidad de la estructura causal inferida. Por ello, la selección del test de independencia debe alinearse con la naturaleza de los datos y las hipótesis asumidas en el análisis.
+
+#### Ventajas y limitaciones
+
+Los métodos basados en pruebas de independencia presentan una fundamentación teórica sólida, lo que garantiza la validez de las inferencias causales bajo las hipótesis asumidas, y ofrecen un grado razonable de interpretabilidad. Una de sus principales fortalezas es que permiten identificar relaciones causales sin necesidad de especificar de manera explícita los modelos funcionales subyacentes. Además, son flexibles respecto al tipo de datos, ya que pueden adaptarse mediante pruebas de independencia apropiadas para variables continuas, discretas o mixtas.
+
+Entre sus limitaciones, se encuentra la necesidad de disponer de tamaños muestrales relativamente grandes para que las pruebas de independencia sean fiables. Estos métodos también son sensibles a la presencia de variables latentes no observadas, salvo que se empleen procedimientos específicos como FCI para abordar este problema. Finalmente, su coste computacional puede ser elevado en problemas de alta dimensión, debido a la gran cantidad de pruebas condicionales de independencia que deben realizarse.
+
+### Métodos basados en puntuación y búsqueda
+
+Los métodos basados en puntuación y búsqueda constituyen otra aproximación ampliamente utilizada para inferir la estructura causal a partir de datos observacionales. A diferencia de los métodos basados en independencia condicional, que se apoyan en pruebas estadísticas para determinar la ausencia o presencia de relaciones, estos métodos buscan directamente la estructura causal que optimiza una función de puntuación que cuantifica la calidad del modelo.
+
+#### Idea general
+
+El enfoque consiste en definir una función de puntuación $S(G \mid \mathbf{X})$ que evalúe la adecuación de un grafo causal candidato $G$ respecto a los datos observados $\mathbf{X}$. Esta función puede reflejar, por ejemplo, la probabilidad de los datos dados el modelo (verosimilitud), penalizada por la complejidad del grafo para evitar sobreajuste. Formalmente, se busca resolver
+
+$$ G^* = \arg\max_{G \in \mathcal{G}} S(G \mid \mathbf{X}) \tag{8} $$
+
+donde $\mathcal{G}$ es el conjunto de DAGs posibles sobre las variables observadas. El problema se reduce así a encontrar el grafo (o la clase de grafos) que maximiza la puntuación definida.
+
+#### Funciones de puntuación
+
+Algunas funciones de puntuación ampliamente utilizadas son:
+
+- ***Log-verosimilitud* (penalizada):** Se parte del estimador de máxima verosimilitud $\hat\theta$ de $\theta$ para construir, por ejemplo, el *Bayesian information criterion* (BIC), que combina la log-verosimilitud del modelo con un término de penalización proporcional al número de parámetros:
+
+  $$ \text{BIC}(G \mid \mathbf{X}) = \log P(\mathbf{X} \mid \hat\theta, G) - \frac{k}{2} \log n $$
+
+      donde $\log P(\mathbf{X} \mid \hat\theta, G)$ es la log-verosimilitud, $k$ es el número de parámetros del modelo y $n$ el tamaño de la muestra.
+
+      Además, Schwarz [@schwarz1978] demostró que el BIC es un criterio consistente para la selección de modelos, lo que significa que, cuando el tamaño de la muestra tiende a infinito, la probabilidad de que este criterio identifique el modelo verdadero tiende a uno.
+- **Funciones de puntuación bayesianas:** Se parte de distribuciones a priori de los grafos, $p_{pr}(G)$, y los parámetros, $p_{pr}(\theta)$. La función de puntuación se define entonces como el log-posterior:
+
+  $$ S(G\mid \mathbf{X}) :=  \log P(G \mid  \mathbf{X}) \propto \log p_{pr}(G) + \log p( \mathbf{X} \mid G) $$
+
+  donde la verosimilitud marginal se calcula como
+
+  $$ p( \mathbf{X} \mid G) = \int_{\theta \in \Theta} p( \mathbf{X} \mid G, \theta)\, p_{pr}(\theta \mid G)\, d\theta $$
+
+  El estimador resultante $\hat{G}$ se corresponde con la moda de la distribución posterior (MAP), aunque también puede considerarse la distribución completa para obtener, por ejemplo, probabilidades de existencia de aristas específicas.
+
+  En el caso de variables discretas, suele asumirse que cada variable sigue una distribución multinomial condicionada a sus padres, con un prior de Dirichlet sobre los parámetros. Esto conduce a la puntuación *Bayesian Dirichlet* (BD). Para asegurar consistencia con la equivalencia de Markov, el BD se adapta a la puntuación *Bayesian Dirichlet equivalence* (BDe) [@elemementsofcausalinference]. Si se asume una apriori uniforme, se obtiene la puntuación *Bayesian Dirichlet equivalent uniform* (BDeu).
+
+#### Técnicas de búsqueda voraz
+
+El espacio de búsqueda de todos los DAGs crece de manera superexponencial con el número de variables, lo que hace inviable explorar exhaustivamente todas las estructuras para resolver la Ecuación 8. Por ello, los algoritmos de búsqueda voraz (*greedy search*) resultan especialmente útiles: en cada iteración se parte de un grafo candidato y se evalúa un conjunto de grafos vecinos, definidos típicamente como aquellos que se obtienen mediante la adición, eliminación o inversión de una arista. Se selecciona como nuevo candidato el grafo con la mejor puntuación, y el procedimiento termina cuando ningún vecino supera al candidato actual, lo que puede conducir a un óptimo local.
+
+En el contexto de modelos lineales gaussianos, los grafos equivalentes de Markov son indistinguibles estadísticamente (véase la Tabla [[##tab-tipos_asignacion]]), por lo que resulta conveniente redefinir el espacio de búsqueda en términos de clases de equivalencia de Markov en lugar de DAGs individuales. Esta es la estrategia en la que se basa el algoritmo *greedy equivalence search* (GES), que permite explorar eficientemente el espacio de estructuras equivalentes y garantiza la identificación asintótica de la estructura óptima bajo ciertas condiciones.
+
+#### Algoritmo GES
+
+El **algoritmo GES** (*greedy equivalence search*) [@meek1997; @geschickering2003] es un algoritmo representativo de este enfoque que combina búsqueda voraz con la noción de equivalencia de Markov. A continuación, se describe su funcionamiento en forma de pseudocódigo:
+
+!!!alg:#alg-ges Algoritmo GES
+    **Entrada:** Datos sobre un conjunto de variables $\mathbf{O}$; un criterio de puntuación consistente (e.g., BIC, BDeu).<br>
+    **Salida:** Un CPDAG que representa la estructura causal aprendida.
+
+    **1. Inicialización:** <br>
+    Comenzar con el grafo vacío $G$ (sin aristas) definido sobre $\mathbf{O}$.
+
+    **2. Fase hacia adelante:** <br>
+    **repetir**<br>
+    &emsp;&emsp;Considerar todas las **aristas posibles a añadir** al CPDAG actual, manteniendo la aciclicidad y consistencia con la clase de equivalencia.<br>
+    &emsp;&emsp;Para cada arista candidata, calcular el cambio en la puntuación global al añadirla.<br>
+    &emsp;&emsp;**si** existe una arista cuya adición mejora la puntuación **entonces**<br>
+    &emsp;&emsp;&emsp;&emsp;Añadir al grafo la arista que produzca la **mayor mejora** de la puntuación.<br>
+    &emsp;&emsp;&emsp;&emsp;Actualizar el CPDAG para reflejar la nueva clase de equivalencia.<br>
+    **hasta que** no se puede mejorar la puntuación
+
+    **3. Fase hacia atrás:** <br>
+    **repetir**<br>
+    &emsp;&emsp;Considerar todas las **aristas posibles a eliminar** del CPDAG actual.<br>
+    &emsp;&emsp;Para cada eliminación candidata, calcular el cambio en la puntuación global al eliminarla.<br>
+    &emsp;&emsp;**si** existe una eliminación que mejora la puntuación **entonces**<br>
+    &emsp;&emsp;&emsp;&emsp;Eliminar la arista que produzca la **mayor mejora**.<br>
+    &emsp;&emsp;&emsp;&emsp;Actualizar el CPDAG para reflejar la nueva clase de equivalencia.<br>
+    **hasta que** no se puede mejorar la puntuación
+
+    **4. Salida:** <br>
+    Devolver el CPDAG resultante, que corresponde al grafo con la mayor puntuación alcanzada tras ambas fases.
+
+Como puede verse, ambas fases del algoritmo se ejecutan de manera voraz, de ahí su nombre. El resultado final es un CPDAG, que representa una clase de equivalencia de Markov de DAGs consistentes con los datos observados. El algoritmo GES es **consistente** bajo los supuestos de la propiedad de Markov y de fidelidad, siempre que se usen funciones de puntuación consistentes.
+
+!!!ejemplo:# Consistencia del algoritmo GES
+    De manera análoga al Ejemplo [[##ex-pc_consistency]], podemos ilustrar la consistencia del algoritmo GES empleando la función de puntuación BIC, también consistente. Se utilizará el mismo conjunto de datos que en el ejemplo citado, generado a partir de un SCM lineal gaussiano con coeficientes aleatorios que satisface la hipótesis de fidelidad. En la Figura [[##fig-ex_ges_all]] se muestran tanto la estructura causal real (a) como las estimaciones obtenidas con GES y BIC para distintos tamaños muestrales $n\in\{1000, 10000, 50000, 100000\}$. Las estimaciones con tamaños muestrales reducidos, $n=1000$ (b) o $n=10000$ (c), son muy pobres: sobrestiman el número de aristas y no respetan el orden causal del grafo real. Sin embargo, con $n=50000$ (d) se obtiene el CPDAG correcto ^[El código empleado para aplicar el algoritmo GES sobre los datos y generar cada uno de los grafos de la Figura [[##fig-ex_ges_all]] se muestra en la Sección [Métodos de búsqueda y puntuación](../Inferencia_Causal_en_Python/index.html#descubrimiento_causal_con_causallearn/m%C3%A9todos_de_b%C3%BAsqueda_y_puntuaci%C3%B3n) del apéndice].
+
+        En comparación con los resultados obtenidos con el algoritmo PC para este ejemplo, se observan dos aspectos importantes. Por un lado, GES converge antes que PC. Por otro, mientras que con PC las estimaciones para tamaños muestrales reducidos infraestimaban el número de aristas, con GES ocurre lo contrario, obteniendo grafos con demasiadas aristas. ¿Por qué ocurre esto?
+
+        Esto se debe a la naturaleza de los algoritmos: PC es un método basado en *test de independencia*, y con muestras pequeñas los test de independencia condicional tienden a detectar falsos positivos —ya que se controla el nivel de error de tipo I, falso negativo, pero no el nivel de error de tipo II, falso positivo—, lo que produce grafos excesivamente dispersos. Por el contrario, GES es un método basado en *puntuaciones* y busca grafos que maximicen el BIC. Con tamaños muestrales pequeños, la penalización por complejidad es menor, favoreciendo modelos excesivamente complejos, lo que explica que las estimaciones iniciales contengan demasiadas aristas.
+
+![](img/ex_pc_real.png width=20%) ![](img/ex_ges_1k.png width=20%) ![](img/ex_ges_10k.png width=20%) ![](img/ex_ges_50k.png width=20%) ![Figura [fig-ex_ges_all]: (a) Real; (b) $n=1000$; (c) $n=10000$; (d) $n=50000$; (e) $n=100000$. Comparación de la estructura causal real con el CPDAG estimado empleando el algoritmo GES y puntuación BIC para distintos tamaños muestrales *n*.](img/ex_ges_100k.png width=20%)
+
+#### Ventajas y limitaciones
+
+Los métodos basados en funciones de puntuación presentan varias ventajas relevantes. En primer lugar, permiten la recuperación directa de estructuras causales mediante la optimización de una función objetiva. Además, ofrecen una gran flexibilidad, ya que la elección de la función de puntuación puede adaptarse al tipo de datos disponibles y a los supuestos que se deseen imponer. Finalmente, incorporan de manera natural penalizaciones por complejidad del modelo, lo que contribuye a mitigar el sobreajuste.
+
+No obstante, también presentan algunas limitaciones. La búsqueda voraz puede quedar atrapada en óptimos locales, lo que compromete la identificación de la estructura globalmente óptima. Por otro lado, los métodos exactos resultan computacionalmente intratables cuando el número de variables es grande. Asimismo, el rendimiento de estos enfoques es sensible tanto a la especificación de la función de puntuación como al tamaño muestral, mostrando dificultades en escenarios con pocas observaciones.
+
+## Conocimiento a priori
+
+En aplicaciones prácticas de descubrimiento causal, rara vez se parte de una situación completamente agnóstica respecto a la estructura subyacente. Con frecuencia, se dispone de **conocimiento a priori** que puede provenir de la teoría científica, de restricciones físicas, de conocimiento experto o de resultados experimentales previos. Incorporar este conocimiento en los algoritmos de descubrimiento causal resulta fundamental tanto para mejorar la eficiencia computacional de los mismos como para incrementar la validez de las inferencias obtenidas. Un ejemplo de conocimiento a priori lo encontramos en las ciencias sociales, donde el orden temporal de los eventos puede restringir la posible direccionalidad de las aristas.
+
+### Motivación
+
+Como se ha señalado en apartados anteriores, los métodos de descubrimiento causal basados únicamente en datos presentan limitaciones importantes, como la no identificabilidad de ciertas clases de modelos, la necesidad de contar con tamaños muestrales grandes para obtener resultados estadísticamente sólidos y la existencia de múltiples grafos equivalentes en términos de independencia condicional o de criterios de puntuación. En este escenario, el conocimiento a priori cumple un papel fundamental como mecanismo de regularización, ya que restringe el espacio de grafos posibles y permite descartar soluciones espurias o poco plausibles.
+
+### Tipos de conocimiento a priori
+
+El conocimiento previo puede introducirse de distintas formas:
+
+- **Restricciones estructurales:** por ejemplo, excluir aristas entre variables que, por razones físicas o temporales, no pueden estar conectadas.
+- **Orientaciones fijas:** imponer direccionalidades conocidas, como en el caso de la flecha temporal.
+- **Información parcial:** conocimiento sobre subgrafos, relaciones de ancestros comunes o inmoralidades ya establecidas.
+- **Restricciones de intervención:** resultados de experimentos previos pueden fijar ciertas relaciones causales.
+
+### Incorporación en algoritmos de descubrimiento causal
+
+Los algoritmos de descubrimiento causal pueden incorporar este conocimiento de distintas maneras:
+
+- **Métodos basados en independencia:** algoritmos como PC o FCI permiten incorporar conocimiento previo mediante la especificación de **aristas prohibidas** (*forbidden edges*) y **aristas obligatorias** (*required edges*), lo que restringe el espacio de búsqueda a estructuras compatibles con dicho conocimiento.
+- **Métodos de puntuación y búsqueda:** el conocimiento a priori puede introducirse mediante penalizaciones adicionales en la función de puntuación, o restringiendo el espacio de búsqueda.
+- **Métodos basados en modelos funcionales:** el conocimiento puede incorporarse restringiendo las clases funcionales consideradas, fijando ciertos parámetros o aplicando regularización. Un ejemplo representativo son los ANMs, para los cuales existen algoritmos adaptados a distintas variantes del modelo.
+- **Desambiguar direcciones de aristas**. Cuando el resultado del algoritmo es un CPDAG —en el que algunas aristas permanecen no orientadas por ambigüedad estadística—, la información proveniente del dominio del problema puede emplearse para orientar estas aristas, resolviendo así parte de la indeterminación estructural.
+
+### Orden causal conocido
+
+En algunos contextos, se dispone de información muy concreta sobre la estructura del sistema: se conoce el orden causal de las variables (véase la Definición [9](../Modelos_Causales_Basados_en_Grafos/index.html#mdp-def-causal_order)).
+
+Intuitivamente, un orden causal es una ordenación de las variables del sistema en la que ninguna variable puede ser causada por otra que aparezca más adelante en la secuencia. Cuando este orden es conocido, la inferencia de la estructura causal se simplifica notablemente, ya que basta con determinar para cada variable cuáles de las que la preceden ejercen una influencia directa. De este modo, el problema se reduce a un clásico problema de selección de variables dentro de un conjunto restringido [@elemementsofcausalinference].
+
+### Ventajas y desafíos
+
+La incorporación de información previa permite reducir la ambigüedad en la inferencia de estructuras causales, lo que se traduce en una mayor precisión en la identificación de relaciones estructurales. Asimismo, restringir el espacio de búsqueda incrementa la eficiencia computacional, facilitando la aplicación de algoritmos en problemas de gran escala. Por último, que los resultados reflejen conocimiento del dominio incrementa su plausibilidad y mejora su interpretabilidad.
+
+No obstante, el uso de conocimiento a priori también plantea ciertos riesgos y dificultades. Uno de los principales riesgos es la introducción de sesgos si la información previa es incorrecta o incompleta. Además, resulta complejo formalizar y cuantificar ciertos tipos de conocimiento experto, lo que limita su aprovechamiento en algoritmos automáticos. Finalmente, se requiere un equilibrio adecuado entre la evidencia empírica y las restricciones impuestas, de modo que el conocimiento previo complemente, y no distorsione, el proceso de inferencia.
+
+## Referencias
+
+<div class="referencias" data-lecturas=""></div>

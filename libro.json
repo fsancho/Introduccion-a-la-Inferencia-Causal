@@ -1,0 +1,145 @@
+{
+ "titulo": "Introducción a la Inferencia Causal",
+ "autor": "Juan Baeza Ruiz-Henestrosa",
+ "descripcion": "",
+ "licencia": {
+  "textos": "CC BY-NC-SA 4.0",
+  "codigo": "MIT",
+  "detalles": "LICENCIA.md"
+ },
+ "edicion": "2026",
+ "web": "https://fsancho.github.io/Introduccion-a-la-Inferencia-Causal/",
+ "generado": "2026-12-16",
+ "idioma": "es",
+ "portal": {
+  "area": [
+   "Inteligencia Artificial",
+   "Matemáticas"
+  ],
+  "palabras": [
+   "Causalidad",
+   "Inferencia causal",
+   "Modelos causales estructurales",
+   "Descubrimiento causal",
+   "Contrafactuales"
+  ],
+  "portada": "img/portada.jpg"
+ },
+ "cifras": {
+  "capitulos": 10,
+  "conceptos": 69,
+  "bloques_ejecutables": 33,
+  "practicas": 0,
+  "imagenes": 32
+ },
+ "bloques": [
+  {
+   "id": "prologo",
+   "titulo": "Prólogo"
+  },
+  {
+   "id": "preliminares",
+   "titulo": "Preliminares"
+  },
+  {
+   "id": "desarrollo_t",
+   "titulo": "Desarrollo teórico"
+  },
+  {
+   "id": "conclusiones",
+   "titulo": "Conclusiones"
+  },
+  {
+   "id": "apendices",
+   "titulo": "Apéndices"
+  }
+ ],
+ "unidades": [
+  {
+   "id": "prologo",
+   "titulo": "Prólogo",
+   "bloque": "prologo",
+   "numero": "",
+   "pagina": "Temas/Prologo/index.html",
+   "descripcion": "Resumen del trabajo (en español y en inglés) y la notación que se usa en él."
+  },
+  {
+   "id": "introduccion",
+   "titulo": "Introducción",
+   "bloque": "preliminares",
+   "numero": "1",
+   "pagina": "Temas/Introduccion/index.html",
+   "descripcion": "El razonamiento causal, su historia y el estado del arte; los objetivos y la estructura del trabajo."
+  },
+  {
+   "id": "motivacion",
+   "titulo": "Motivación",
+   "bloque": "preliminares",
+   "numero": "2",
+   "pagina": "Temas/Motivacion/index.html",
+   "descripcion": "Por qué hace falta la inferencia causal: correlación y causalidad, la paradoja de Simpson y la escalera de Pearl."
+  },
+  {
+   "id": "supuestos_de_la_inferencia_causal",
+   "titulo": "Supuestos de la inferencia causal",
+   "bloque": "preliminares",
+   "numero": "3",
+   "pagina": "Temas/Supuestos_de_la_Inferencia_Causal/index.html",
+   "descripcion": "El principio de los mecanismos independientes, las fuentes del conocimiento causal y la refutabilidad de los modelos."
+  },
+  {
+   "id": "modelos_causales_basados_en_grafos",
+   "titulo": "Modelos causales basados en grafos",
+   "bloque": "desarrollo_t",
+   "numero": "4",
+   "pagina": "Temas/Modelos_Causales_Basados_en_Grafos/index.html",
+   "descripcion": "Modelos causales estructurales y redes bayesianas: d-separación, intervenciones, do-cálculo, contrafactuales y potential outcomes."
+  },
+  {
+   "id": "aprendizaje_de_modelos_causales",
+   "titulo": "Aprendizaje de modelos causales",
+   "bloque": "desarrollo_t",
+   "numero": "5",
+   "pagina": "Temas/Aprendizaje_de_Modelos_Causales/index.html",
+   "descripcion": "Descubrimiento causal a partir de los datos: identificabilidad, los algoritmos PC y GES y el conocimiento a priori."
+  },
+  {
+   "id": "variables_no_observadas",
+   "titulo": "Variables no observadas",
+   "bloque": "desarrollo_t",
+   "numero": "6",
+   "pagina": "Temas/Variables_no_Observadas/index.html",
+   "descripcion": "Cuando no todo se observa: suficiencia causal, variables instrumentales, MAG y PAG, y el algoritmo FCI."
+  },
+  {
+   "id": "conclusiones",
+   "titulo": "Conclusiones",
+   "bloque": "conclusiones",
+   "numero": "7",
+   "pagina": "Temas/Conclusiones/index.html",
+   "descripcion": "Recapitulación del trabajo, líneas de trabajo futuro y una reflexión personal."
+  },
+  {
+   "id": "inferencia_causal_en_python",
+   "titulo": "Inferencia causal en Python",
+   "bloque": "apendices",
+   "numero": "A",
+   "pagina": "Temas/Inferencia_Causal_en_Python/index.html",
+   "descripcion": "La inferencia causal en la práctica, con las bibliotecas DoWhy y causal-learn de Python."
+  },
+  {
+   "id": "inferencia_causal_en_julia",
+   "titulo": "Inferencia causal en Julia",
+   "bloque": "apendices",
+   "numero": "B",
+   "pagina": "Temas/Inferencia_Causal_en_Julia/index.html",
+   "descripcion": "La librería propia, en Julia puro, de los ejemplos del códice: qué implementa, sus funciones y en qué se diferencia de DoWhy y causal-learn."
+  }
+ ],
+ "recursos": {
+  "mapa_conceptos": "Mapa/conceptos.json",
+  "cursos": "Cursos/cursos.json",
+  "librerias": "Julia/Librerias/",
+  "empieza": "Julia/empieza.html"
+ }
+}

@@ -1,0 +1,420 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Variables no observadas
+
+A lo largo de todo el trabajo hemos asumido que todas las variables del modelo son observables, salvo las variables de ruido. Sin embargo, en la práctica nos encontramos con dos dificultades extra. Por un lado, puede que haya variables que, aun siendo conocidas y conociendo sus relaciones con otras variables, no sean observables, ya sea porque no se dispone de la información en un estudio observacional, porque medirlas resulta muy costoso, o porque son variables latentes imposibles de medir. Además, a esto tenemos que añadir que en escenarios reales somos nosotros mismos los que seleccionamos el conjunto de variables a considerar en el estudio, lo que plantea la necesidad de conocer cuándo un conjunto de variables es suficiente para abordar el problema de interés.
+
+En este capítulo comenzaremos dando dos nociones de suficiencias de un modelo causal. Se revisará la paradoja de Simpson (véase la Sección [La paradoja de Simpson](../Motivacion/index.html#la_paradoja_de_simpson)), que refleja cómo no incluir variables de confusión en el modelo puede conducir a conclusiones causales erróneas. Se introducirá el concepto de variables instrumentales, que permiten estimar efectos causales cuando existe confusión no observable. Se planteará la necesidad de representaciones basadas en grafos que permitan considerar el efecto de variables no observables. Y se presentarán algunos algoritmos de descubrimiento causal útiles cuando tenemos variables latentes. Las principales fuentes consultada para elaborar esta sección han sido [@elemementsofcausalinference] para algunos ejemplos y la sección sobre variables instrumentales, [@richardsonspirtes2002] para los conceptos de MAG y PAG y [@spirtes2000causationpredictionsearch] para la última sección sobre algoritmos de descubrimiento causal en ausencia de suficiencia causal.
+
+## Nociones de suficiencia del modelo
+
+En el capítulo anterior introdujimos el concepto de **suficiencia causal** como una de las hipótesis fundamentales para el descubrimiento causal. En esta sección formalizamos dicha noción y discutimos una alternativa propuesta en la literatura, conocida como **suficiencia intervencional**.
+
+Intuitivamente, la suficiencia causal establece que nuestro conjunto de
+variables observadas incluye todas las causas comunes de las variables consideradas.
+
+!!!def:#def-causal_sufficiency Suficiencia causal
+    Un conjunto de variables $\mathbf{V}$ satisface la **suficiencia causal** si para todo par de variables $X, Y \in \mathbf{V}$, no existe ninguna variable $L \notin \mathbf{V}$ que sea un ancestro simultáneo de $X$ e $Y$:
+
+    $$ \forall X, Y \in \mathbf{V}, \quad \nexists L \notin \mathbf{V} \text{ tal que } L \leadsto X \;\; \text{y} \;\; L \leadsto Y $$
+
+    donde $L \leadsto X$ denota la existencia de un camino dirigido de $L$ a $X$.
+
+Esta definición, ampliamente utilizada en la literatura [@elemementsofcausalinference; @causalinferencediscoverypython; @spirtes2000causationpredictionsearch], plantea una dificultad práctica importante, ya que implícitamente hace referencia a un conjunto de variables $\tilde{\mathbf{V}} \supset \mathbf{V}$, el cual no está determinado de antemano. Para superar este obstáculo, Peters et al. [@elemementsofcausalinference] introducen una noción alternativa de suficiencia, de carácter más operativo: la **suficiencia intervencional**.
+
+!!!def:# Suficiencia intervencional
+    Un conjunto de variables $\mathbf{X}$ satisface la **suficiencia intervencional** si existe un SCM definido sobre $\mathbf{X}$ cuyas distribuciones inducidas, tanto observacional como intervencionales, coinciden con las observadas empíricamente.
+
+En otras palabras, un conjunto de variables endógenas $\mathbf{X}$ es suficiente intervencionalmente si no puede refutarse la existencia de un SCM sobre $\mathbf{X}$ a partir de las distribuciones  observacionales e intervencionales disponibles.
+
+La principal ventaja de esta definición es que establece de forma explícita cuándo un conjunto de variables es suficiente para realizar inferencia causal en términos de intervenciones. Intuitivamente, este concepto formaliza cuándo un conjunto de variables resulta adecuado para razonar causalmente sobre el fenómeno de interés. Aun así, su aplicación práctica también presenta dificultades, ya que requiere que podamos realizar intervenciones sobre el sistema y disponer de datos experimentales suficientes para contrastar si las distribuciones inducidas por un SCM sobre
+$\mathbf{X}$ reproducen las distribuciones empíricamente observadas. Sin embargo, es un concepto muy útil como criterio teórico para evaluar la adecuación de un conjunto de variables: permite identificar cuándo la información disponible es, en principio, suficiente para sustentar inferencias causales válidas, y cuándo, por el contrario, sería necesario ampliar el conjunto de variables.
+
+La siguiente proposición, extraída de [@elemementsofcausalinference], refuerza esta idea al mostrar que basta con conocer las distribuciones inducidas por intervenciones *univariantes* para caracterizar completamente las distribuciones inducidas por cualquier intervención *multivariante* posible en un SCM:
+
+!!!proposicion:# Equivalencia intervencional
+    Sean $\mathcal{C}_1$ y $\mathcal{C}_2$ dos modelos causales estructurales (o modelos gráficos causales) que inducen densidades condicionales $p(x_j \mid \mathbf{pa_j})$ estrictamente positivas y continuas.
+        Supongamos además que ambos modelos satisfacen la minimalidad causal.
+
+        Si, para toda variable $X_j$, las distribuciones intervencionales inducidas por $\mathcal{C}_1$ y $\mathcal{C}_2$ coinciden al intervenir $X_j$ a una variable auxiliar $\tilde N_j$ con soporte completo, es decir,
+
+    $$ P^{\mathcal{C}_1;\,\mathrm{do}(X_j := \tilde N_j)}_\mathbf{X}
+            =
+            P^{\mathcal{C}_2;\,\mathrm{do}(X_j := \tilde N_j)}_\mathbf{X} $$
+
+        entonces $\mathcal{C}_1$ y $\mathcal{C}_2$ son **equivalentes intervencionalmente**; esto es, inducen las mismas distribuciones bajo cualquier intervención, incluidas aquellas atómicas o aquellas que modifican el conjunto de padres (siempre que no introduzcan ciclos).
+
+La demostración de este resultado se encuentra en el Apéndice C.7 de [@elemementsofcausalinference].
+
+Veamos ahora que ambas nociones de suficiencia de un conjunto de variables están relacionadas:
+
+!!!proposicion:#prop-causal_implies_interventional Relación entre suficiencia causal e intervencional
+    Sea $\mathcal{C}$ un SCM definido sobre un conjunto de variables aleatorias $\mathbf{X}$, tal que $\mathcal{C}$ no puede ser refutado a partir de distribuciones observacionales ni intervencionales.
+    Si un subconjunto $\mathbf{O} \subset \mathbf{X}$ satisface la *suficiencia causal*, entonces también satisface la *suficiencia intervencional*.
+
+La demostración de este resultado puede consultarse en el Apéndice C.13 de [@elemementsofcausalinference]. El recíproco, sin embargo, no se cumple en general: un conjunto puede ser suficiente intervencionalmente sin satisfacer la suficiencia causal. El siguiente ejemplo, extraído del Ejemplo 9.2 de [@elemementsofcausalinference], ilustra esta situación.
+
+!!!ejemplo:#ex-sufficiencies Suficiencia intervencional y no suficiencia causal
+    Consideremos el siguiente SCM sobre las variables $\{U,X,Y\}$:
+
+    $$ \begin{aligned}
+    U &:= N_U, \quad \\[2pt]
+    X &:=  \mathbf{1}_{\{U\ge 2\}} + N_X\\[2pt]
+        Y &:= U \bmod 2 + X + N_Y
+    \end{aligned} $$
+
+    donde $N_U \sim \mathcal{U}(\{0,1,2,3\})$ es la distribución uniforme sobre el conjunto $\{0,1,2,3\}$  y $N_X,N_Y\overset{\text{iid}}{\sim}\mathcal{N}(0,1)$. La estructura causal de este SCM se muestra en la Figura [[##fig-sufficiencies]] (derecha).
+    Es evidente que el conjunto $\{X,Y\}$ no satisface la suficiencia causal, ya que existe una causa común $U$, que además tiene un efecto causal total sobre ambas variables. Sin embargo, el conjunto $\{X,Y\}$ sí satisface la suficiencia intervencional. Esto se debe a que podemos descomponer $U$ en dos variables aleatorias independientes $U_1:= \mathbf{1}_{\{U\ge 2\}}$ y $U_2:=U \bmod 2$, que se corresponden, respectivamente, con el primer y el segundo dígito en la representación binaria de $U$. De esta forma, podemos descomponer el confusor $U$ en dos variables independientes, $U_1$ que afecta a $X$ y $U_2$ que afecta a $Y$ (véase la Figura [[##fig-sufficiencies]] (izquierda)).
+
+![](img/graph_suf1.png width=40%) ![Figura [fig-sufficiencies]: Dos DAGs que representan a SCMs intervencionalmente equivalentes según el Ejemplo [[##ex-sufficiencies]]. Sin embargo, solo el segundo hace que $\{X,Y\}$ satisfaga la suficiencia causal.](img/graph_suf2.png width=40%)
+
+En este contexto, la Observación 9.4 de [@elemementsofcausalinference] pone de manifiesto que, bajo ciertas hipótesis, dado un SCM definido sobre variables $X$, $Y$ y $Z$ con grafo $X\rightarrow Y \rightarrow Z$ es posible “eliminar” el nodo intermedio de la cadena sin perder la propiedad de suficiencia intervencional. Por ejemplo,  si $X \not\!\perp\!\!\!\perp Z$ y el SCM original satisface la suficiencia intervencional, el SCM  definido sobre $X$ y $Z$ con grafo $X\rightarrow Z$ mantiene esta propiedad.
+
+Este resultado refleja que la suficiencia intervencional no exige preservar toda la estructura causal subyacente, sino únicamente que el subconjunto considerado sea capaz de reproducir correctamente las distribuciones observacionales e intervencionales definidas sobre dicho conjunto de variables.
+
+El proceso de “eliminar” variables de un SCM recibe el nombre de **marginalización del SCM**. En particular, cuando encontramos un SCM sobre las variables observadas que es intervencionalmente equivalente al SCM original sobre todas las variables, llamamos al primero un SCM marginalizado. La idea de la marginalización en los SCMs es centrarnos en un subconjunto de variables, como si las restantes no existiesen o fuesen desconocidas, de manera análoga a lo que hacemos al marginalizar una distribución de probabilidad.
+Formalmente, la eliminación de una variable $X_j$ se realiza sustituyendo su asignación estructural en las asignaciones estructurales de las demás variables del SCM:
+
+$$ X_i = f_i(\mathbf{PA}_i, N_i), \quad i \in \{1,\ldots,m\} \setminus \{j\} $$
+
+reemplazando la variable $X_j$ por su función estructural $f_j(\mathrm{PA}_j, N_j)$.
+
+Este procedimiento conduce a un SCM con términos de ruido multivariantes y posiblemente dependientes. En ciertos casos, puede construirse un modelo intervencionalmente equivalente con variables de ruido univariantes e independientes, pero en general esto no siempre es posible. Además, como pone de manifiesto el ejemplo anterior, no existe un criterio puramente estructural que permita determinar cuándo lo es, pues se requiere información adicional sobre las asignaciones estructurales.
+
+Dado que el objetivo de este trabajo no es profundizar en la marginalización de SCMs, sino únicamente introducir la idea, no se presenta aquí una formalización completa. Para un tratamiento riguroso del concepto, puede consultarse [@bongers_2021_cycles].
+
+En la siguiente sección veremos, a través de un ejemplo concreto, cómo estos conceptos de suficiencia juegan un papel fundamental en la práctica.
+
+## La paradoja de Simpson
+
+En la Sección [La paradoja de Simpson](../Motivacion/index.html#la_paradoja_de_simpson) se introdujo la paradoja de Simpson como un caso que evidencia la importancia de la inferencia causal al extraer conclusiones sobre la efectividad de los tratamientos. Con las herramientas desarrolladas hasta aquí, estamos en condiciones de formalizar este fenómeno de manera más rigurosa.
+
+!!!ejemplo:#ex-simpon_sufficiency Paradoja de Simpson
+    Consideremos nuevamente la Tabla [1](../Motivacion/index.html#tabla_tabkidney_stones), y sean $R$ la variable de recuperación, $T$ el tratamiento y $Z$ el tamaño del cálculo renal, todas ellas binarias. Sea $\mathcal{C}$ el SCM definido sobre $\{R,T,Z\}$ que da lugar a la muestra del ejemplo y en el que sabemos que $Z$ es una causa común de $T$ y $R$ y que existe un efecto directo de $T$ sobre $R$. En este caso, vemos que el efecto de $T$ sobre $R$ está confundido, ya que
+
+    $$ P^{\mathcal{C}}(R=1 \mid T=A) < P^{\mathcal{C}}(R=1 \mid T=B) $$
+
+    mientras que
+
+    $$ P^{\mathcal{C};do(T=A)}(R=1) > P^{\mathcal{C};do(T=B)}(R=1) $$
+
+    Supongamos ahora que desde el inicio se ignorara la variable $Z$, obteniendo un modelo causal estructural definido únicamente sobre $\{T,R\}$. En este escenario, el único grafo plausible sería $T \rightarrow R$ (pues la alternativa $T \leftarrow R$ resulta fácilmente refutable). Denotemos este modelo reducido por $\tilde{\mathcal{C}}$. Sin embargo, bajo $\tilde{\mathcal{C}}$ las distribuciones intervencionales inducidas coincidirían con las condicionales observacionales:
+
+    $$ \begin{aligned}P^{\tilde{\mathcal{C}};do(T=A)}(R=1) &= P^{\mathcal{C}}(R=1 \mid T=A) \\
+    P^{\tilde{\mathcal{C}};do(T=B)}(R=1) &= P^{\mathcal{C}}(R=1 \mid T=B)\end{aligned} $$
+
+    Esto implica que las distribuciones intervencionales predichas por $\tilde{\mathcal{C}}$ no se corresponden con las que obtendríamos en un experimento aleatorizado (las cuales coinciden con las de $\mathcal{C}$ ya que estamos asumiendo que su DAG es el verdadero). De hecho, un experimento de este tipo permitiría refutar el modelo reducido $\tilde{\mathcal{C}}$.
+
+    Dado que cualquier SCM definido únicamente sobre $\{T,R\}$ adolece de la misma limitación, concluimos que este conjunto de variables no satisface la **suficiencia intervencional** y, por tanto, tampoco la **suficiencia causal**. Esto pone de relieve la necesidad de incluir una causa común, que podría ser $Z$, en el análisis.
+
+El ejemplo anterior muestra un caso sencillo en el que identificar la variable de confusión relevante (el tamaño del cálculo) permite resolver el problema. No obstante, en general, la situación puede ser más compleja: al incluir una nueva variable de confusión en el modelo, podrían surgir otras adicionales que alteren de nuevo las conclusiones. Este proceso podría, en principio, repetirse de manera indefinida, generando una secuencia arbitrariamente larga de inferencias causales contradictorias.
+
+La paradoja de Simpson, en este sentido, ilustra la importancia crucial de especificar un conjunto adecuado de variables y un DAG que representen fielmente el problema causal de interés. En algunos contextos, esta identificación puede apoyarse en información sobre el procedimiento de muestreo. Por ejemplo, si se sabe que el médico asigna el tratamiento únicamente en función del tamaño del cálculo renal sin tener en cuenta ninguna otra información del paciente, entonces podríamos concluir que no existen variables de confusión adicionales más allá de $Z$.
+
+Finalmente, cabe señalar que fenómenos análogos al descrito pueden aparecer también en presencia de *sesgo de selección*. En tales casos, la ausencia de variables que representen adecuadamente el proceso de selección en el modelo puede inducir patrones espurios que conduzcan a conclusiones equivocadas, de forma similar a lo que ocurre al omitir variables de confusión.
+
+## Variables instrumentales
+
+En la sección anterior se ha ilustrado un caso en el que realizar un solo experimento aleatorio puede demostrar que el conjunto de variables seleccionado no satisface la suficiencia intervencional, evidenciando así la necesidad de incluir más variables en el estudio. Sin embargo, en muchos casos podemos encontrarnos en una situación diferente.
+
+Es habitual conocer un conjunto de variables que, a priori, basándonos en el conocimiento previo del dominio del problema y en el proceso seguido para recopilar los datos, satisfaga la suficiencia causal, pero en el que no todas las variables hayan sido medidas, ya sea porque es demasiado costoso, inviable o directamente imposible. Esta es la situación que presentábamos en el Ejemplo [9](../Modelos_Causales_Basados_en_Grafos/index.html#mdp-ex-frontdoor_criterion), en el que vimos que el criterio *front-door* permitía identificar el efecto del tratamiento en el resultado a pesar de la confusión no observada (pero sí conocida). En esta sección se presentará otro criterio similar.
+
+En el contexto de los SCM lineales aparece el concepto de **variable instrumental** (IV), como una estructura que nos permite identificar el efecto causal de una variable tratamiento $X$ sobre una variable de interés $Y$ en presencia de variables de confusión no observadas.
+
+!!!def:#def-instrumental_variable Variable instrumental
+    Sea $\mathcal{C}$ un modelo causal estructural definido sobre un conjunto de variables aleatorias, $\textbf{V}$.
+    Una variable $Z\in\textbf{V}$ se dice *instrumental* para el par ordenado $(X, Y)\subset\textbf{V}$ si cumple las siguientes condiciones:
+
+    1. $Z$ no es independiente de $X$.
+    2. $Z$ es independiente de todas las variables (incluyendo variables exógenas) que tienen un efecto sobre $Y$ no mediado por $X$. Incluyendo la propia $Y$.
+
+En la Figura [[##fig-graph_iv]] se muestra un DAG con una variable instrumental bajo el supuesto de la propiedad de Markov y fidelidad.
+
+![Figura [fig-graph_iv]: DAG con una variable instrumental $Z$ para el par ordenado $(X,Y)$ con un confusor no observado $U$.](img/graph_iv.png width=50%)
+
+En el marco lineal, la estimación del efecto causal a partir de variables instrumentales suele realizarse mediante el método de **doble regresión** o *two-stage least squares* (2SLS). Este procedimiento consiste, en primer lugar, en proyectar la variable tratamiento $X$ sobre la variable instrumental $Z$ para aislar la variación en $X$ explicada únicamente por $Z$, eliminando así el efecto de confusor no observado sobre $X$. Y, en segundo lugar, en utilizar dicha proyección como regresor de la variable de interés, $Y$. De este modo, se obtiene un estimador consistente del efecto causal medio, incluso en presencia de confusión no observada. El desarrollo completo puede consultarse en la Sección 9.3 de [@elemementsofcausalinference]. Aquí, lo ilustraremos con un ejemplo práctico haciendo uso de *DoWhy* [@dowhy] (véase el Apéndice [Inferencia causal en Python](../Inferencia_Causal_en_Python/index.html)).
+
+!!!note: Python y Julia
+    Los fragmentos de código de este capítulo se muestran en dos pestañas: **Python**, como en el texto original, y **Julia**, con bloques que se pueden ejecutar desde la página y que usan la librería propia del códice (véase el apéndice [Inferencia causal en Julia](../Inferencia_Causal_en_Julia/index.html)). La pestaña que elijas se elige en toda la página.
+
+!!!ejemplo:# Variable instrumental
+    Comenzamos usando el siguiente código para generar una muestra de un SCM con estructura causal el DAG de la Figura [[##fig-graph_iv]]:
+
+    :::tabs sincronizadas
+       :::tab:Python
+          ~~~~ Python live
+          import numpy as np
+          import pandas as pd
+
+          # Semilla aleatoria
+          np.random.seed(42)
+
+          # Tamaño muestral
+          n = 1000
+
+          # Confusor no observado
+          U = np.random.normal(0, 1, n)
+
+          # Variable instrumental binaria
+          # Por ejemplo, asignación aleatoria a un incentivo
+          Z = np.random.binomial(1, 0.5, n)
+
+          # Tratamiento (T) influenciado por Z y U
+          X = 3 * Z + 2 * U + np.random.normal(0, 0.1, n)
+
+          # Outcome (Y) influenciado por T y U
+          Y = 4 * X + 1.5 * U + np.random.normal(0, 0.1, n)
+
+          # Crear DataFrame (U no está)
+          df_observado = pd.DataFrame({'Y': Y, 'X': X, 'Z': Z})
+          df_observado.head()
+          ~~~~
+       :::tab:Julia
+          ~~~~ Julia live
+          include("Causal.jl")
+          using Random
+
+          # Semilla aleatoria
+          Random.seed!(42)
+
+          # Tamaño muestral
+          n = 1000
+
+          # Confusor no observado
+          U = randn(n)
+
+          # Variable instrumental binaria
+          # Por ejemplo, asignación aleatoria a un incentivo
+          Z = Float64.(rand(n) .< 0.5)
+
+          # Tratamiento (X) influido por Z y U
+          X = 3 .* Z .+ 2 .* U .+ 0.1 .* randn(n)
+
+          # Resultado (Y) influido por X y U
+          Y = 4 .* X .+ 1.5 .* U .+ 0.1 .* randn(n)
+
+          # Datos observados: U no está
+          datos_observados = (Y = Y, X = X, Z = Z)
+          mostrar_tabla(datos_observados)
+          ~~~~
+
+        A continuación, empleamos la muestra generada y la estructura causal, que suponemos conocida, para estimar el efecto causal medio de X sobre Y:
+
+    :::tabs sincronizadas
+       :::tab:Python
+          ~~~~ python
+          from dowhy import CausalModel
+          import networkx as nx
+
+          # 1. Definimos el modelo
+          causal_graph = nx.DiGraph([('Z', 'X'), ('X', 'Y'),('U', 'X'), ('U', 'Y')])
+
+          model = CausalModel(
+              data=df_observado,
+              graph=causal_graph,
+              treatment='X',
+              outcome='Y'
+          )
+          model.view_model()
+
+          # 2. Identificamos el estimando
+          identified_estimand = model.identify_effect()
+          print(identified_estimand)
+
+          # 3. Estimamos el efecto (ATE) empleando el estimando identificado
+          estimate = model.estimate_effect(identified_estimand,
+                                              method_name="iv.instrumental_variable",
+                                              target_units="ate")
+          print(f"ATE estimado: {estimate.value:.2f}")
+          ### ATE estimado: 4.04
+          ~~~~
+       :::tab:Julia
+          ~~~~ Julia live
+          # 1. Definimos el modelo
+          grafo_causal = DAG(:Z => :X, :X => :Y, :U => :X, :U => :Y)
+
+          modelo = ModeloCausal(
+              datos = datos_observados,
+              grafo = grafo_causal,
+              tratamiento = :X,
+              resultado = :Y
+          )
+          ver_modelo(modelo)
+
+          # 2. Identificamos el estimando
+          estimando = identificar_efecto(modelo)
+          display(estimando)
+
+          # 3. Estimamos el efecto (ATE) con mínimos cuadrados en dos etapas
+          estimacion = estimar_efecto(modelo, estimando; metodo = :dos_etapas)
+          println("ATE estimado: ", round(estimacion.valor; digits = 2))
+          ~~~~
+
+        Obtenemos un ACE estimado de $4.04$ que es una buena aproximación del coeficiente de $X$ sobre $Y$ en el SCM lineal que generó la muestra.
+
+Aunque el concepto clásico de variable instrumental se formula en el marco lineal, existen extensiones a modelos no lineales y no paramétricos. Sin embargo, en tales escenarios la identificación del ACE requiere técnicas más sofisticadas que pueden involucrar supuestos adicionales o procedimientos específicos de estimación [@levis2024nonparametricidentificationefficientestimation; @burgess_instrumental_2014].
+
+## Representaciones estructurales en presencia de variables no observadas
+
+En las secciones anteriores introdujimos los DAGs como una herramienta para representar en forma de grafo las relaciones estructurales entre las variables de los SCMs. Bajo las hipótesis de suficiencia causal, fidelidad y la propiedad de Markov, existe una correspondencia uno a uno entre las *d*-separaciones en el grafo y las independencias condicionales en la distribución observacional. Esta correspondencia permite, a partir de datos observacionales, identificar la clase de equivalencia de DAGs que respeta las relaciones de independencia observadas (Sección [Métodos basados en independencia](../Aprendizaje_de_Modelos_Causales/index.html#m%C3%A9todos_de_descubrimiento_causal/m%C3%A9todos_basados_en_independencia)).
+
+No obstante, este planteamiento descansa en una hipótesis fundamental: la suficiencia causal. En numerosos contextos empíricos —desde la ecología hasta las ciencias sociales— resulta poco realista asumir que todas las variables relevantes han sido medidas. La presencia de variables no observadas complica de manera sustancial el análisis, ya que se desconoce tanto el número de variables ocultas que intervienen en el sistema como la forma en que se relacionan con las observadas, lo cual genera un espacio de grafos potencialmente infinito.
+
+Una estrategia natural sería ignorar la existencia de variables no observadas y describir las independencias observadas con un DAG sobre el conjunto de variables medidas. Sin embargo, este enfoque presenta dos limitaciones fundamentales [@richardsonspirtes2002]:
+
+1. Puede inducir interpretaciones causales erróneas, ya que dependencias generadas por variables ocultas pueden confundirse con relaciones directas entre variables observadas. Véase el Ejemplo [[##ex-dagmag]].
+2. El conjunto de distribuciones cuyas independencias se corresponden con un DAG no es cerrado bajo marginalización. En consecuencia, al eliminar variables pueden aparecer patrones de independencia que ningún DAG sobre las observadas es capaz de capturar. Para ilustrar esto, véase el Ejemplo [[##ex-dag_marginalization]].
+
+!!!ejemplo:#ex-dag_marginalization La clase de los DAGs no es cerrada bajo marginalización
+    Sea $G$ el DAG de la Figura [[##fig-dag_marginalization]], extraído del Ejemplo 2(i) de [@richardsonspirtes2002]. Se trata de la estructura causal de un SCM definido sobre las variables $\mathbf{X}=(\mathbf{O}, H)$ cuya distribución satisface la propiedad de Markov y la fidelidad con respecto a $G$. Esto significa que $G$ codifica todas las dependencias condicionales entre las variables de $\mathbf{X}$. Puede probarse fácilmente que no existe ningún DAG definido sobre $\mathbf{O}$ que codifique las independencias condicionales existentes entre sus variables. Esto ilustra que la clase de los DAGs no es cerrada bajo marginalización.
+
+    ![Figura [fig-dag_marginalization]: DAG tomado de [@richardsonspirtes2002] para ilustrar que la clase de los DAGs no es cerrada bajo marginalización. No existe ningún DAG sobre las variables $\mathbf{O}=\{A,B,C,D\}$ capaz de codificar todas las independencias condicionales presentes en el DAG incluyendo $H$.](img/dag_marginalization.png width=50%)
+
+Para superar estas limitaciones, Richardson y Spirtes [@richardsonspirtes2002] introdujeron los *maximal ancestral graphs* (MAGs), una extensión de los DAGs que es cerrada bajo marginalización de variables latentes y, además, permite modelar sesgos por selección. Los MAGs admiten aristas dirigidas ($\rightarrow$), bidirigidas ($\leftrightarrow$) y no dirigidas ($-$): las aristas bidirigidas codifican la posible presencia de causas comunes no observadas, mientras que las no dirigidas reflejan efectos de selección ^[En los MAGs, las aristas no dirigidas representan dependencias inducidas por *variables de selección* no observadas. Por ejemplo, supongamos un DAG con dos variables independientes $X$ e $Y$, y una variable de selección $S$ tal que $X \rightarrow S \leftarrow Y$. Aunque $X \perp\!\!\!\perp Y$ marginalmente, al condicionar en $S$ se induce una asociación entre ellas (véase el Ejemplo [4](../Modelos_Causales_Basados_en_Grafos/index.html#mdp-ex-berkson)). En el MAG marginalizado sobre $\{X,Y\}$, esta dependencia espuria se representa mediante la arista no dirigida $X - Y$.].
+La noción de *d*-separación se generaliza en este contexto a la *m*-separación [@richardsonspirtes2002]. Para todo DAG con variables ocultas (y, en su caso, variables de selección) existe un MAG único sobre las variables observadas —la *proyección latente*— que induce exactamente las mismas independencias condicionales entre observadas (en términos de *m*-separación). En el caso del DAG del Ejemplo [[##ex-dag_marginalization]], el MAG equivalente sería $A\rightarrow B\leftrightarrow D \leftarrow C$. El recíproco, sin embargo, no se cumple en general: un mismo MAG puede corresponderse con infinitos DAGs con distintos conjuntos de variables ocultas.
+
+De manera análoga a los DAGs, la clase de equivalencia de un MAG bajo la propiedad de Markov (expresada mediante *m*-separaciones) se representa con un *partially ancestral graph* (PAG). En un PAG, los extremos de las aristas pueden terminar en un círculo, indicando indeterminación sobre si ese extremo es cola o punta de flecha en los grafos de la clase.
+
+!!!ejemplo:#ex-dagmag DAGs, CPDAGs, MAGs y PAGs
+    El objetivo de este ejemplo, será ilustrar qué sucede en un DAG con variables ocultas cuando solo consideramos las variables observadas y aplicamos un algoritmo de descubrimiento causal que asume suficiencia causal, como PC. Además, servirá para ilustrar la relación entre DAGs, CPDAGs, MAGs y PAGs.
+
+        Partamos del DAG de la Figura [[##fig-ex_fci]] (a) definido sobre el conjunto de variables $\mathbf{X}=(\mathbf{O}, H)$, donde $\mathbf{O}=(A,B,C)$ son las variables observadas y $H$ es una variable oculta. Generemos una muestra de un SCM con estructura causal este DAG y tal que su distribución inducida satisface tanto la propiedad de Markov como la fidelidad con respecto al DAG. Para ello, emplearemos el siguiente código:
+
+    :::tabs sincronizadas
+       :::tab:Python
+          ~~~~ Python live
+          import numpy as np
+          import pandas as pd
+
+          # Semilla aleatoria
+          np.random.seed(42)
+
+          # Tamaño muestral
+          n = 1000
+
+          A = np.random.normal(size=n)
+          H = np.random.normal(size=n)
+          B = 2*A + 4*H + np.random.normal(size=n)
+          C = 3*H + np.random.normal(size=n)
+
+          # Datos observados: H no está
+          df_observado = pd.DataFrame({'A': A, 'B': B, 'C': C})
+          df_observado.head()
+          ~~~~
+       :::tab:Julia
+          ~~~~ Julia live
+          # Semilla aleatoria
+          Random.seed!(42)
+
+          # Tamaño muestral
+          n = 1000
+
+          A = randn(n)
+          H = randn(n)
+          B = 2 .* A .+ 4 .* H .+ randn(n)
+          C = 3 .* H .+ randn(n)
+
+          # Datos observados: H no está
+          datos_observados = (A = A, B = B, C = C)
+          mostrar_tabla(datos_observados)
+          ~~~~
+
+        A continuación, usamos esta muestra de las variables observadas para estimar el CPDAG empleando el algoritmo PC, lo cual sería natural si desconocemos la presencia de la variable oculta $H$.
+
+    :::tabs sincronizadas
+       :::tab:Python
+          ~~~~ Python live
+          from causallearn.search.ConstraintBased.PC import pc
+          from causallearn.utils.cit import fisherz
+
+          # Aplicación del algoritmo PC
+          cg = pc(df_observado.values, alpha=0.05, indep_test=fisherz,
+                  node_names=list(df_observado.columns))
+
+          # El CPDAG estimado: sus nodos y sus aristas
+          print(cg.G)
+          ~~~~
+       :::tab:Julia
+          ~~~~ Julia live
+          # Aplicación del algoritmo PC (test Z de Fisher): el CPDAG
+          pc(datos_observados; α = 0.05)
+          ~~~~
+
+        El resultado se muestra en la Figura [[##fig-ex_fci]] (b). Se trata de un DAG en el que la arista $(C,B)$ no admite interpretación causal, ya que es fruto de la dependencia generada por la variable oculta $H$.
+
+        Dada la presencia de variables ocultas en este ejemplo, el algoritmo de descubrimiento causal adecuado habría sido FCI, cuya salida es el PAG que se muestra en la Figura[[##fig-ex_fci]] (d), el cual es coherente con el DAG real.
+
+    :::tabs sincronizadas
+       :::tab:Python
+          ~~~~ Python live
+          from causallearn.search.ConstraintBased.FCI import fci
+
+          # Aplicación del algoritmo FCI
+          g, edges = fci(df_observado.values, node_names=list(df_observado.columns))
+
+          # El PAG estimado: sus nodos y sus aristas
+          print(g)
+          ~~~~
+       :::tab:Julia
+          ~~~~ Julia live
+          # Aplicación del algoritmo FCI: el PAG
+          fci(datos_observados; α = 0.05)
+          ~~~~
+
+    ![](img/ex_fci_true_graph.png width=30%) ![](img/ex_fci_pc.png width=20%) ![](img/ex_fci_mag.png width=20%) ![Figura [fig-ex_fci]: (a) DAG real; (b) CPDAG (salida PC); (c) MAG; (d) PAG (salida FCI). El DAG (a) se corresponde con la estructura causal del SCM que genera los datos, en los que la variable $H$ no es observable. El CPDAG (b) se corresponde con la salida del algoritmo PC, que no admite interpretación causal. El MAG (c) refleja el conjunto de relaciones de independencias presentes en entre las variables observadas, conocido el DAG original. El PAG (d) es la salida del algoritmo FCI.](img/ex_fci_fci.png width=20%)
+
+## Descubrimiento causal en ausencia de suficiencia causal
+
+Bajo las hipótesis de suficiencia causal, fidelidad y la propiedad de Markov, vimos que el algoritmo PC nos permite obtener el CPDAG del grafo que induce la distribución de probabilidad observada. Hemos visto también que el algoritmo es consistente, en el sentido de que, en el límite de una muestra infinita, converge al CPDAG correcto.
+
+Sin embargo, como se ha mostrado en la sección anterior, cuando la hipótesis de suficiencia causal se viola, la clase de grafos a recuperar ya no es la de los CPDAGs, sino la de los ***partially ancestral graphs* (PAGs)**, que permiten representar tanto las orientaciones seguras como las ambigüedades introducidas por la posible presencia de variables ocultas o sesgo de selección.
+
+En este contexto, aunque se han propuesto variantes del algoritmo PC capaces de devolver un PAG [@spirtes2000causationpredictionsearch], dichas adaptaciones resultan insuficientes, pues el procedimiento sigue restringiendo la búsqueda de conjuntos separadores a los nodos adyacentes de cada nodo. Esta limitación puede conducir a errores cuando existen variables no observadas que inducen dependencias más complejas [@elemementsofcausalinference].
+
+### Algoritmo FCI
+
+Para abordar este problema, Spirtes et al. [@spirtes2000causationpredictionsearch] propusieron el algoritmo de ***fast causal inference* (FCI)**. La idea central de este algoritmo es extender la lógica de PC ampliando la búsqueda de conjuntos separadores a través de la noción de *Possible-D-SEP*, que incluye candidatos más allá de los adyacentes directos y permite capturar dependencias inducidas por variables no observadas. Además, el algoritmo incorpora reglas de orientación adicionales que aseguran que la salida sea un PAG compatible con los datos observacionales.
+
+!!!alg:#alg-fci Algoritmo FCI (descripción intuitiva)
+    **Entrada:** Datos sobre un conjunto de variables observadas $\mathbf{O}$; un test de independencia condicional consistente.<br>
+    **Salida:** Un PAG que representa la clase de equivalencia de MAGs compatibles con las independencias detectadas en los datos.
+
+    **1. Inicialización:** <br>
+    Construir el grafo completo no dirigido $G$ sobre $\mathbf{O}$.
+
+    **2. Construcción del esqueleto (fase PC modificada):** <br>
+    **para cada** par $(X,Y)$ de variables en $\mathbf{O}$ **hacer**<br>
+    &emsp;&emsp;Determinar el conjunto $\mathrm{Possible\text{-}D\text{-}SEP}(X,Y)$, que incluye nodos que podrían actuar como separadores entre $X$ e $Y$ en algún MAG compatible.<br>
+    &emsp;&emsp;Buscar subconjuntos $S \subseteq \mathrm{Possible\text{-}D\text{-}SEP}(X,Y)$ tales que $X \perp\!\!\!\perp Y \mid S$.<br>
+    &emsp;&emsp;**si** se encuentra un conjunto separador $S$ **entonces**<br>
+    &emsp;&emsp;&emsp;&emsp;Eliminar la arista $X - Y$ de $G$.<br>
+    &emsp;&emsp;&emsp;&emsp;Almacenar $S$ como conjunto separador de $(X,Y)$.
+
+    **3. Identificación de v-estructuras:** <br>
+    **para cada** triple $X - Z - Y$ no adyacente **hacer**<br>
+    &emsp;&emsp;**si** $Z \notin \mathrm{SepSet}(X,Y)$ **entonces**<br>
+    &emsp;&emsp;&emsp;&emsp;Orientar como v-estructura: $X \to Z \leftarrow Y$.
+
+    **4. Orientación adicional:** <br>
+    Aplicar iterativamente reglas de orientación (reglas de Meek y Zhang) para:
+
+    - Evitar ciclos dirigidos.
+    - Evitar la creación de nuevas v-estructuras no justificadas.
+    - Propagar orientaciones deducibles, incluyendo colas y cabezas.
+
+    **5. Salida:** <br>
+    Devolver el PAG resultante sobre $\mathbf{O}$.
+
+!!!observacion:#
+    - En la fase de **eliminación de aristas**, FCI construye el esqueleto del grafo considerando no solo los nodos adyacentes, sino los conjuntos **Possible-D-SEP**$(X,Y)$ para cada par de variables $(X,Y)$. Esto permite identificar posibles separadores condicionales incluso en presencia de variables ocultas, que podrían generar dependencias no detectables por los vecinos directos.
+    - Para cada par de variables $(X,Y)$, si se encuentra un conjunto $S \subseteq \mathrm{Possible\text{-}D\text{-}SEP}(X,Y)$ que cumple $X \perp\!\!\!\perp Y \mid S$, la arista $X-Y$ se elimina y se registra $S$ como SepSet$(X,Y)$. Si no existe tal conjunto, la arista se mantiene, indicando que $X$ y $Y$ no son condicionalmente independientes dadas las variables probadas.
+    - La fase de **orientación de v-estructuras** sigue el mismo principio que en PC: para cada triple $X-Z-Y$ no adyacente, si $Z \notin \mathrm{SepSet}(X,Y)$, se orienta como v-estructura $X \to Z \leftarrow Y$.
+    - A diferencia de PC, FCI aplica reglas de orientación adicionales (reglas de Zhang [@zhang_completeness_2008] y Meek [@meek1995orientationrules]) para propagar las orientaciones y completar la construcción del PAG, respetando la aciclicidad y evitando la creación de nuevas v-estructuras no justificadas.
+    - El resultado de FCI es un **PAG**, que representa la clase de equivalencia de MAGs compatibles con las independencias condicionales detectadas en los datos. Esto refleja de manera explícita la incertidumbre causada por variables no observadas y posibles procesos de selección.
+
+Aunque la versión original del algoritmo propuesta en [@spirtes2000causationpredictionsearch] no era consistente, existen ligeras extensiones del conjunto de reglas de orientación que sí lo son [@zhang_completeness_2008; @classen2013].
+
+De esta manera, FCI constituye el procedimiento estándar para el descubrimiento causal en ausencia de suficiencia causal, ya que proporciona una representación fiel de las incertidumbres inherentes a la presencia de variables no observadas y procesos de selección. Además, al trabajar a nivel de PAGs, FCI permite identificar estructuras de dependencia condicional y patrones de orientación de aristas que reflejan tanto relaciones directas como posibles confusores latentes y sesgos de selección, ofreciendo así una herramienta robusta para el análisis causal en escenarios complejos.
+
+## Referencias
+
+<div class="referencias" data-lecturas=""></div>

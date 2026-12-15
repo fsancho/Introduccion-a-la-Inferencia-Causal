@@ -1,0 +1,77 @@
+# libro.toml — LA CONFIGURACIÓN DE ESTE LIBRO
+#
+# Todo lo que es propio de este libro y no del sistema que lo mantiene: lo leen el servidor del libro, el panel y las
+# herramientas. Va en git y en el paquete de prácticas, así que NUNCA lleva claves: el servidor de modelos de lenguaje
+# y su clave están en llm.toml, que es de cada persona (ver llm.toml.ejemplo).
+#
+# Se edita en el panel (página «Configuración»). Lo que tiene que estar escrito en ficheros estáticos (el título en
+# md/tema.js y en la portada, el autor, las licencias del pie) lo escribe desde aquí la tarea «Aplicar la configuración
+# del libro» (herramientas/configuracion/aplicar.jl).
+
+[libro]
+titulo = "Introducción a la Inferencia Causal"
+# (se muestra bajo el título de la portada; puede llevar HTML sencillo)
+subtitulo = ""
+autor = "Juan Baeza Ruiz-Henestrosa"
+autor_url = ""
+# (el año del © en el pie de las páginas)
+anio = "2026"
+afiliacion = ""
+idioma = "es"
+# nombre en clave del proyecto: el del paquete de prácticas (carpeta y .zip)
+nombre_clave = "InferenciaCausal"
+licencia_textos = "CC BY-NC-SA 4.0"
+licencia_codigo = "MIT"
+# (en el manifiesto libro.json)
+edicion = "2026"
+
+[web]
+# dónde se publica el libro (el paquete de prácticas abre esta web al arrancar el servidor)
+url = "https://fsancho.github.io/Introduccion-a-la-Inferencia-Causal/"
+# GitHub Pages en OTRO repositorio, público y solo para la web (si el del libro es privado): p. ej.
+# "https://github.com/usuario/mi-libro-web". Vacío = en el propio repositorio del libro (página «Publicar»)
+publicar_en = "https://github.com/fsancho/Introduccion-a-la-Inferencia-Causal"
+# webs a las que el servidor del libro permite ejecutar código (además de él mismo)
+origenes = ["https://fsancho.github.io"]
+# lo que NO se publica, además de lo que nunca se publica (herramientas, notas de trabajo, entorno…): comodines desde la raíz
+excluir = ["LaTeX/*", "img/portada_original.png"]
+# scripts y hojas de estilo PROPIOS de este libro, que md/tema.js carga en todas las páginas tras los del sistema (rutas
+# desde la raíz; van en md/libro/, la carpeta del libro que el sistema no toca). Un estilo puede redefinir las variables
+# de md/newsmag2.css (:root: colores de los bloques, anchos…) o cualquier regla
+scripts = []
+estilos = []
+
+[estilo]
+# el color de acento (barra superior, títulos, portada, mapa) y su versión suave; vacío = el del sistema (#1d3a5f)
+acento = ""
+acento_suave = ""
+
+[codigo]
+lenguaje = "julia"
+librerias = "Julia/Librerias"
+practicas = "Julia/Practicas"
+proyectos = "Julia/Proyectos"
+
+# Python, el segundo lenguaje: sus bloques (~~~~ Python live) se ejecutan en el navegador del lector, con Pyodide.
+# Todavía sin librerías propias
+[codigo.python]
+librerias = "Python/Librerias"
+
+[modelos]
+# el modelo de lenguaje de cada herramienta; vacío = el de tu llm.toml
+generar = ""
+juez = ""
+pegamento = ""
+asistente = ""
+
+[asistente]
+# cómo se presenta el libro en las instrucciones del asistente: «Eres el asistente del libro «<título>», <esto>.»
+descripcion = "un códice introductorio a la inferencia causal (modelos basados en grafos, supuestos, aprendizaje de modelos causales y variables no observadas), con ejemplos en Python y en Julia"
+lectores = "Sus lectores conocen la estadística básica, pero no el razonamiento causal formal."
+
+[portal]
+# la ficha del libro en el portal de libros (libro.json): sus materias (el portal lo pone en el grupo de cada una; una o
+# dos), palabras para buscarlo y una imagen de portada
+area = ["Inteligencia Artificial", "Matemáticas"]
+palabras = ["Causalidad", "Inferencia causal", "Modelos causales estructurales", "Descubrimiento causal", "Contrafactuales"]
+portada = "img/portada.jpg"

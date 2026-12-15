@@ -1,0 +1,64 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Conclusiones
+
+En este último capítulo se hará una recapitulación del trabajo con el fin de resaltar los aspectos mencionados más importantes, la relevancia del trabajo, y algunas líneas de investigación futuras que podrían abordarse dentro del marco de la inferencia causal.
+
+## Conclusiones
+
+Desde valorar la eficacia de un tratamiento médico, cuantificar el potencial impacto de una nueva política económica, explicar las causas de un cambio repentino en las ventas de un negocio mediante contrafactuales, o modelar las relaciones entre especies y variables ambientales y demográficas en un ecosistema, la causalidad juega un papel central en la toma de decisiones y en la búsqueda de explicaciones en áreas tan distantes como la medicina, la economía, la industria o la ecología. Sin embargo, poder dar respuesta a estas preguntas precisa de un marco teórico capaz de formalizarlas de forma rigurosa, tratando de manera central la naturaleza causal de estos problemas.
+
+En este trabajo se ha presentado el marco de los modelos causales basados en grafos, introducido formalmente
+a finales de los años 90, como resultado de avances en estadística, ciencias de la computación, teoría de grafos y en el desarrollo de conceptos como las redes bayesianas. Este marco teórico aporta dos grandes avances respecto a los enfoques anteriores: en primer lugar, permite explicitar las relaciones causales conocidas entre las variables de un sistema mediante grafos acíclicos dirigidos (DAGs); en segundo lugar, desarrolla un lenguaje formal basado en el *do-cálculo*, el cual, apoyándose en las relaciones causales reflejadas en el grafo, permite cuantificar los efectos causales de intervenciones hipotéticas, realizar inferencias contrafactuales y distinguir entre correlación y causalidad.
+
+Estos avances suponen un cambio de paradigma a la hora de abordar el estudio de la realidad, permitiendo ir más allá del estudio descriptivo de los fenómenos observados —basado en asociaciones entre variables— para describir explícitamente el proceso generador de los datos observados por medio de DAGs y modelos causales estructurales (SCMs). Esto no solo abre un nuevo abanico de preguntas que ahora podemos formalizar y responder empleando métodos rigurosos, sino que acerca el tratamiento de estos problemas a la forma que los humanos tenemos de entender el mundo, en la que las explicaciones y razonamientos causales juegan un papel fundamental.
+
+El papel del razonamiento causal en los humanos ha sido, precisamente, el punto de partida de este trabajo, a lo largo del cual se han introducido, desarrollado y ejemplificado los conceptos apenas mencionados, construyendo una introducción integral a la inferencia causal a partir del marco de los modelos causales basados en grafos.
+
+Durante la primera parte del documento, de carácter introductorio, se ha preparado al lector para abordar el estudio de la inferencia causal desde el marco de los modelos causales estructurales. Mediante ejemplos intuitivos, se ha buscado despertar en el lector la intuición necesaria para acoger los conceptos teóricos presentados en los capítulos sucesivos.
+
+A lo largo de estos tres primeros capítulos, se ha contextualizado históricamente el problema, se ha resaltado la relevancia y actualidad del estudio, y se han introducido ideas clave como la metáfora de la escalera de la causalidad de Pearl y el principio de los mecanismos independientes.
+
+La segunda parte constituye el cuerpo central del trabajo. En ella se han formalizado y desarrollado los conceptos introducidos en los capítulos anteriores, recurriendo a numerosos ejemplos para ilustrarlos. Se ha adoptado un enfoque principalmente teórico y formal, con el objetivo de establecer unas bases sólidas sobre las que poder desarrollar posteriormente aspectos más avanzados de la inferencia causal, sin dejar de lado cuestiones de carácter aplicado.
+
+Esta parte se ha organizado en tres capítulos que han abordado tres aspectos fundamentales de la inferencia causal: (1) cómo formalizar el concepto de causalidad y emplear este conocimiento para realizar inferencias, (2) cómo establecer relaciones causales a partir de datos observacionales, y (3) cómo manejar la presencia de variables no observadas en el sistema. Además, se ha complementado con un apéndice de carácter práctico en el que se ilustra el uso de dos paquetes de Python del ecosistema PyWhy para aplicar las técnicas de inferencia causal presentadas en contextos reales.
+
+De este modo, el trabajo pretende ofrecer una introducción sólida y completa a la inferencia causal desde el enfoque de los modelos causales basados en grafos, con el objetivo de acercar este campo, todavía relativamente novedoso, a quienes deseen adentrarse en él. Para ello, se han incluido numerosas referencias bibliográficas que sirven como guía para profundizar y continuar el aprendizaje de manera autónoma. En última instancia, se espera que este trabajo sirva como punto de partida para quienes deseen explorar en mayor profundidad los fundamentos de la inferencia causal, un área llamada a transformar nuestra comprensión de los fenómenos y a desempeñar un papel central en el avance científico y tecnológico.
+
+## Trabajo futuro
+
+La inferencia causal se encuentra todavía en una fase temprana de su desarrollo y adopción generalizada. La aplicación rigurosa de las técnicas introducidas en este trabajo permite formalizar y dotar de un tratamiento computacional a un concepto central en la mayoría de disciplinas empíricas: la noción de causalidad. Esto abre la puerta a un cambio profundo en la forma de generar conocimiento científico, al incorporar herramientas capaces de formular y contrastar hipótesis causales incluso en escenarios complejos, analizar el efecto de intervenciones y comprender con mayor precisión los mecanismos que generan las observaciones empíricas.
+
+Sin embargo, para que este enfoque pueda consolidarse y tener un impacto real, es necesario progresar en dos ámbitos clave.
+
+En primer lugar, la inferencia causal debe comenzar a formar parte de los currículos académicos universitarios. Solo así, este conocimiento podrá llegar a aplicarse con éxito en la sociedad, partiendo de la comprensión profunda de sus fundamentos, supuestos y limitaciones. Los desarrollos alcanzados en las últimas décadas en este área no constituyen una extensión de la estadística clásica, sino que ofrecen una perspectiva complementaria desde la que abordar el estudio de los fenómenos observados. Por ello, su enseñanza debe ocupar un espacio específico dentro de la formación científica y técnica.
+
+En segundo lugar, para que estos avances no queden restringidos al ámbito teórico, es fundamental contar con software robusto, fiable, eficiente e interoperable que facilite su aplicación en entornos aplicados. En este trabajo se ha presentado un ecosistema de paquetes de Python que avanza en esta dirección. No obstante, aún es necesario un desarrollo más amplio que permita alcanzar el nivel de madurez e integración requerido para su adopción generalizada en contextos industriales y de investigación, tal como ha ocurrido en otras áreas con bibliotecas que hoy constituyen estándares de facto.
+
+Por otro lado, la inteligencia artificial constituye uno de los ámbitos en los que la inferencia causal presenta un mayor potencial transformador. La capacidad de establecer relaciones causales entre variables y razonar a partir de ellas proporciona una base natural para el desarrollo de sistemas inteligentes más robustos, fiables y explicables. En esta línea, la jerarquía causal de Pearl ofrece un marco conceptual sólido para abordar el desarrollo de una inteligencia artificial causal.
+
+La integración de modelos causales en sistemas de inteligencia artificial podría permitir, entre otros avances:
+
+- Formular y revisar explícitamente supuestos sobre los mecanismos causales subyacentes, mejorando la capacidad de generalización de los modelos y nuestro control sobre ellos.
+- Desarrollar modelos más comprensibles y transparentes, facilitando la interpretabilidad y la auditoría de decisiones.
+- Controlar de manera sistemática sesgos de confusión y tener en cuenta posibles sesgos de selección presentes en los datos.
+- Construir sistemas modulares capaces de adaptarse eficazmente a distintos dominios.
+- Estimar distribuciones intervencionales que permitan actuar de forma informada sobre el entorno, y no solo reaccionar ante asociaciones observadas.
+- Incorporar razonamiento contrafactual, posibilitando que los sistemas aprendan de sus errores y optimicen sus decisiones en situaciones concretas.
+
+Explorar estas líneas de trabajo abre una vía prometedora hacia el desarrollo de sistemas capaces no solo de predecir, sino también de comprender, razonar e intervenir en el mundo de manera fundamentada, acercándose al modo en que lo hacen los humanos.
+
+## Reflexión personal
+
+Estamos experimentando un auge sin precedentes de los sistemas basados en aprendizaje automático y aprendizaje profundo, impulsado en buena medida por el desarrollo de las tecnologías de la información, el aumento de la capacidad de cómputo y la consolidación de la computación en la nube como nuevo estándar. El uso de estas tecnologías se ha extendido más allá del ámbito académico e industrial, ocupando cada vez más espacio en la vida cotidiana de las personas.
+
+La utilidad de estos sistemas es innegable. Su capacidad para procesar ingentes cantidades de información, detectar regularidades y construir modelos predictivos y generativos ha permitido abordar problemas que, hasta hace poco, resultaban intratables.
+
+Sin embargo, la tendencia actual hacia el desarrollo de modelos cada vez más grandes y generales, y su uso indiscriminado en todos los ámbitos de la vida, plantea cuestiones muy serias: el elevado costo medioambiental, la falta de interpretabilidad de los modelos, la dependencia de mecanismos de control y seguridad externos, la vulnerabilidad ante sesgos en los datos o cambios distribucionales, la dificultad para generalizar de forma robusta y las limitaciones para incorporar conocimiento previo de forma explícita.
+
+A pesar de todo, la rentabilidad —en muchos casos, tan solo esperada— de estos sistemas justifica su uso generalizado en el ámbito empresarial. No obstante, desde mi punto de vista, la investigación científica no puede conformarse con ello. En primer lugar, porque son bien conocidas sus limitaciones y los riesgos que conllevan. Y, en segundo lugar, porque en muchos casos su interés conceptual resulta, cuando menos, limitado.
+
+En este contexto, considero que el marco de los modelos causales basados en grafos suscita una reflexión profunda y necesaria en el seno de la comunidad académica dentro del área de la inteligencia artificial y reabre, desde una nueva perspectiva, un debate clásico dentro del campo: enfoque simbólico frente a enfoque conexionista. Los avances alcanzados por este último en las últimas décadas reflejan su enorme potencial, pero también evidencian, más que nunca, la necesidad de incorporar de manera explícita conocimiento humano en los sistemas y de comprender cómo estos funcionan más allá de meras explicaciones a posteriori. En este sentido, los modelos causales basados en grafos permiten integrar ambos paradigmas, combinando la capacidad de representación simbólica de los grafos con la potencia de los métodos conexionistas.
+
+Este enfoque ofrece un punto de partida desde el cual repensar qué entendemos por inteligencia y qué tipo de inteligencia necesitamos en los sistemas que desarrollamos. Asimismo, subraya la necesidad de acercar el desarrollo de sistemas computacionales al conocimiento y al proceder científico. Creo que resulta, cuando menos, excesivamente pretencioso esperar que un algoritmo —por complejo que sea— pueda superar el conocimiento acumulado por la humanidad durante siglos. Habrá ámbitos en los que el modelo no requiera conocimiento previo, pero habrá otros muchos —especialmente si algún día aspiramos a desarrollar máquinas verdaderamente inteligentes— en los que necesitaremos que los sistemas se fundamenten en conocimiento generado de forma metódica y crítica, en estrecha relación con la experimentación empírica.
+
+El marco de los modelos causales basados en grafos abre la puerta a este enfoque, que considero un paso decisivo hacia el desarrollo de una *inteligencia* artificial crítica y seria, más alineada con el proceder científico y, en última instancia, con el potencial de ser más beneficiosa para la sociedad en su conjunto.

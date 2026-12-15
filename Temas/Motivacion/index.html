@@ -1,0 +1,166 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Motivación
+
+El objetivo de este capítulo es motivar, mediante ejemplos concretos, la necesidad de la inferencia causal. Se presentarán situaciones en las que ignorar la estructura causal subyacente, o la presencia de variables de confusión no observadas, conduce a conclusiones equivocadas sobre las relaciones de causa y efecto.
+
+Como marco conceptual, se introducirá la metáfora de la *escalera de la causalidad* propuesta por Pearl [@pearl_thebookofwhy], que permite distinguir distintos niveles de explicación (asociacional, intervencional y contrafactual) al abordar la realidad.
+
+Los ejemplos discutidos en este capítulo se retomarán en secciones posteriores, a medida que se vayan formalizando los conceptos necesarios para analizarlos rigurosamente dentro del marco de los modelos causales basados en grafos. Esto permitirá no sólo reforzar la intuición detrás de dichos conceptos, sino también comprender la motivación de su introducción y apreciar su aplicabilidad práctica.
+
+## Correlación no implica causalidad
+
+La expresión “correlación no implica causalidad” es ampliamente conocida en muchos ámbitos. Sin embargo, si el objetivo último de gran parte de la investigación empírica es anticipar los efectos de ciertas acciones o políticas en el mundo real, surge una cuestión fundamental: ¿cómo podemos utilizar métodos estadísticos para responder a preguntas que, en esencia, son de naturaleza causal?
+
+En esta sección ilustraremos, mediante un ejemplo sencillo, cómo una dependencia estadística puede malinterpretarse como una relación causal, conduciendo a políticas ineficaces o incluso contraproducentes. El ejemplo será retomado a lo largo del trabajo, a medida que se vayan introduciendo los conceptos teóricos necesarios para formalizarlo.
+
+!!!ejemplo:#ex-hurtosyhelados Hurtos y helados
+    Imaginemos que se ha llevado a cabo un estudio observacional sobre una muestra de ciudades de tamaño similar. En cada una de ellas se registra el número total de helados vendidos y el número total de hurtos producidos durante un mismo año. En la Figura [[##fig-hurtosyhelados]] se muestra un gráfico de dispersión con los valores observados en la muestra.
+
+    ![](img/hurtos_helados.png width=48%) ![Figura [fig-hurtosyhelados]: (a) Número de total de ventas de helados y número total de hurtos durante un año en una muestra de ciudades de tamaño similar. En rojo se muestra la recta de mínimos cuadrados. Se incluye el coeficiente de correlación de Pearson. (b) Regresión lineal de mínimos cuadrados $Hurtos\sim Helados$.](img/ols_hurtos_helados.png width=48%)
+
+    Observando el buen ajuste del modelo de regresión lineal y que el coeficiente asociado a la variable *helados vendidos* resulta significativo, el alcalde de una ciudad, preocupado por la creciente oleada de vandalismo, decide prohibir la venta de helados con la esperanza de reducir así el número de hurtos.
+
+    El resultado, sin embargo, es nefasto: no solo la criminalidad no disminuye, sino que además la medida genera el descontento de hosteleros y vecinos, quienes perciben la política como un sinsentido.
+
+    El alcalde, que ya prevé el pésimo resultado que tendrá en las próximas elecciones, se pregunta por qué esta política, basada en tan sólidos resultados estadísticos, no ha funcionado.
+
+    El error fundamental del razonamiento anterior consiste en haber otorgado una interpretación causal a una relación meramente estadística. Al observar que el coeficiente de regresión de la variable *ventas de helados* resulta significativo para predecir los hurtos, el alcalde concluyó que “las ventas de helados causan los hurtos” o, al menos, que tienen un efecto positivo sobre ellos. Sin embargo, la realidad causal subyacente es distinta y puede representarse de forma simplificada en la Figura [[##fig-dag_huros_helados_temp]]. Tanto el consumo de helados como el número de hurtos están condicionados por una tercera variable: la temperatura media anual. En ciudades más cálidas no solo se venden más helados, sino que también tienden a producirse más hurtos. Así, la correlación observada entre ambas variables no refleja una relación de causa y efecto, sino que es consecuencia de una causa común no considerada: la temperatura.
+
+    ![Figura [fig-dag_huros_helados_temp]: Relaciones de causa efecto entre las variables *Temperatura media anual*, *Ventas de helado* y *Número de Hurtos*.](img/dag_hurtos_helados_temp.png width=50%)
+
+Este ejemplo, aunque deliberadamente simplificado, será muy útil para introducir conceptos clave de la inferencia causal. Se trata de un caso en el que una variable de confusión no observada induce una dependencia estadística que no admite interpretación causal.
+
+### Modelos predictivos frente a modelos causales
+
+El modelo *Hurtos $\sim$ Helados*, basado en una simple regresión lineal, podría tener cierta utilidad como modelo *predictivo* dentro de la muestra considerada. Sin embargo, presenta limitaciones fundamentales cuando lo interpretamos en términos causales. Retomando el ejemplo anterior, podemos identificar al menos cuatro problemas principales:
+
+1. **Falta de generalización.** El modelo puede ajustarse razonablemente bien a los datos observados en un conjunto concreto de ciudades, pero deja de ser válido cuando cambiamos de población. Por ejemplo, si la relación entre consumo de helados y temperatura varía entre países, el modelo completo debería rehacerse. Esto muestra que no respeta la *modularidad* de los mecanismos que generan los datos. En el capítulo siguiente, introduciremos el *principio de los mecanismos independientes*, que precisamente busca garantizar que una alteración local (como un cambio en el consumo de helados) no obligue a descartar el modelo en su totalidad.
+2. **Poca fiabilidad e interpretabilidad.** El resultado del modelo —que las ventas de helados influyen en el número de hurtos— es contraintuitivo y difícil de justificar desde un punto de vista explicativo. Esto genera desconfianza, pues no se apoya en una relación causal, sino en una asociación espuria inducida por la temperatura.
+3. **Ineficacia para guiar políticas.** Como ilustra la decisión del alcalde, el modelo no permite anticipar correctamente qué ocurrirá si se interviene directamente sobre la venta de helados. La regresión solo describe cómo varían los hurtos *condicionados* a diferentes niveles de consumo de helados, pero no qué sucedería si forzamos un cambio en esa variable. En términos causales, se trata de un modelo observacional válido, pero fácil de refutar como modelo intervencional.
+4. **Imposibilidad de responder preguntas contrafactuales.** Tampoco podemos usar el modelo para analizar escenarios hipotéticos como: “¿qué habría pasado en un día concreto si la temperatura hubiera sido $10\,^{\circ}\mathrm{C}$ más alta?”. Para responder a este tipo de preguntas, necesitamos un modelo contrafactual, que debe ser, en particular, *intervencionalmente válido*. El modelo *Hurtos $\sim$ Helados* no cumple con esta condición.
+
+Estos problemas no se deben a la simplicidad del modelo utilizado en el ejemplo, sino que constituyen limitaciones inherentes al enfoque adoptado, el cual no tiene en cuenta el proceso causal subyacente que genera los datos observados. Esta idea se desarrollará en las secciones siguientes con la metáfora de *la escalera de la causalidad de Pearl*.
+
+Más adelante introduciremos el concepto de *suficiencia causal*, que nos permitirá determinar cuándo un conjunto de variables es suficiente para razonar causalmente. En este caso, el conjunto $\{hurtos, ventas\_helado\}$ no es suficiente, pues no satisface la suficiencia intervencional ni, por tanto, la causal. Además, en el Capítulo [Variables no observadas](../Variables_no_Observadas/index.html), veremos estrategias para tratar con la presencia de variables no observadas en el sistema.
+
+En definitiva, los modelos causales no solo aportan rigor al análisis, sino que también facilitan la comprensión y la comunicación de los resultados. Los humanos tendemos a razonar en términos causales más que probabilísticos, lo que otorga a los modelos causales un grado de *explicabilidad* superior al de los modelos meramente asociativos.
+
+## Grafos en el modelado probabilístico y estadístico
+
+En el ejemplo anterior hemos visto cómo los grafos, como representación abstracta de entidades relacionadas, surgen como una estrategia natural cuando queremos representar relaciones causales entre las variables. Veremos que dentro de la inferencia causal, los grafos jugarán un papel fundamental. Según Pearl [@pearl2009causality], el uso de grafos en el modelado probabilístico y estadístico responde a tres razones fundamentales:
+
+1. Expresar de forma compacta los supuestos sustantivos del modelo.
+2. Representar de manera eficiente distribuciones.
+3. Facilitar la inferencia a partir de observaciones.
+
+En este contexto, surgen las *redes bayesianas*, introducidas por Pearl en 1985 [@pearl1885]. Una red bayesiana es un grafo acíclico dirigido (DAG) en el que cada nodo representa una variable aleatoria y cada arista codifica una relación de dependencia condicional. Asociado a este grafo se especifica una factorización de la distribución conjunta en términos de distribuciones condicionales locales:
+
+$$ P(x_1, \dots, x_n) = \prod_{i=1}^n P(x_i \mid PA_i)) $$
+
+donde $PA_i$ denota los padres de $X_i$ en el grafo. Este concepto se formalizará en el Capítulo [Modelos causales basados en grafos](../Modelos_Causales_Basados_en_Grafos/index.html), ahora mismo solo se busca generar cierta intuición sobre él y motivar su uso.
+
+Esta factorización reduce de manera drástica el número de parámetros necesarios para describir la distribución conjunta, al tiempo que preserva la coherencia global. Veamos un ejemplo para ilustrar este hecho en el caso de variables dicotómicas $X_1,\ldots,X_n$. Almacenar de forma explícita la distribución conjunta $P(x_1, \dots, x_n)$ requeriría una tabla con $2^n$ entradas, una cantidad inabordable en la práctica si $n$ es elevado. La situación se simplifica enormemente cuando cada variable depende solo de un pequeño subconjunto de otras variables. Esta información de dependencia permite descomponer la distribución conjunta en varias distribuciones locales más pequeñas —cada una definida sobre un conjunto reducido de variables— y luego recomponerlas de manera coherente para responder a preguntas de carácter global. Los grafos resultan fundamentales en este proceso, pues ofrecen una representación clara de los conjuntos de variables que son relevantes entre sí en un determinado estado de conocimiento [@pearl2009causality].
+
+Además, como hemos visto en el Ejemplo [[##ex-hurtosyhelados]], en muchos casos nos interesará que el grafo no solo refleje relaciones de dependencia condicional entre variables aleatorias, sino relaciones causales entre las mismas. Eso hará que nuestro modelo pueda adaptarse de forma natural a cambios en el mecanismo de alguna de las variables, con cambios mínimos en el modelo, y permitirá realizar inferencia intervencional. Asimismo, facilita su interpretación y comprensión.
+
+## La paradoja de Simpson
+
+La llamada *paradoja de Simpson* aparece cuando las conclusiones obtenidas al analizar los datos de manera agregada se contradicen con las que se alcanzan al desagregar los mismos por subgrupos relevantes. Este fenómeno muestra que, en presencia de variables de confusión, las asociaciones observadas a nivel global pueden resultar engañosas y conducir a interpretaciones equivocadas. A continuación, presentamos un ejemplo clásico tomado de [@charig1986comparison].
+
+!!!ejemplo:#ex-kidney_stones
+    Cálculos renales
+
+    Disponemos de un estudio que compara dos tratamientos para pacientes con cálculos renales: cirugía abierta ($a$) y nefrolitotomía percutánea ($b$). En la Tabla [[##tab-kidney_stones]] se recogen las tasas de éxito de ambos procedimientos, desglosadas por tamaño del cálculo.
+
+    | **Tamaño**<br> **del cálculo** | **Cirugía**<br> **abierta** | **Nefrolitotomía**<br> **percutánea** | **Total** |
+    |:--|:-:|:-:|:-:|
+    | Pequeño | 81/87 (93%) | 234/270 (87%) | 315/357 (88%) |
+    | Grande | 192/263 (73%) | 55/80 (69%) | 247/343 (72%) |
+    | **Total** | 273/350 (78%) | 289/350 (83%) | 562/700 (80%) |
+    [Tabla [tab-kidney_stones]: Ejemplo clásico de la paradoja de Simpson. Tasas de éxito de dos tratamientos para cálculos renales [@charig1986comparison, Tablas I y II]. Globalmente, el tratamiento $b$ parece más eficaz. Sin embargo, al desagregar por tamaño del cálculo, el tratamiento $a$ muestra mejores resultados en ambos grupos.]
+
+    Si se analizan los datos por subgrupos, la cirugía abierta ($a$) tiene una tasa de éxito superior en cálculos pequeños (93% frente a 87%) y también en cálculos grandes (73% frente a 69%). Sin embargo, cuando los datos se agregan, el tratamiento $b$ parece ser más eficaz en términos globales (83% frente a 78%).
+
+    Este resultado paradójico se debe a que la distribución de pacientes no es homogénea entre tratamientos. Los médicos tienden a asignar cirugía abierta en los casos más graves (cálculos grandes) y nefrolitotomía en los menos graves (cálculos pequeños). Así, la variable “tamaño del cálculo” actúa como un factor de confusión que invierte la conclusión si no se tiene en cuenta (Figura [[##fig-calculos_renales]]).
+
+    ![Figura [fig-calculos_renales]: Relaciones causales simplificadas entre tratamiento, tamaño del cálculo y éxito del tratamiento.](img/calculos_renales.png width=50%)
+
+Este ejemplo ilustra que, al ignorar una variable relevante (en este caso, el tamaño del cálculo), se puede llegar a conclusiones equivocadas sobre qué tratamiento conviene aplicar. Globalmente, parecería recomendable la nefrolitotomía, pero al considerar el tamaño del cálculo, la conclusión se invierte.
+
+Dado que, en un contexto médico como este, podría no ser ético realizar un experimento aleatorizado para resolver la cuestión, surge la pregunta central de este capítulo: ¿cómo podemos cuantificar el efecto causal de un tratamiento a partir de datos observacionales, evitando las “trampas” que plantean fenómenos como la paradoja de Simpson? La respuesta se encuentra en la inferencia causal, que proporciona métodos para calcular el efecto de intervenciones a partir de la distribución observacional y la estructura causal subyacente.
+
+Además, el ejemplo refleja la importancia de conocer la “historia causal” de los datos y emplearla adecuadamente a la hora de extraer conclusiones de los mismos [@pearl2016primer]. Suponer una estructura causal u otra nos puede conducir a conclusiones diametralmente opuestas, lo cual ilustra también lo sensible que resulta el razonamiento causal ante cambios en el modelo. Se debe ser muy cuidadoso a la hora de construir el grafo de causalidades y ceñirse, siempre que sea posible, al protocolo seguido para obtener los datos.
+
+## Relación entre propiedades estadísticas y estructuras causales
+
+Si correlación no implica causalidad, ausencia de correlación no implica ausencia de causalidad y causalidad no implica correlación, ¿qué relación hay entre la estadística —lo que observamos a través de una muestra— y el modelo causal subyacente —el proceso que realmente da lugar a los datos que observamos—? Para responder a esta pregunta puede ser importante destacar el *principio de la causa común* de Reichenbach, introducido por el físico alemán en su obra *The Direction of Time* [@reichenbach1956], publicada póstumamente en 1956:
+
+!!!principio:# Principio de la causa común de Reichenbach
+    Sea $p$ una medida de probabilidad definida en un espacio muestral $\Theta$.
+    Sean $A,B\subset\Theta$ dos eventos positivamente correlacionados, es decir,
+
+    $$ p(A\cap B) > p(A)p(B) $$
+
+    Entonces, se da una de las siguientes relaciones causales: $A$ es causa de $B$, $B$ es causa de $A$ o, $A$ y $B$ son ambos causados por un tercer factor $C\subset\Theta$.
+
+    En este último caso, la causa común $C$ ocurre temporalmente antes que $A$ y $B$, y debe satisfacer las siguientes cuatro condiciones de independencia:
+
+    $$ \begin{aligned}p(A \cap B \mid C) &= p(A \mid C)\,p(B \mid C) \\[6pt]
+    p(A \cap B \mid \overline{C}) &= p(A \mid \overline{C})\,p(B \mid \overline{C}) \\[6pt]
+    p(A \mid C) & > p(A \mid \overline{C}) \\[6pt]
+    p(B \mid C) & > p(B \mid \overline{C})\end{aligned} $$
+
+    donde
+
+    $$ p(X\mid Y) := \frac{p(X\cap Y)}{p(Y)} $$
+
+La idea del principio es que si existe correlación entre dos eventos en base a una medida de probabilidad, entonces o bien uno causa el otro o bien existe un tercer evento que precede a los dos y que es una causa común de ambos. En este último caso, además, los dos eventos se vuelven incorrelados al condicionar por el tercero.
+
+Podemos dar una generalización del principio anterior sobre variables aleatorias y que puede ser más intuitiva:
+
+!!!principio:#pr-reichenbach_common_cause Principio de la causa común de Reichenbach (versión para variables aleatorias)
+    Si existe dependencia estadística entre dos variables aleatorias, o bien existe una relación causal entre ambas, o bien existe una tercera variable aleatoria que tiene un efecto causal sobre ambas. Además, en este segundo caso, la dependencia entre las dos variables desaparece al condicionar por la tercera.
+
+Un ejemplo de este principio lo hemos visto en el Ejemplo [[##ex-hurtosyhelados]], donde la correlación entre ventas de helado y hurtos no implicaba causalidad directa, sino la presencia de un factor común: la temperatura.
+
+Este principio no debe entenderse como una verdad absoluta sobre causalidad y probabilidad, sino como una generalización empírica de la relación entre ambas: existen contraejemplos matemáticos, pero parecen poco naturales en situaciones del mundo real [@sep-physics-rpcc]. Su relevancia radica en establecer un lazo entre causalidad y probabilidad, sentando una base para razonar sobre efectos causales a partir de datos observacionales.
+
+Sin embargo, el enfoque actual —el cual se presentará en este trabajo— no parte directamente de este principio, sino de un supuesto más general conocido como la *propiedad de Markov*. A partir de esta propiedad, podremos derivar de manera formal y rigurosa el *principio de la causa común* de Reichenbach, tal como lo hemos formulado para variables aleatorias, y así situarlo dentro de un marco matemático sólido.
+
+En el caso de las series temporales, no es difícil identificar correlaciones positivas entre eventos que, sin embargo, carecen de una relación causal aparente. Tal como se argumenta en [@sep-physics-rpcc], en estos contextos no resulta posible aplicar de manera directa el principio de la causa común de Reichenbach. Esto se debe a que la correlación estadística entre dos variables puede explicarse por el hecho de que ambas están autocorrelacionadas en el tiempo, lo cual introduce una dependencia estadística espuria. En consecuencia, la correlación observada no refleja necesariamente un vínculo causal entre las variables, sino que puede ser producto de tendencias temporales similares. Más formalmente, las observaciones de cada una de las variables aleatorias no son independientes entre sí (y probablemente, tampoco idénticamente distribuidas), lo que hace que no podamos interpretar las frecuencias obtenidas como estimaciones de la distribución de probabilidad subyacente. Como señalan los autores del artículo citado, “no todas las correlaciones muestrales reflejan correlaciones probabilísticas”.
+
+En resumen, el principio de Reichenbach nos permite conectar correlación y causalidad, pero su aplicación es delicada, especialmente en presencia de dependencias complejas, como ocurre con las series temporales. Más adelante veremos cómo la propiedad de Markov, en el contexto de las redes bayesianas, formaliza y extiende este vínculo.
+
+## La escalera de la causalidad de Judea Pearl
+
+La *escalera de la causalidad* es una metáfora propuesta por Judea Pearl [@pearl_thebookofwhy; @pearl2009causality] para ilustrar los tres tipos de conocimiento causal que se pueden tener acerca de los fenómenos: observacional, intervencional y contrafactual. Cada uno de estos niveles se corresponde con una habilidad humana fundamental —ver, hacer e imaginar— y requiere un lenguaje específico para formular preguntas de complejidad creciente. De este modo, la metáfora de la escalera establece una jerarquía entre estos tres niveles de conocimiento causal, donde cada peldaño contiene y extiende al anterior. A lo largo del trabajo veremos que esta jerarquía da lugar a tres marcos de inferencia, que se diferencian en los supuestos que los sustentan y en los modelos que emplean, incorporando progresivamente nuevos elementos e hipótesis para representar el conocimiento adicional que caracteriza a cada nivel.
+
+### Primer nivel: Asociación
+
+El primer peldaño de la escalera corresponde al nivel *asociacional*, que se relaciona con la habilidad de **ver**. En este nivel, el conocimiento proviene exclusivamente de la observación directa de los fenómenos observados: se describen y cuantifican patrones estadísticos presentes en los datos, sin hacer referencia de ningún tipo a los mecanismos causales que los generan. El elemento empleado para modelar este conocimiento es la *distribución de probabilidad conjunta*, que permite describir completamente las dependencias estadísticas entre variables y responder preguntas sobre la frecuencia o la coocurrencia de eventos observados, sin recurrir a intervenciones ni a supuestos causales.
+
+Por ejemplo, se puede observar que existe una relación estadística entre las ventas de helados, el número de hurtos y los ahogamientos en piscinas. Sin embargo, esta dependencia estadística es meramente descriptiva y no admite una interpretación causal.
+
+### Segundo nivel: Intervención
+
+El segundo peldaño de la escalera corresponde al nivel *intervencional*, que se relaciona con la habilidad de **hacer**.  En este nivel, además de las relaciones observadas en los datos, se considera el efecto de *manipular activamente* ciertas variables para alterar el sistema, lo que permite responder preguntas del tipo “¿qué pasaría si...?”. A esta manipulación externa de ciertas variables del sistema se la denomina de intervención.
+
+El cálculo de intervenciones es fundamental en numerosas disciplinas empíricas. Por ejemplo, en medicina, un médico necesita identificar cuál es el tratamiento más eficaz para una enfermedad; lo que implica estimar el efecto que tendrían distintos tratamientos si se aplicasen a toda la población. En ecología, puede ser necesario predecir el impacto sobre las poblaciones autóctonas de introducir una nueva especie en un ecosistema. En economía, interesa conocer cómo la implementación de una política económica afectará a variables agregadas como el PIB.
+
+Para modelar este conocimiento, hemos visto en los ejemplos de las secciones anteriores que no basta con conocer la distribución de probabilidad conjunta. Se necesitan conocer, además, las relaciones causales entre las variables, de forma que sea posible determinar a cuáles influirán y cómo los cambios introducidos en el sistema. El instrumento adecuado para codificar la estructura causal del sistema es el *grafo dirigido acíclico*, y el lenguaje formal empleado para expresar y derivar las distribuciones de las variables de un sistema bajo intervenciones hipotéticas es el *do-cálculo*.
+
+### Tercer nivel: Contrafactual
+
+El nivel más alto en la escalera de la causalidad es el *contrafactual*, que se corresponde con la capacidad humana de **imaginar** mundos alternativos a los que realmente ocurrieron. Se pretende dar respuesta a la pregunta “¿qué habría pasado si...?”, la cual implica observar el estado del mundo y cuestionarse en qué estado se encontraría si se hubieran tomado acciones distintas a las que efectivamente se tomaron. Por este motivo, este tipo de razonamientos recibe el nombre de *contrafactual*.
+
+Los contrafactuales aparecen, por ejemplo, cuando se investigan las causas que condujeron a una situación particular. Tras observar la muerte de un paciente, un médico podría preguntarse si, de haber aplicado un tratamiento diferente, el paciente podría haberse salvado. O, en otro contexto, un juez podría plantearse si la causa de un accidente de tráfico fue que el conductor estuviese alcoholizado.
+
+Como ya puede intuirse, para dar respuesta a estas preguntas no basta con conocer la distribución conjunta de probabilidad y la estructura causal del sistema. Se requiere poder extraer la información obtenida al observar el mundo en un estado determinado para poder determinar cómo, bajo esas mismas condiciones, afectaría al sistema el haber actuado de forma diferente. Esto requiere un conocimiento completo de los mecanismos causales subyacentes que dan lugar a los datos observados. Para ello, se emplean los *modelos causales estructurales*, que permiten modelar explícitamente dichos mecanismos y realizar inferencia contrafactual de forma sistemática.
+
+### La metáfora de la escalera
+
+Como puede verse, esta metáfora establece una jerarquía epistemológica entre los tres niveles descritos, conocida también como la *Pearl Causal Hierarchy* (PCH). En [@bareinboim2025causalai] se formalizan las implicaciones computacionales de esta idea. En particular, la PCH permite establecer límites fundamentales a las capacidades inferenciales de un sistema computacional, de manera análoga a cómo las jerarquías de complejidad permiten acotar los recursos necesarios para resolver distintos tipos de problemas. Esta perspectiva proporciona un marco unificado para entender la naturaleza y los límites de la inferencia causal, y servirá de base para los desarrollos que se presentarán en los siguientes capítulos.
+
+## Referencias
+
+<div class="referencias" data-lecturas=""></div>

@@ -1,0 +1,123 @@
+<meta charset="utf-8" lang="es"><script src="../md/tema.js" markdeep="2"></script><plaintext>
+# Empieza aquí
+
+Este códice es una introducción, sobre todo teórica, a la inferencia causal. Sus ejemplos de código aparecen en dos pestañas: **Python**, el lenguaje del trabajo original, con las bibliotecas *DoWhy* y *causal-learn*, y **Julia**, con bloques que puedes **ejecutar y modificar desde la propia página** (botón **▶ Ejecutar**). Los bloques de Julia usan una librería propia del códice, escrita en Julia puro y sin paquetes externos, que se explica en el apéndice [Inferencia causal en Julia](../Temas/Inferencia_Causal_en_Julia/index.html).
+
+**Para leer el códice no hace falta instalar nada**: sin más, cada bloque de Julia muestra el resultado que dio al ejecutarlo. Esta página explica qué necesitas para **ejecutarlos tú**, cambiar sus datos o sus parámetros y usar la librería en tus propios ficheros: **Julia** y el **paquete de prácticas**.
+
+<div class="pasos"><a class="paso" href="#paso_1_instala_julia"><span class="paso-num">1</span><span class="paso-tit">Instala Julia</span></a><a class="paso" href="#paso_2_descarga_el_paquete_de_pr%C3%A1cticas"><span class="paso-num">2</span><span class="paso-tit">Descarga el paquete</span></a><a class="paso" href="#paso_3_arranca_el_servidor_del_c%C3%B3dice"><span class="paso-num">3</span><span class="paso-tit">Arranca el servidor</span></a><a class="paso" href="#paso_4_ejecuta_el_c%C3%B3digo_de_los_cap%C3%ADtulos"><span class="paso-num">4</span><span class="paso-tit">Ejecuta los capítulos</span></a><a class="paso" href="#paso_5_usa_la_librer%C3%ADa_en_tus_ficheros"><span class="paso-num">5</span><span class="paso-tit">Usa la librería</span></a></div>
+
+!!!note: Lo que vas a instalar
+   1. **Julia**, el lenguaje (con `juliaup`, que lo mantiene actualizado).
+   2. El **paquete de prácticas**: una carpeta `InferenciaCausal` con la librería del códice y el servidor que ejecuta los bloques de las páginas.
+   3. **VS Code** con la extensión de Julia, si quieres usar la librería en tus propios ficheros (opcional).
+
+## Paso 1: instala Julia
+
+Instala Julia con **`juliaup`**, el instalador oficial, que permite actualizarlo y tener varias versiones:
+
+* **Windows**: en una terminal (por ejemplo, PowerShell), ejecuta
+  ```none
+  winget install julia -s msstore
+  ```
+  o instálalo desde la [Microsoft Store](https://apps.microsoft.com/detail/9NJNWW8PVKMN) (busca "Julia").
+* **macOS y Linux**: en una terminal, ejecuta
+  ```none
+  curl -fsSL https://install.julialang.org | sh
+  ```
+
+Cierra la terminal, abre otra y comprueba que funciona con `julia --version` (hace falta, como mínimo, la versión $1{,}10$).
+
+## Paso 2: descarga el paquete de prácticas
+
+**[Descarga el paquete de prácticas](../descargas/InferenciaCausal-practicas.zip)** y descomprímelo donde quieras trabajar (por ejemplo, en tus Documentos). Obtendrás una carpeta `InferenciaCausal` con:
+
+* `arrancar.bat` y `arrancar.sh`: arrancan el servidor del códice (paso 3);
+* `LEEME.txt`: un resumen de esta página;
+* `Project.toml` y `Manifest.toml`: el entorno del códice, los paquetes de Julia que usa el servidor;
+* `Julia/Librerias/`: la librería de inferencia causal (`Causal.jl` y los cinco ficheros que carga);
+* `Julia/Servidor/`: el servidor del códice;
+* `mis_practicas/`: para tu trabajo.
+
+!!!att: Tu trabajo, en `mis_practicas`
+   Con el tiempo saldrán versiones nuevas del paquete (con correcciones y ejemplos nuevos), y para actualizar se sustituye la carpeta entera. Guarda tus ficheros en `mis_practicas`, que no viene en las actualizaciones, y no modifiques los de `Julia` (si quieres cambiar algo de la librería, cópiala antes a `mis_practicas`).
+
+## Paso 3: arranca el servidor del códice
+
+* **Windows**: doble clic en `arrancar.bat`, dentro de la carpeta `InferenciaCausal`.
+* **macOS y Linux**: en una terminal, dentro de la carpeta `InferenciaCausal`, ejecuta `sh arrancar.sh`.
+
+Se abre una ventana en la que el servidor va contando lo que hace (comprobar e instalar los paquetes, arrancar Julia…) y, cuando termina, abre la web del códice en el navegador.
+
+**La primera vez** instala los paquetes de Julia que usa el servidor: necesita internet y puede tardar **unos minutos** (es normal; solo ocurre una vez). La librería del códice no añade ninguno. Después, arrancar lleva menos de un minuto.
+
+Deja esa ventana abierta mientras trabajes con las páginas; para parar el servidor, ciérrala o pulsa `Ctrl+C` en ella.
+
+## Paso 4: ejecuta el código de los capítulos
+
+Los capítulos con código son [Modelos causales basados en grafos](../Temas/Modelos_Causales_Basados_en_Grafos/index.html), [Variables no observadas](../Temas/Variables_no_Observadas/index.html) y los dos apéndices, [Inferencia causal en Python](../Temas/Inferencia_Causal_en_Python/index.html) e [Inferencia causal en Julia](../Temas/Inferencia_Causal_en_Julia/index.html). Elige la pestaña **Julia** en cualquiera de sus ejemplos (se elige en toda la página, y el navegador lo recuerda en las demás). Debajo de cada bloque tienes los botones:
+
+* **▶ Ejecutar**: ejecuta el bloque en tu ordenador y muestra, debajo, la salida y el valor final. Si el bloque usa cosas definidas en bloques anteriores, se ejecutan antes ellos (como en un cuaderno). Mientras trabaja, el botón se convierte en **■ Detener**.
+* **✎ Editar**: para cambiar el código y volver a ejecutarlo (`Ctrl+Enter`). Prueba, por ejemplo, a cambiar el tamaño de la muestra, la semilla o los coeficientes de un modelo, y mira cómo cambian las estimaciones.
+* **↺ Reiniciar**: empieza de cero la sesión de Julia de esa página.
+
+Al pasar el ratón por encima del nombre de una función de la librería, verás su documentación.
+
+La **primera vez**, el navegador puede preguntarte si permites que la página **acceda a dispositivos de tu red local**: acepta, es lo que permite a la página hablar con el servidor de tu ordenador. Sin el servidor en marcha, las páginas muestran los resultados guardados de cada bloque, pero no puedes modificarlos.
+
+Más detalles (y qué hacer si algo falla) en [Ejecutar el código de las páginas](Servidor/index.html).
+
+## Paso 5: usa la librería en tus ficheros
+
+Para hacer tus propios análisis, crea un fichero `.jl` en `mis_practicas` y carga la librería con su ruta relativa:
+
+```julia
+include("../Julia/Librerias/Causal.jl")
+using Random, Statistics
+
+Random.seed!(1)
+datos, grafo = datos_lineales(efecto = 10, n = 1000)
+modelo = ModeloCausal(datos = datos, grafo = grafo,
+                      tratamiento = :v0, resultado = :y)
+estimando = identificar_efecto(modelo)
+estimar_efecto(modelo, estimando; metodo = :regresion_lineal)
+```
+
+Lo más cómodo es trabajar en **VS Code**:
+
+1. Instala [VS Code](https://code.visualstudio.com/) y, dentro de él, la extensión **Julia** (en el panel de extensiones, busca "Julia": es la primera).
+2. Abre la carpeta `InferenciaCausal` completa: **Archivo → Abrir carpeta**. Así VS Code usa el entorno del códice (en la barra inferior aparece `Julia env: InferenciaCausal`).
+3. Abre tu fichero y ejecútalo línea a línea con `Mayús+Enter`, o por celdas: una línea que empieza por `##` separa una celda de la siguiente.
+
+Las funciones de la librería, cómo se corresponden con las de Python y lo que conviene tener en cuenta al usarlas están en el apéndice [Inferencia causal en Julia](../Temas/Inferencia_Causal_en_Julia/index.html). En la consola de Julia, `?` delante de un nombre (`?estimar_efecto`) muestra su documentación.
+
+## Si prefieres Python
+
+El código de las pestañas **Python** es el del trabajo original, y no se ejecuta desde la página. Para ejecutarlo en tu ordenador necesitas Python con las bibliotecas que usa, que se instalan con
+
+```none
+pip install dowhy causal-learn
+```
+
+(*DoWhy* trae consigo *numpy*, *pandas*, *networkx* y *scikit-learn*). El apéndice [Inferencia causal en Python](../Temas/Inferencia_Causal_en_Python/index.html) presenta estas bibliotecas, y el código completo de los ejemplos del autor está en [https://github.com/jbaezarh/introduction-to-causal-inference](https://github.com/jbaezarh/introduction-to-causal-inference).
+
+<a id="actualizar"></a>
+
+## Mantén el paquete al día
+
+Cuando haya un paquete nuevo, las páginas te avisarán (abajo a la derecha) al usar el servidor. Para actualizar:
+
+1. Para el servidor (cierra su ventana).
+2. Descarga el [paquete nuevo](../descargas/InferenciaCausal-practicas.zip) y descomprímelo.
+3. Copia tu carpeta `mis_practicas` a la nueva carpeta `InferenciaCausal` (o, al revés, sustituye en tu carpeta `InferenciaCausal` todo **excepto** `mis_practicas` por lo que trae el paquete nuevo).
+4. Vuelve a arrancar el servidor. Si el paquete trae paquetes de Julia nuevos, los instalará (de nuevo, solo esa vez).
+
+## Problemas frecuentes
+
+* **"julia" no se reconoce como un comando**: Julia no está instalado, o la terminal se abrió antes de instalarlo. Cierra todas las terminales (y el `arrancar.bat`) y vuelve a probar; si sigue fallando, reinstala Julia (paso 1).
+* **La primera vez tarda mucho en arrancar**: está descargando e instalando paquetes. Con una conexión lenta puede pasar de diez minutos. No cierres la ventana.
+* **El servidor dice que el puerto 8100 está ocupado**: no pasa nada; usa el siguiente libre (hasta el 8119) y las páginas lo encuentran solas. Si ya tenías abierto el servidor del códice (quizá en otra ventana), lo reconoce y usa ese.
+* **El servidor dice que están ocupados todos los puertos del 8100 al 8119**: los usan otros programas, o Windows los reserva. La ventana dice cómo comprobarlo.
+* **Los bloques dicen que arranques el servidor, aunque está en marcha**: recarga la página. Si sigue igual, comprueba que aceptaste el permiso de red local del navegador (en Chrome, en el icono que hay a la izquierda de la dirección de la página).
+* **Un bloque tarda demasiado**: púlsale **■ Detener** (o espera: se corta solo a los $60$ segundos). Julia se reinicia y la sesión de la página empieza de cero.
+* **Un bloque da un error tras cambiarlo**: pulsa **↺ Reiniciar** y vuelve a ejecutarlo; si sigue, compara tu código con el de la pestaña de Python o con el ejemplo del apéndice [Inferencia causal en Julia](../Temas/Inferencia_Causal_en_Julia/index.html).

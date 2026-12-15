@@ -1,0 +1,1106 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Modelos causales basados en grafos
+
+En este capítulo se formalizarán los conceptos presentados de forma intuitiva en los capítulos anteriores. Se introducirá el marco de los modelos causales basados en grafos a partir de la noción de modelo causal estructural, que permite representar el proceso causal generador de los datos observados. Esta aproximación permitirá introducir los conceptos de intervención y contrafactual de forma natural, modificando explícitamente los mecanismos causales que generan los datos.
+
+A lo largo del capítulo, será central la metáfora de la escalera de la causalidad propuesta por Pearl, la cual distingue tres marcos de inferencia que se corresponden con tres capacidades humanas fundamentales: *ver*, *hacer* e *imaginar*. Formalizaremos esta idea y veremos como a cada escalón de la escalera le corresponde un lenguaje específico que permite expresar a un tipo particular de conocimiento sobre la realidad —observacional, intervencional y contrafactual—, y que modelamos por medio de herramientas crecientes en complejidad y en los supuestos que las sustentan: una distribución de probabilidad, una red bayesiana causal y un modelo causal estructural, respectivamente. Esto permitirá justificar la jerarquía epistemológica propuesta por Pearl.
+
+Los conceptos presentados se acompañarán de ejemplos y explicaciones destinados a ilustrarlos y, en última instancia, a motivar la intuición que los sustenta. En algunos casos, se ha recurrido al uso de software específico para poner en práctica las técnicas y conceptos introducidos. Información adicional sobre el software empleado puede encontrarse en el Apéndice [Inferencia causal en Python](../Inferencia_Causal_en_Python/index.html).
+
+Se comenzará introduciendo algunos conceptos de teoría de grafos que serán fundamentales para el desarrollo posterior. Seguidamente, se presentará el concepto de *d*-separación, que permite establecer un criterio de independencia entre los nodos de un grafo. A continuación, se introducirá el concepto de modelo causal estructural, basado en el principio de los mecanismos independientes, y se establecerá su relación con las redes bayesianas. También se presentarán y discutirán algunas propiedades clave de los modelos basados en grafos. Posteriormente, se formalizará el concepto de intervención y se mostrarán distintas estrategias para identificar distribuciones intervencionales a partir de la distribución observacional y la estructura causal, donde se presentará el *do-cálculo* propuesto por Pearl. Seguidamente, se dará una definición formal a la noción de contrafactual por medio del modelo causal estructural contrafactual y se mostrará cómo calcular contrafactuales a partir de él. Por último, se abordará brevemente el marco de los *potential outcomes* y se explicará cómo puede modelarse mediante modelos causales estructurales contrafactuales.
+
+Las principales referencias empleadas para la elaboración de este capítulo han sido [@elemementsofcausalinference] y [@pearl2009causality]. De la primera se ha adoptado el enfoque basado en modelos causales estructurales, así como buena parte de las definiciones y varios ejemplos. De la segunda se ha tomado la definición de modelo causal estructural y el concepto de red bayesiana.
+
+## Modelos basados en grafos
+
+Comenzaremos dando algunas definiciones de grafos que serán fundamentales a lo largo del trabajo. Dado que, en el contexto de los modelos causales, los grafos se emplean junto a las variables aleatorias, los introducimos directamente de forma conjunta.
+
+Sea $\mathbf{X} = (X_1, \ldots, X_d)$ un conjunto finito de variables aleatorias con conjunto de índices $\mathbf{V} = \{1, \ldots, d\}$, distribución conjunta $P_\mathbf{X}$ y densidad $p(\mathbf{x})$. Un **grafo** es un par $G = (\mathbf{V}, \mathbf{E})$, donde:
+
+- $\mathbf{V}$ es un conjunto finito de nodos o vértices.
+- $\mathbf{E} \subseteq \mathbf{V} \times \mathbf{V}$ es un conjunto de aristas tal que $(i,i)\notin \mathbf{E}$ para ningún $i\in \mathbf{V}$.
+
+En algunos casos, para simplificar la notación, nos referiremos al conjunto de variables aleatorias para denotar los nodos, sin hacer referencia explícita al conjunto de sus índices.
+
+!!!def:# Subgrafo
+    Un grafo $G_1 = (\mathbf{V_1}, \mathbf{E_1})$ es un **subgrafo** de $G = (\mathbf{V}, \mathbf{E})$ si $\mathbf{V_1} \subseteq \mathbf{V}$ y $\mathbf{E_1} \subseteq \mathbf{E} \cap  \mathbf{V_1}\times\mathbf{V_1}$. En tal caso, se denota $G_1 \le G$. Si además, $\mathbf{E_1} \subsetneq \mathbf {E}$ o $\mathbf{V_1} \subsetneq \mathbf{V}$, se dice que es un **subgrafo propio**.
+
+!!!def:# Relaciones de parentesco en grafos dirigidos
+    Sean $i, j \in V$:
+
+    - Diremos que $i$ es **padre** de $j$ y que $j$ es hijo de $i$ si $(i, j) \in E$ y $(j, i) \notin E$.
+    - El conjunto de padres de $j$ se denota $\mathbf{PA}^G_j$, y el de hijos, $\mathbf{CH}^G_j$. Nótese que $j \notin \mathbf{PA}^G_j \cup \mathbf{CH}^G_j$. Cuando el grafo se da por conocido se puede prescindir del superíndice.
+    - Un nodo sin padres se llama **nodo fuente**. Un nodo sin hijos se llama **nodo sumidero**.
+
+!!!def:# Vértices adyacentes
+    Sean $i,j \in \mathbf{V}$:
+
+    - Diremos que $i$ y $j$ son **adyacentes** si $(i, j) \in \mathbf{E}$ o $(j, i) \in \mathbf{E}$.
+    - $G$ se dirá **completamente conectado** si todos los pares de nodos distintos son adyacentes.
+
+!!!def:# Aristas dirigidas
+    Sean $i, j \in V$:
+
+    - Una arista $(i, j)$ es **no dirigida** si $(i, j) \in E$ y $(j, i) \in E$.
+    - Una arista es **dirigida** si no es no dirigida; se denota $i \rightarrow j$.
+    - $G$ es un **grafo dirigido** si todas sus aristas son dirigidas.
+
+!!!def:# Inmoralidad o estructura en V
+    Tres nodos $i, j, k\in V$ forman una **inmoralidad** o **estructura en V** si $j$ es hijo de $i$ y $k$, y no existe arista entre $i$ y $k$.
+
+!!!def:# Esqueleto del grafo
+    El **esqueleto** de un grafo $G = (\mathbf{V}, \mathbf{E})$ es el grafo no dirigido $\tilde{G} = (\mathbf{V}, \tilde{\mathbf{E}})$, donde $\tilde{\mathbf{E}}=\mathbf{E} \cup \{(j,i):\ (i,j)\in \mathbf{E}\}$.
+
+!!!def:# Camino y colisionador
+    - Un **camino** en $G$ es una secuencia de vértices distintos $i_1, \ldots, i_m$ tal que $i_k$ e $i_{k+1}$ son adyacentes para todo $k = 1, \ldots, m-1$.
+    - Si existe un camino entre dos nodos diremos que estos están conectados.
+    - Si además $(i_k,i_{k+1})\in \mathbf{E}$ para todo $k = 1, \ldots, m-1$, diremos que es un **camino dirigido** de $i_1$ a $i_m$ y lo denotaremos como $i_1\leadsto i_m$.
+    - Si en un camino existe $1\le k \le m$ tal que $i_{k-1} \rightarrow i_k \leftarrow i_{k+1}$, entonces $i_k$ es un **colisionador** relativo a ese camino.
+    - Un **ciclo** es un camino en el que $i_1 = i_m$. Si todos los vértices intermedios son distintos y el camino es dirigido, se habla de un **ciclo dirigido**.
+
+!!!def:# Ancestros y descendientes
+    - Si existe un camino dirigido en $G$ de $i_1$ a $i_m$ con $i_1 \neq i_m$, se dice que $i_1$ es un **ancestro** de $i_m$ y que $i_m$ es un **descendiente** de $i_1$. Un vértice no es ancestro ni descendiente de sí mismo.
+    - El conjunto de ancestros de $i \in V$ se denota por $\mathbf{AN}_i^G$.
+    - El conjunto de descendientes de $i$ se denota por $\mathbf{DE}_i^G$.
+    - El conjunto de no-descendientes de $i$, excluyendo al propio $i$, se denota por $\mathbf{ND}_i^G$.
+
+!!!def:#def-causal_order Orden topológico o causal
+    Una permutación $\pi: \{1, \ldots, d\} \to \{1, \ldots, d\}$ es un **orden topológico o causal** si satisface $\pi(i) < \pi(j)$ para todo $i\in V$ y $j \in \mathbf{DE}_i^G$.
+
+!!!def:# PDAG y DAG
+    Un **grafo acíclico parcialmente dirigido** (PDAG) es aquel que no contiene ciclos dirigidos. Un **grafo acíclico dirigido** (DAG) es un PDAG en el que todas las aristas son dirigidas.
+
+Los grafos dirigidos acíclicos serán el modelo utilizado para representar relaciones de causalidad entre variables aleatorias, donde una arista dirigida entre dos variables indica la existencia de un efecto causal directo entre ambas. Veremos que explicitar las relaciones causales entre las variables del sistema y dotarlas de una estructura topológica será fundamental para llevar a cabo inferencias causales.
+
+## *d*-separación
+
+A continuación, introduciremos un concepto fundamental dentro de la inferencia causal. Se trata del concepto de *d*-separación [@pearl1988], que establece reglas estructurales para determinar cuándo un par de variables en un DAG están *d-separadas*, lo que significa que, bajo la propiedad de Markov (Definición [[##def-markov]]), las variables a las que representan son (condicionalmente) independientes. Cuando dos variables no están *d-separadas*, decimos que están *d-conectadas*, lo que se traduce en que podría existir entre ellas cierta dependencia (condicional).  La “d” hace referencia a “direccional”, pues las reglas empleadas para detectar la independencia o dependencia (condicional) entre un par de nodos se basan en tres estructuras básicas que consideran la dirección entre las aristas del grafo. Estas tres estructuras son las cadenas, las bifurcaciones y los colisionadores.
+
+!!!def:# Cadenas, bifurcaciones y colisionadores
+    Sea $G = (\mathbf{V}, \mathbf{E})$ un DAG , y sean $i, j, k \in V$ tres vértices distintos que forman un camino en $G$. Entonces:
+
+    - $(i,j,k)$ es una **cadena** si
+
+      $$ i \to j \to k
+              \quad \text{o bien} \quad
+              i \leftarrow j \leftarrow k $$
+    - $(i,j,k)$ es una **bifurcación** si
+
+      $$ i \leftarrow j \to k $$
+    - $(i,j,k)$ es un **colisionador** si
+
+      $$ i \to j \leftarrow k $$
+
+!!!ejemplo:#ex-structures Cadenas, bifurcaciones e colisionadores
+    Una vez definidos los conceptos de cadena, bifurcación y colisionador, ilustramos ahora la lógica que subyace al concepto de *d*-separación. Aunque esta aún no ha sido introducida, en lo que sigue se asume la validez de la propiedad de Markov entre la distribución de probabilidad observada y el grafo subyacente (véase la Definición [[##def-markov]]). En los ejemplos, $A$, $B$ y $C$ representan tres variables aleatorias:
+
+    - **Cadena**: $A \rightarrow B \rightarrow C$ <br>
+      La variable $B$ transmite la dependencia entre $A$ y $C$.
+          Las variables $A$ y $C$ son estadísticamente dependientes, pero se vuelven condicionalmente independientes al condicionar en $B$:
+
+      $$ A \not\!\perp\!\!\!\perp C,\quad A \perp\!\!\!\perp C \mid B $$
+
+          *Ejemplo*: $A$ representa el nivel educativo, $B$ el ingreso mensual y $C$ el nivel de ahorro.
+          El nivel educativo influye en los ingresos, y estos a su vez determinan el nivel de ahorro. Por tanto, las variables nivel educativo y nivel de ahorro son dependientes y probablemente estén correlacionadas. Sin embargo, conocido el ingreso mensual de una persona, el nivel educativo de esta no aporta ninguna información sobre su nivel de ingresos y viceversa.
+    - **Bifurcación**: $A \leftarrow B \rightarrow C$ <br>
+      $B$ es una causa común de $A$ y $C$, las cuales son dependientes marginalmente pero condicionalmente independientes dado $B$:
+
+      $$ A \not\!\perp\!\!\!\perp C,\quad A \perp\!\!\!\perp C \mid B $$
+
+        *Ejemplo*: $A$ representa el número de ventas mensuales de helado, $B$ la temperatura mensual media en grados centígrados y $C$ el número de hurtos en la ciudad. La temperatura influye tanto en las ventas de helado (los meses más calurosos se venden más helados) como en el número de hurtos en la ciudad (los meses más calurosos hay más gente por las calles de noche y esto provoca que el número de hurtos aumente). Marginalmente, las variables número de hurtos y número de ventas de helado son dependientes dado que proceden de una causa común (variable de confusión), pero esta dependencia desaparece al condicionar por la variable temperatura.
+    - **Colisionador**: $A \rightarrow B \leftarrow C$ <br>
+      $B$ es una variable que resulta de dos causas,
+        $A$ y $C$. Estas son independientes marginalmente, pero pueden volverse dependientes al condicionar sobre $B$ (o un descendiente de $B$).
+
+      $$ A \perp\!\!\!\perp C,\quad A  \not\!\perp\!\!\!\perp C \mid B $$
+
+          *Ejemplo:* Sea $A$ una variable binaria que indica si una persona es simpática o no; sea $C$ otra variable binaria que indica si la persona es trabajadora o no; y sea $B$ una tercera variable binaria que indica si una persona es contratada o no. Supongamos que una persona es contratada si y solo si es simpática y trabajadora. En este caso, las variables “ser simpático” ($A$) y “ser trabajador” ($C$) son marginalmente independientes. Sin embargo, al condicionar por la variable “ser contratado” ($B$), ambas variables se vuelven condicionalmente dependientes. Por ejemplo, si sabemos que una persona ha sido contratada y es simpática, podemos deducir que también debe ser trabajadora.
+
+Partiendo de estas estructuras se construye el concepto de *d*-separación, que a partir de la topología del DAG nos permite determinar cuándo una variable $B$ “bloquea” el efecto de una variable $A$ sobre una variable $C$, haciendo que estas sean (condicionalmente) independientes.
+
+!!!def:# Camino bloqueado
+    Sea $G = (\mathbf{V},\mathbf{E})$ un DAG, $p = (i_1, \dots, i_m)$ un camino en $G$ y $\mathbf{S} \subset \mathbf{V}$ un conjunto de nodos con $i_1, i_m \notin \mathbf{S}$.
+    Diremos que el camino $p$ está **bloqueado** por $\mathbf{S}$ si existe un nodo intermedio $i_k \in \{i_2, \dots, i_{m-1}\}$ tal que se cumple una de las siguientes condiciones:
+
+    - $i_k \in \mathbf{S}$ y
+
+      $$ \begin{aligned}&(i_{k-1} \rightarrow i_k \rightarrow i_{k+1} )\\
+          \lor \quad & (i_{k-1} \leftarrow i_k \rightarrow i_{k+1}) \\
+          \lor \quad & (i_{k-1} \leftarrow i_k \leftarrow i_{k+1})\end{aligned} $$
+    - Ni $i_k$ ni ningún descendiente de $i_k$ pertenece a $\mathbf{S}$ y
+
+      $$ i_{k-1} \rightarrow i_k \leftarrow i_{k+1} $$
+
+!!!def:# *d*-separación
+    Sea $G=(\mathbf{V},\mathbf{E})$ un DAG y sean $\mathbf{A},\mathbf{B},\mathbf{S} \subset \mathbf{V}$ tres subconjuntos disjuntos de nodos.
+    Decimos que $\mathbf{A}$ y $\mathbf{B}$ están **d-separados** por $\mathbf{S}$ si todo camino entre un nodo de $\mathbf{A}$ y un nodo de $\mathbf{B}$ está bloqueado por $\mathbf{S}$.  En ese caso, escribimos:
+
+    $$ \mathbf{A} \perp\!\!\!\perp_G \mathbf{B} \mid \mathbf{S} $$
+
+## Modelos causales estructurales
+
+Una vez que somos capaces de representar el árbol de relaciones causales entre las variables aleatorias que componen un sistema utilizando grafos dirigidos acíclicos, el siguiente paso consiste en modelar el proceso causal que da origen a los datos. Para ello, introducimos el concepto de modelo causal estructural (SCM), que permite describir explícitamente cada una de las variables endógenas del sistema como efecto de otras variables endógenas y de variables exógenas.
+
+La distinción entre variables endógenas y exógenas depende del contexto, por lo que no existe una definición universal. Sin embargo, podemos decir que las variables endógenas son aquellas que el investigador busca comprender, mientras que las variables exógenas están determinadas por factores externos al modelo y se toman como dadas [@elemementsofcausalinference].
+
+En los modelos causales estructurales, las asignaciones deben interpretarse como asignaciones de valores y no como ecuaciones algebraicas. Este es el motivo por el cual preferimos usar este término y no el de modelos de ecuaciones estructurales (SEM), también empleado en la bibliografía.
+
+Aquí presentamos una definición operativa del concepto de *SCM*, tomada de [@pearl2009causality]. Para una formulación completamente formal, véase [@bongers_2021_cycles].
+
+!!!def:#def-scm Modelo causal estructural
+    Un **modelo causal estructural** (SCM) es una tripleta
+
+    $$ \mathcal{C} = (\mathbf{X}, \mathbf{N}, \mathbf{f}) $$
+
+    donde:
+
+    - $\mathbf{N} = (N_1,\ldots,N_m)$ es un conjunto de variables aleatorias exógenas, mutuamente independientes.
+    - $\mathbf{X} = (X_1,\ldots,X_m)$ es el conjunto de variables aleatorias endógenas, determinadas recursivamente a partir de sus padres en $\mathbf{X}$ y de las variables exógenas.
+    - $\mathbf{f} = (f_1,\ldots,f_m)$ es una familia de funciones tales que, para cada $j=1,\ldots,m$,
+
+      $$ X_j := f_j(\mathbf{PA}_j, N_j) $$
+
+          donde $\mathbf{PA}_j \subseteq \mathbf{X}\setminus\{X_j\}$ es el conjunto de padres de $X_j$.
+
+Las variables exógenas también se conocen bajo el nombre de variables de ruido o de entorno, ya que suelen ser no observables y su valor se considera fijado por la naturaleza.
+
+A cada modelo causal estructural se le asocia un grafo dirigido creando un nodo para cada variable $X_j$ y añadiendo aristas dirigidas desde cada padre en $\textbf{PA}_j$ hacia $X_j$. En adelante, supondremos que este grafo es **acíclico** ^[Aunque en este texto nos centraremos en los SCMs acíclicos por motivos de claridad y simplicidad, existen extensiones de la teoría que permiten trabajar con grafos que contienen ciclos, conocidos como *feedback systems* en [@pearl2009causality], y podemos encontrar literatura con desarrollos relevantes sobre ellos, como [@bongers_2021_cycles], [@hyttinen12a_linear_cyclic_causal_model_discovery] y [@markov_properties_with_cycles].].
+
+!!!def:#def-causal_structure Estructura causal de un SCM
+    Dado un SCM $\mathcal{C}$, llamamos **estructura causal** al DAG asociado mediante el procedimiento anterior.
+    Este grafo se denota por $G(\mathcal{C})$.
+
+En ocasiones, nos referiremos a la estructura causal de un SCM como el grafo de este SCM.
+
+Recordemos que $\mathbf{PA}_j \subseteq \{X_1, \dots, X_m\} \setminus \{X_j\}$ son los **padres** de $X_j$. A veces, los elementos de $\mathbf{PA}_j$ se denominan también **causas directas** de $X_j$; y a $X_j$ se le llama **efecto directo** de cada una de sus causas directas.
+
+La hipótesis de la mutua independencia de las variables de ruido es fundamental para garantizar la independencia de los mecanismos a la cual nos referíamos en la Sección [Principio de los mecanismos independientes](../Supuestos_de_la_Inferencia_Causal/index.html#principio_de_los_mecanismos_independientes).
+
+$$ \begin{aligned}
+    X_1 & := f_1(N_1) \\
+    X_2 & := f_2(X_1, N_2) \\
+    X_3 & := f_3(X_1, X_2, N_3) \\
+    X_4 & := f_4(X_2, N_4)
+    \end{aligned} $$
+
+- $N_1, N_2, N_3, N_4$ mutuamente independientes.
+- $\mathcal{G}$ acíclico.
+
+![Figura [fig-scm_dag_example]: Ejemplo de SCM y su correspondiente DAG.](img/example_graph.png width=24%)
+
+!!!proposicion:# Distribución inducida
+    Un SCM $\mathcal{C}=(\mathbf{X}, \mathbf{N}, \mathbf{f})$ define una única distribución de probabilidad $P_\textbf{X}$ sobre $\mathbf{X} = (X_1,\dots,X_m)$ tal que se cumple la igualdad entre distribuciones
+
+    $$ X_j = f_j(PA_j, N_j), \quad j=1,\dots,m $$
+
+    casi por todo.
+
+!!!def:# Distribución inducida por un SCM
+    La **distribución inducida** por un SCM $\mathcal{C}$ es la distribución única $P_\textbf{X}$ sobre $\mathbf{X}$ definida en la proposición anterior.
+    Denotamos
+
+    $$ P_\mathbf{X}^{\mathcal{C}} \equiv P_\mathbf{X} $$
+
+!!!observacion:#rm-structural_min Minimalidad estructural de los SCMs
+    Para garantizar la unicidad de la representación de los SCMs y evitar argumentos redundantes, exigiremos que el conjunto de asignaciones estructurales cumpla que, para todo $k \in \{1,\ldots,d\}$, no existe ninguna función $g$ tal que
+
+    $$ f_k(\mathrm{\textbf{pa}_k}, n_k) = g(\mathrm{\textbf{pa}^*_k}, n_k) \quad \forall \mathbf{pa_k}, \forall n_k \text{ con } p(n_k) > 0 $$
+
+    donde $\mathbf{PA}^*_k\subsetneq \mathbf{PA}_k$.
+
+    Por ejemplo, dados los SCMs $S_1$ y $S_2$ definidos por:
+
+    $$ \begin{aligned}S_1: &\quad X := N_X,\quad Y := 0 \cdot X + N_Y \\
+    S_2: &\quad X := N_X,\quad Y := N_Y\end{aligned} $$
+
+    tan solo el segundo de ellos satisface esta propiedad, por lo que sería la representación elegida. Esta condición se conoce como **minimalidad estructural**. ^[Este concepto no debe confundirse con el de minimalidad causal (véase la Definición[[##def-causal_minimality]]), La minimalidad causal implica la minimalidad estructural, pero no al revés.]
+
+Un modelo causal estructural describe el proceso que genera los datos, haciendo explícitas las relaciones causa-efecto entre las variables. Gracias a esto, veremos que el SCM induce el conjunto completo de distribuciones intervencionales y contrafactuales identificables en el sistema, lo que lo sitúa en el tercer escalón de la escalera de la causalidad de Pearl.
+
+## Redes Bayesianas
+
+Dado un SCM, la estructura causal junto con la distribución de probabilidad inducida por los mecanismos genera lo que se conoce como una **red bayesiana**.
+
+Las **redes bayesianas**, introducidas por Pearl en 1985 [@pearl1885], se definen mediante un grafo acíclico dirigido $G$, donde cada nodo representa una variable aleatoria y cada arista codifica una relación de dependencia condicional. Asociado al DAG se especifica una factorización de la distribución conjunta:
+
+$$ p(x_1, \dots, x_n) = \prod_{i=1}^n p(x_i \mid \mathbf{pa}_i^G) $$
+
+lo que reduce de manera significativa el número de parámetros necesarios para describir la distribución conjunta, al tiempo que preserva la coherencia global. Por construcción, las redes bayesianas satisfacen la propiedad de Markov (véase la Definición [[##def-markov]]).
+
+Desde un punto de vista puramente probabilístico, una red bayesiana no implica necesariamente causalidad. Sin embargo, cuando la distribución de probabilidad es inducida por un SCM, hablamos de una **red bayesiana causal**. Este tipo de red no sólo refleja la distribución observacional, sino que también permite razonar sobre intervenciones mediante operadores $do$, algo que no puede deducirse únicamente de la distribución conjunta.
+
+A diferencia del enfoque de Pearl, donde la red bayesiana es el punto de partida, aquí partimos del SCM, que hace explícito el proceso generador de los datos y a partir del cual se induce naturalmente un DAG. Así, aunque no se use el término de forma central, a lo largo del trabajo se operará efectivamente con redes bayesianas causales. El lector familiarizado con redes bayesianas reconocerá muchos resultados conocidos en este enfoque.  Una presentación más completa del concepto de red bayesiana, así como una aproximación a la inferencia causal formulada explícitamente a partir de este, puede encontrarse en [@pearl2009causality].
+
+## Propiedades de los modelos basados en grafos
+
+El concepto de *d*-separación en los DAGs es un criterio que hace referencia únicamente al grafo. Sin embargo, como hemos visto en los ejemplos anteriores, la idea subyacente es identificar condiciones de independencia condicional entre variables aleatorias aprovechando la topología del grafo.
+En esta sección, introduciremos algunas propiedades básicas que vinculan las independencias y dependencias estadísticas entre variables con las independencias y dependencias estructurales en el grafo, expresadas en términos de *d*-separación.
+
+### Propiedad de Markov
+
+La propiedad de Markov es una hipótesis fundamental a la hora de trabajar con modelos basados en grafos, pues nos permite traducir independencias en el grafo, expresadas en términos de *d*-separación, en independencia estadística entre variables aleatorias. Veremos que la distribución de probabilidad inducida por un SCM satisface la propiedad de Markov con respecto a este.
+
+!!!def:#def-markov Propiedad de Markov
+    Dado un DAG, $G$, y una distribución conjunta, $P_\textbf{X}$, se dice que esta distribución satisface:
+
+    1. **La propiedad de Markov global** con respecto a $G$ si
+
+       $$ \textbf{A}  \perp\!\!\!\perp_G \textbf{B} \mid \textbf{C} \Rightarrow \textbf{A}  \perp\!\!\!\perp \textbf{B} \mid \textbf{C} $$
+
+           para todos los conjuntos disjuntos de vértices $\textbf{A}$, $\textbf{B}$, $\textbf{C}$.
+    2. **La propiedad de Markov local** con respecto a $G$ si cada variable es independiente de sus no-descendientes dado su conjunto de padres.
+    3. **La propiedad de factorización de Markov** con respecto a $G$ si
+
+       $$ p(x_1, \dots, x_d) = \prod_{j=1}^d p(x_j \mid \mathbf{pa}_j^G) \tag{1} $$
+
+           Para esta última propiedad, se debe asumir que $P_\mathbf{X}$ posee una densidad $p$; los factores en el producto se denominan **kernels causales de Markov**, y describen las distribuciones condicionales $P_{X_j \mid \mathbf{PA}_j^G}$.
+
+!!!ejemplo:# Restricciones impuestas por la propiedad de Markov
+    Una distribución de probabilidad $P_{X_1,X_2,X_3,X_4}$ satisface la propiedad de Markov con respecto al grafo $G$ de la Figura [[##fig-scm_dag_example]] si:
+
+    $$ X_1 \perp\!\!\!\perp X_4 \mid X_2 \quad \wedge \quad
+        X_3 \perp\!\!\!\perp X_4 \mid X_2 $$
+
+        o si su función de densidad se puede descomponer como:
+
+    $$ p(x_1,x_2,x_3,x_4) = p(x_1)p(x_2\mid x_1)p(x_3|x_1,x_2)p(x_4\mid x_2) $$
+
+!!!teorema:# Equivalencia de las propiedades de Markov
+    Si $P_\mathbf{X}$ tiene una densidad $p$, entonces todas las propiedades de Markov de la Definición [[##def-markov]] son equivalentes.
+
+La demostración de este resultado se puede encontrar en el Teorema 3.27 de [@lauritzen1996graphical].
+
+!!!def:# Equivalencia de Markov en grafos
+    Denotamos por $\mathcal{M}(G)$ el conjunto de distribuciones de probabilidad que satisfacen la propiedad de Markov global (o local) respecto a un grafo $G$.
+    Decimos que dos DAGs, $G_1$ y $G_2$, son **equivalentes de Markov** si
+
+    $$ \mathcal{M}(G_1) = \mathcal{M}(G_2) $$
+
+Vemos que  dos DAGs $G_1$ y $G_2$ son equivalentes de Markov si satisfacen el mismo conjunto de $d$-separaciones, lo que significa que la condición de Markov implica el mismo conjunto de condiciones de independencia (condicional).
+
+!!!proposicion:#
+    La equivalencia de Markov entre DAGs es una relación de equivalencia.
+
+En base a la proposición anterior, se definen de forma natural las **clases de equivalencia de Markov**.
+Cada clase puede representarse mediante un **PDAG completado** (CPDAG) $G = (\mathbf{V}, \mathbf{E})$, el cual contiene la arista $(i,j) \in \mathbf{E}$ si y solo si dicha arista aparece en al menos un miembro de la clase de equivalencia de Markov. ^[El calificativo “completado” en CPDAG hace referencia a la forma en la que se construye el PDAG, añadiendo las aristas presentes en cada uno de los grafos de la clase de equivalencia.]
+
+En [@vermapearl1991] se da un criterio simple para comprobar, a nivel de grafo, cuándo dos DAGs pertenecen a la misma clase de equivalencia de Markov:
+
+!!!lema:#lem-markov_eq Criterio estructural para la equivalencia de Markov
+    Dos DAGs, $G_1$ y $G_2$, son equivalentes de Markov si y solo si tienen el mismo esqueleto y las mismas inmoralidades.
+
+!!!ejemplo:#
+    Veamos la Figura [[##fig-dags_cpadg]]. Partiendo de las definiciones dadas y del ejemplo anterior, se observa que los DAGs $G_i$ con $i\in\{1,2,3,4\}$ son equivalentes según la relación de equivalencia de Markov, ya que todos imponen las mismas independencias condicionales mencionadas anteriormente. La clase de equivalencia de estos DAGs está representada por el CPDAG que se muestra a la derecha. Puede observarse que, para cada arista del CPDAG, existen DAGs dentro de la clase de equivalencia en los que dicha arista aparece orientada en un sentido, y otros en los que aparece orientada en el contrario.
+
+    En cambio, el DAG $G_5$ no pertenece a esta clase de equivalencia, ya que las independencias condicionales que induce sobre la distribución de probabilidad son:
+
+    $$ X_1 \perp\!\!\!\perp X_4 \quad \wedge \quad
+    X_3 \perp\!\!\!\perp X_4 \mid X_2 $$
+
+![Figura [fig-dags_cpadg]: Los DAGs $G_i$ con $i\in\{1,2,3,4\}$ pertenecen a la misma clase de equivalencia de Markov representada por el CPDAG de la derecha. El DAG $G_5$ no pertenece a esta clase.](img/dags_cpadg.png width=100%)
+
+Veamos un concepto que hace referencia al conjunto mínimo de variables necesarias para predecir óptimamente una variable dada dentro de una estructura causal representada por un DAG. Este conjunto se conoce como la frontera de Markov.
+
+!!!def:# Frontera de Markov
+    Sea $G = (\mathbf{V}, \mathbf{E})$ un DAG e $Y\in \mathbf{V}$ un nodo de $G$. La **frontera de Markov** de $Y$ es el conjunto de nodos más pequeño $\mathbf{M}\subseteq \mathbf{V}$ tal que
+
+    $$ Y \perp\!\!\!\perp_G \mathbf{V} \setminus (\{Y\} \cup \mathbf{M}) \mid \mathbf{M} \quad $$
+
+Obsérvese que, si la distribución $P_\textbf{X}$ satisface la propiedad de Markov respecto de $G$, entonces se cumple:
+
+$$ Y \perp\!\!\!\perp \mathbf{V} \setminus (\{Y\} \cup \mathbf{M}) \mid \mathbf{M} $$
+
+Dicho de otra forma, la frontera de Markov de un nodo $Y$ es el menor conjunto de variables aleatorias que hace que las demás variables del grafo no aporten información adicional sobre $Y$. Esto significa que en un escenario ideal de regresión, solo deberíamos incluir las variables de este conjunto para predecir $Y$. Sin embargo, en un contexto real con una muestra finita, las demás variables aún podrían ser útiles. Además, si la dependencia de $Y$ respecto a su frontera de Markov no está bien representada por la clase funcional del método de regresión empleado, añadir otras variables podría mejorar la calidad de la predicción.
+
+En el caso de los DAGs, podemos caracterizar de forma única la frontera de Markov de un nodo.
+
+!!!proposicion:# Frontera de Markov
+    Sea $G = (\mathbf{V}, \mathbf{E})$ un DAG y sea $Y\in \mathbf{V}$ un nodo de $G$. Entonces, la **frontera de Markov** $\mathbf{M}$ de $Y$ está compuesta por sus padres, sus hijos y los padres de sus hijos:
+
+    $$ M := \mathbf{PA}_Y \cup \mathbf{CH}_Y \cup \mathbf{PA}_{\mathbf{CH}_Y} $$
+
+!!!demo
+    Sea $\mathbf{M} := \mathbf{PA}_Y \cup \mathbf{CH}_Y \cup \mathbf{PA}_{\mathbf{CH}_Y}$ y $\mathbf{Z} := \mathbf{V} \setminus (\{Y\} \cup \mathbf{M})$. Primero, demostraremos que $Y \perp\!\!\!\perp_G \mathbf{Z} \mid \mathbf{M}$. Para ello, tenemos que probar que todo camino de $Y$ a un nodo en $\mathbf{Z}$ queda bloqueado al condicionar en $\mathbf{M}$:
+
+    - Los caminos ascendentes se bloquean al condicionar en $\mathbf{PA}_Y$.
+    - Los caminos descendentes se bloquean al condicionar en $\mathbf{CH}_Y$.
+    - Los colisionadores del tipo $Y \rightarrow C \leftarrow Z$ se bloquean al condicionar en $\mathbf{PA}_{\mathbf{CH}_Y}$.
+
+    Además, ningún subconjunto propio de $\mathbf{M}$ garantiza esta propiedad, por lo que $\mathbf{M}$ satisface la condición de minimalidad. Por tanto, $\mathbf{M}$ es la frontera de Markov de $Y$.
+
+Por ejemplo, en la Figura [[##fig-causal_graph_lucas]], los nodos que forman la frontera de Markov de *Lung_Cancer* se muestran en gris.
+
+![Figura [fig-causal_graph_lucas]: Estructura causal del dataset LUCAS0 (*LUng CAncer Simple set*). Los nodos que forman la frontera de Markov de *Lung_Cancer* se muestran en gris.](img/causal_graph_lucas.png width=100%)
+
+!!!proposicion:# Los SCMs satisfacen la propiedad de Markov
+    Sea $P_\mathbf{X}$ la probabilidad inducida por un SCM con grafo $G$. Entonces, $P_\mathbf{X}$ y $G$ satisfacen la propiedad de Markov.
+
+La demostración de este resultado puede encontrarse en el Teorema 1.4.1 de [@pearl2009causality].
+
+La propiedad de Markov en los modelos causales estructurales permite derivar el Principio [2](../Motivacion/index.html#mdp-pr-reichenbach_common_cause) como una proposición, siempre que formalicemos el concepto de “causar” como la existencia de un camino dirigido entre dos variables aleatorias en el grafo causal correspondiente (Proposición [[##prop-efecto_causal_total]]).
+De este modo, la causalidad queda vinculada de manera explícita con la estructura del grafo y con las dependencias probabilísticas entre las variables aleatorias.
+
+!!!proposicion:# Principio de la causa común de Reichenbach
+    Sean $X$ y $Y$ dos variables aleatorias tales que existe un SCM con grafo $G$ definido sobre un conjunto de variables aleatorias $\mathbf{V}$ el cual contiene tanto a $X$ como a $Y$. Si $X$ y $Y$ presentan dependencia incondicional, entonces se cumple al menos una de las siguientes condiciones:
+
+    1. existe un camino dirigido de $X$ hacia $Y$;
+    2. existe un camino dirigido de $Y$ hacia $X$;
+    3. existe una variable $Z\in \mathbf{V}$ con caminos dirigidos de $Z$ a $X$ y de $Z$ a $Y$.
+
+!!!demo
+    De la propiedad de Markov se tiene que las variables $X$ e $Y$ no pueden estar $d$-separadas en $G$. Esto significa que entre ellas existe un camino no bloqueado, el cual no puede contener un colisionador ya que, de lo contrario, estaría bloqueado por el conjunto vacío. Por tanto, este camino debe ser de la forma $X\rightarrow\ldots\rightarrow Y$ o $Y\rightarrow\ldots\rightarrow X$ o $X\rightarrow\ldots\rightarrow Z \leftarrow\ldots\leftarrow Y$.
+
+!!!observacion:# Sesgo de selección
+    En la Sección [Relación entre propiedades estadísticas y estructuras causales](../Motivacion/index.html#relaci%C3%B3n_entre_propiedades_estad%C3%ADsticas_y_estructuras_causales) ya vimos un caso en el que el Principio de la causa común de Reichenbach no resultaba directamente aplicable: las series temporales, donde la autocorrelación puede inducir dependencias espurias entre variables que no admiten una interpretación causal. Otro caso en el que aplicar el principio de forma ingenua puede conducir a conclusiones erróneas es cuando existe *sesgo de selección*. En muchos escenarios prácticos, una tercera variable determina si los individuos entran o no en la muestra. Al condicionar (explícita o implícitamente) por dicha variable de selección, se introducen dependencias estadísticas artificiales entre las variables de interés, lo que puede generar asociaciones espurias. Recordemos que en las inmoralidades, al condicionar por el colisionador, los nodos independientes marginalmente se vuelven condicionalmente dependientes. Veamos un ejemplo ilustrativo.
+
+!!!ejemplo:#ex-berkson La paradoja de Berkson
+    La *paradoja de Berkson* ilustra cómo el sesgo de selección puede generar dependencias artificiales entre variables independientes en la población general.
+
+    Imaginemos dos características de las personas: $X$, que indica si alguien es *interesante* (por ejemplo, porque tiene aficiones poco comunes o conocimientos llamativos), y $Y$, que indica si alguien es *amable*. Supongamos que, en la población general, estas cualidades son independientes: ser interesante no influye en ser amable, y viceversa.
+
+    Ahora pensemos en un contexto de selección social: un grupo de amigos organiza una fiesta e invita únicamente a personas que sean *interesantes o amables* (es decir, $S=1$ si $X=1$ o $Y=1$). En términos causales, la variable de selección $S$ actúa como un *colisionador*, ya que depende tanto de $X$ como de $Y$:
+
+    $$ X \to S \leftarrow Y $$
+
+    En la población general, $X$ e $Y$ son independientes:
+
+    $$ X \perp\!\!\!\perp Y $$
+
+    Sin embargo, entre los invitados a la fiesta ($S=1$), surge una *dependencia negativa*: si una persona no es especialmente interesante, es más probable que sea muy amable (pues de lo contrario no habría sido invitada), y si alguien no es amable, seguramente ha sido invitado porque resulta interesante. En consecuencia, al condicionar por $S$ se cumple:
+
+    $$ X \not\!\perp\!\!\!\perp Y \mid S $$
+
+    Lo paradójico es que, en la muestra seleccionada (los invitados), podría parecer que “ser interesante” y “ser amable” están relacionados, cuando en realidad la correlación surge únicamente por el mecanismo de selección (que está condicionando implícitamente la muestra observada). Este ejemplo muestra cómo el sesgo de selección puede inducir asociaciones espurias y conducir a interpretaciones equivocadas si no se modela explícitamente la variable de selección.
+
+!!!observacion:#
+    Por supuesto, en la práctica nunca podremos estar completamente seguros de si estamos introduciendo algún tipo de sesgo de selección en la muestra, lo que plantea importantes dificultades metodológicas y exige cautela en el proceso de muestreo y en la interpretación de los resultados.
+
+### Fidelidad y minimalidad causal
+
+En la subsección anterior vimos que la propiedad de Markov permite inferir independencias estadísticas a partir del modelo gráfico. A continuación, introduciremos la propiedad de fidelidad, la cual permite deducir dependencias a partir del DAG. Ambas nociones son fundamentales para justificar la inferencia causal a partir de datos observacionales y constituyen hipótesis clave en los algoritmos que buscan reconstruir la estructura causal subyacente. Además, presentaremos una propiedad más débil que la fidelidad, que puede interpretarse como una convención destinada a evitar redundancias en la representación del modelo, formalizando y generalizando así la idea introducida en la Observación [[##rm-structural_min]].
+
+!!!def:# Fidelidad
+    Sea $P_\mathbf{X}$ una distribución de probabilidad y $G$ un DAG. Decimos que $P_\mathbf{X}$ es fiel a $G$ si
+
+    $$ \textbf{A} \perp\!\!\!\perp \textbf{B} \mid \textbf{C} \Rightarrow \textbf{A} \perp\!\!\!\perp_G \textbf{B} \mid \textbf{C} $$
+
+    para todos los conjuntos disjuntos de vértices $\textbf{A}$, $\textbf{B}$ y $\textbf{C}$.
+
+!!!def:#def-causal_minimality Minimalidad causal
+    Una distribución de probabilidad satisface la minimalidad causal con respecto a un DAG, $G$, si es markoviana ^[Decimos que una distribución es markoviana respecto a un DAG cuando esta satisface la propiedad de Markov respecto al DAG.] con respecto a $G$ pero no para cualquier subgrafo propio de $G$.
+
+!!!ejemplo:#ex-fidelity_violation Violación de la fidelidad
+    Considérese la siguiente figura:
+
+    ![](img/grafos_G1_G2.png width=70%)
+
+    Consideremos el SCM lineal gaussiano asociado al DAG $G_1$:
+
+    $$ \begin{aligned}
+    X &:= N_X,\\
+    Y &:= aX + N_Y,\\
+    Z &:= bY + cX + N_Z
+    \end{aligned} $$
+
+    donde $N_X\sim\mathcal{N}(0,1)$, $N_Y\sim\mathcal{N}(0,1)$ y
+    $N_Z\sim\mathcal{N}(0,1)$ son mutuamente independientes, y $a,b,c\in\mathbb{R}$
+    Entonces
+
+    $$ Z = b(aX+N_Y)+cX+N_Z = (ab+c)X + bN_Y + N_Z, $$
+
+    y las cantidades de segundo orden relevantes son
+
+    $$ \operatorname{Var}(X)=1,\quad
+    \operatorname{Var}(Y)=a^2+1,\quad
+    \operatorname{Var}(Z)=b^2+1 $$
+
+    $$ \operatorname{Cov}(X,Y)=a,\quad
+    \operatorname{Cov}(Y,Z)=b,\quad
+    \operatorname{Cov}(X,Z)=ab+c $$
+
+    Si se cumple la *condición de cancelación*
+
+    $$ ab + c = 0 $$
+
+    entonces $\operatorname{Cov}(X,Z)=0$. En la clase gaussiana, covarianza cero implica independencia marginal, de modo que
+
+    $$ X \perp\!\!\!\perp Z $$
+
+    aunque dicha independencia *no* está impuesta por el DAG $G_1$. Esto supone una violación de la hipótesis de fidelidad: encontramos una independencia entre las variables aleatorias que no está representada en el grafo, debido a una cancelación paramétrica.
+
+    **Construcción de un SCM equivalente sobre $G_2$.** Veamos que podemos construir un SCM lineal gaussiano sobre $G_2$ que induce la misma distribución de probabilidad que en el caso anterior cuando se cumple la condición de cancelación. Definimos
+
+    $$ \begin{aligned}
+    X &:= N_X,\\
+    Z &:= N_Z',\\
+    Y &:= \alpha X + \beta Z + N_Y'
+    \end{aligned} $$
+
+    con $N_X\sim\mathcal{N}(0,1)$, $N_Y'\sim\mathcal{N}(0,\sigma_Y')$ y
+    $N_Z'\sim\mathcal{N}(0,b^2+1)$ son mutuamente independientes. Basta encontrar valores de $\alpha,\beta\in\mathbb{R}$ y  $\sigma_Y' > 0$, tales que la distribución inducida por este nuevo SCM reproduzca la matriz de covarianzas de $(X,Y,Z)$, pues la igualdad del vector de medias es trivial.
+
+    Para reproducir $\operatorname{Cov}(X,Y)=a$ y $\operatorname{Cov}(Y,Z)=b$ elegimos
+
+    $$ \alpha := a,\qquad
+    \beta := \frac{\operatorname{Cov}(Y,Z)}{\operatorname{Var}(Z)}=\frac{b}{b^2+1} $$
+
+    Con estas elecciones se tiene $\operatorname{Cov}(X,Z)=0$ (por independencia de $N_X$ y $N_Z'$) y
+    $\operatorname{Cov}(X,Y)=\alpha\cdot 1 = a,\ \operatorname{Cov}(Y,Z)=\beta (b^2+1)=b$,
+    tal como en el modelo original.
+
+    Finalmente fijamos la varianza del ruido en $Y$ para igualar \
+
+    $$ \begin{aligned}\sigma_Y'
+    &:= \operatorname{Var}(Y) - \alpha^2 \operatorname{Var}(X) - \beta^2 \operatorname{Var}(Z) \\
+    &= (a^2+1) - a^2 - \left(\frac{b}{b^2+1}\right)^2 (b^2+1) \\
+    &= 1 - \frac{b^2}{b^2+1} \\
+    &= \frac{1}{b^2+1} \; > \; 0\end{aligned} $$
+
+    Con esto, la matriz de covarianzas del SCM sobre $G_2$ coincide exactamente con la matriz obtenida del SCM sobre $G_1$ en el caso $ab+c=0$. Por tanto existe un SCM con DAG $G_2$ que induce la misma distribución conjunta de $(X,Y,Z)$.
+
+    Una forma más directa de probar la existencia es haciendo uso de la Proposición [1](../Aprendizaje_de_Modelos_Causales/index.html#mdp-pr-non_uniqueness_graph). Para ello, basta observar que bajo la condición de cancelación la distribución es markoviana respecto de $G_2$.
+
+!!!proposicion:# Fidelidad implica minimalidad causal
+    Si una distribución de probabilidad es fiel y markoviana respecto a un DAG $G$, entonces esta satisface la minimalidad causal respecto a $G$.
+
+!!!demo
+    Probemos el contrarrecíproco. Supongamos que la distribución $P_X$ es markoviana respecto de un subgrafo propio $\widetilde{G} \subset G$. Entonces, existe al menos un par de nodos que son adyacentes en $G$ pero no en $\widetilde{G}$. Esto implica que es posible *d*-separar estos nodos en $\widetilde{G}$, pero no en $G$.
+
+    La condición de Markov respecto de $\widetilde{G}$ implica una independencia condicional en $P_X$ entre esos nodos. No obstante, como esta independencia no se corresponde con una *d*-separación en $G$, se concluye que $P_X$ no puede ser fiel a $G$.
+
+En el ejemplo anterior encontramos un caso que muestra que el recíproco de esta proposición no es cierto en general. Basta observar que la distribución inducida por el SCM con estructura causal $G_1$ es markoviana respecto de este, pero no lo es de ningún subgrafo de $G_1$, ya que eliminar alguna arista introduciría $d$-separaciones no observadas en la distribución, para cualquier combinación de coeficientes.
+
+La siguiente proposición permite caracterizar de forma más intuitiva la propiedad de minimalidad causal.
+
+!!!proposicion:# Caracterización de la minimalidad causal
+    Sea $\textbf{X} = (X_1, \dots, X_d)$ un vector aleatorio, y supongamos que su distribución conjunta tiene densidad con respecto a una medida producto ^[El que X tenga una densidad con respecto a un espacio producto es importante pues significa estamos considerando la medida de referencia como un producto de medidas individuales para cada variable. En particular, esto nos asegura que tanto distribución marginal como la condicionada estén bien definida para cada variable.].
+    Supongamos además que $P_\textbf{X}$ satisface la propiedad de Markov con respecto a un DAG $G$. Entonces, $P_\textbf{X}$ satisface la propiedad de **minimalidad causal** con respecto a $G$ si y solo si para toda variable $X_j$ y todo subconjunto $\mathbf{S} \subseteq \textbf{PA}^G_j$ se cumple que:
+
+    $$ X_j \not\!\perp\!\!\!\perp \mathbf{S} \mid \textbf{PA}^G_j \setminus \mathbf{S} $$
+
+Es decir, la propiedad de minimalidad causal nos asegura que ninguna variable es condicionalmente independiente de alguno de sus padres dados los demás. Esta es una suposición coherente con la intuición detrás de los DAGs causales y puede verse como un caso más general de la Observación [[##rm-structural_min]] para evitar redundancias en la descripción del SCM.
+
+## Intervenciones
+
+El objetivo de muchos estudios estadísticos es predecir el efecto de intervenciones sobre la distribución de una variable objetivo o sobre otras covariables. Determinar si un tratamiento aumentará la probabilidad de curar una determinada enfermedad, evaluar si una política económica tendrá el efecto deseado sobre el PIB, estimar la efectividad de un fertilizante en el aumento del rendimiento de los cultivos, o analizar si el cambio de un componente en la cadena de suministro reducirá los tiempos de entrega, son solo algunos de los múltiples escenarios en los que resulta fundamental conocer el efecto que tendrán ciertas intervenciones sobre algunas variables.
+
+Una intervención consiste en forzar el valor de una variable, rompiendo su dependencia natural del sistema. Como hemos visto en el Ejemplo [1](../Motivacion/index.html#mdp-ex-hurtosyhelados), esto es muy distinto a observar su distribución condicionada, donde el efecto observado puede estar confundido por otras variables. Cuando intervenimos una variable, modificamos “quirúrgicamente” el valor que ésta toma en la población, rompiendo, eliminando o modificando las causas directas de esta variable en el sistema.
+
+La herramienta estadística empleada tradicionalmente para dar respuesta a este tipo de preguntas son los **ensayos controlados aleatorizados**, un tipo de estudio prospectivo en el que los individuos son asignados de forma aleatoria a cada uno de los tratamientos posibles, pudiendo controlar también otros factores que se consideren relevantes. De esta forma, se espera que, bajo ciertos supuestos, la aleatorización garantice que las diferencias observadas entre los distintos grupos sean debidas al tratamiento y no a la influencia de variables de confusión. Esta es una forma de romper la dependencia del tratamiento con sus causas directas.
+
+Sin embargo, en muchas situaciones no es posible llevar a cabo un ensayo controlado aleatorizado, ya sea por razones éticas, logísticas, económicas o simplemente porque resulta inviable en la práctica. En estos casos, los investigadores deben recurrir a estudios observacionales, donde no es posible intervenir directamente en la asignación del tratamiento. Es en este contexto donde cobra especial relevancia el marco de la inferencia causal, que proporciona las herramientas necesarias para estimar efectos causales a partir de datos no experimentales, siempre que el DAG causal constituya una representación válida de la realidad observada.
+
+En esta sección, formalizaremos el concepto de intervención, de confusión y de efecto causal. En la sección siguiente veremos técnicas para calcular la distribución intervencional a partir de la observacional.
+
+!!!def:# Distribución intervencional
+    Consideremos un modelo causal estructural (SCM). $\mathcal{C} = (\mathbf{X}, \mathbf{N}, \mathbf{f})$, y su distribución inducida $P^\mathcal{C}_{\mathbf{X}}$. En él, sustituimos una (o varias) de las asignaciones estructurales, obteniendo un nuevo SCM, $\tilde{\mathcal{C}}  = (\mathbf{X}, \tilde{\mathbf{N}}, \tilde{\mathbf{f}})$. Supongamos que sustituimos la asignación de $X_k$ por:
+
+    $$ X_k := \tilde{f}(\widetilde{\mathbf{PA}_k}, \tilde{N}_k) $$
+
+    A la distribución inducida por el nuevo modelo $\tilde{\mathcal{C}}$ se le llama una **distribución intervencional**, y decimos que las variables cuyas asignaciones estructurales han sido modificadas han sido *intervenidas*. Denotamos la nueva distribución como:
+
+    $$ P^{\tilde{\mathcal{C}}}_{\mathbf{X}} = : P^{\mathcal{C}; \mathrm{do}(X_k := \tilde{f}_k(\widetilde{\mathbf{PA}_k}, \tilde{N}_k))}_{\mathbf{X}} $$
+
+Obsérvese que $\tilde{\mathcal{C}}$ sigue siendo, por construcción, un SCM. En particular, debe respetar la condición de que las **variables de ruido** sean **mutuamente independientes**, lo que garantiza la independencia de los mecanismos tras la intervención. Además, dado que en este trabajo consideramos únicamente SCMs acíclicos, requerimos que el grafo asociado a $\tilde{\mathcal{C}}$ sea también acíclico; por tanto, el conjunto de intervenciones permitidas está restringido por la estructura causal de $\mathcal{C}$.
+
+!!!def:# Tipos de intervención
+    Cuando $\tilde{f}_k(\widetilde{\mathbf{PA}_k}, \tilde{N}_k)$ concentra toda su masa en un valor real fijo, $a$, simplemente escribimos
+    $P^{\mathcal{C}; \mathrm{do}(X_k := a)}_{\mathbf{X}}$
+    y  lo llamamos una **intervención atómica**.
+
+    Una intervención donde se conserva el conjunto de causas directas (es decir, en la que $\widetilde{\mathbf{PA}_k} = \mathbf{PA}_k$) se denomina **intervención imperfecta**. Este es un caso particular de **intervención estocástica**, en la cual la distribución marginal de la variable intervenida tiene varianza positiva.
+
+Para una discusión más amplia sobre los distintos tipos de intervenciones, y en particular sobre las intervenciones estocásticas, puede consultarse [@korb2004].
+
+En muchas situaciones, como comentábamos anteriormente, el objetivo de las intervenciones es detectar si una variable (tratamiento) tiene un efecto sobre otra variable (resultado o respuesta). Es decir, queremos saber si modificar directamente una variable conduce a un cambio en la distribución de otra. Para formalizar este concepto, se introduce la noción de efecto causal total, que permite determinar si continúa existiendo una dependencia entre la respuesta y el tratamiento al aleatorizar este último. Esta idea se recoge en la siguiente definición:
+
+!!!def:#def-efecto_causal_total Efecto causal total
+    Dado un SCM, $\mathcal{C}$, existe un efecto causal total de $X$ sobre $Y$ si y solo si
+
+    $$ X \not\!\perp\!\!\!\perp Y \quad \text{en} \quad P^{\mathcal{C}; \text{do}(X := \tilde{N}_X)} $$
+
+    para alguna variable aleatoria $\tilde{N}_X$.
+
+Esta definición refleja la lógica de los experimentos aleatorizados. En el grafo causal asociado, la existencia de un efecto causal total se traduce en la presencia de al menos un camino dirigido de $X$ a $Y$.
+
+!!!proposicion:#prop-efecto_causal_total Criterio estructural para la existencia de un efecto causal total
+    Dado un SCM,  $\mathcal{C}$, con grafo asociado $G = (\mathbf{V}, \mathbf{E})$, y dos variables $X, Y \in \mathbf{V}$, si existe un efecto causal total de $X$ sobre $Y$, entonces debe existir un camino dirigido de $X$ a $Y$ en $G$.
+
+La demostración de este resultado puede encontrarse en la Proposición 6.14 de [@elemementsofcausalinference]. El recíproco, sin embargo, no es cierto en general.
+
+Tal y como ilustra el Ejemplo [[##ex-fidelity_violation]], en el grafo $G_1$ puede construirse un contraejemplo cuando se cumple la condición $ab + c = 0$. En ese caso, aunque existen dos caminos dirigidos de $X$ a $Z$, se tiene que $X \perp\!\!\!\perp Z$. Es decir, la existencia de caminos dirigidos no garantiza por sí sola la presencia de un efecto causal total observable.
+
+Una vez se demuestra la existencia de un efecto causal total entre el tratamiento y la respuesta, el siguiente paso es cuantificar este efecto. En el caso de tratamientos binarios, se emplea el concepto de efecto causal medio (ACE), que se introduce a continuación:
+
+!!!def:#def-ace Efecto causal medio
+    Sea $\mathcal{C}$ un SCM definido sobre un conjunto de nodos $\mathbf{V}$, y $X,Y\in \mathbf{V}$ dos variables aleatorias. El **efecto causal medio** (ACE) de $X$ sobre $Y$ entre dos niveles $x_0$ y $x_1$ de $X$ se define como
+
+    $$ \mathrm{ACE}_{x_1, x_0} := \mathbb{E}^{\mathcal{C}; \mathrm{do}(X := x_1)}\big[Y\big] - \mathbb{E}^{\mathcal{C}; \mathrm{do}(X := x_0)}\big[Y\big] $$
+
+    Esta cantidad mide el cambio esperado en el valor de $Y$ al intervenir sobre $X$ en el modelo causal $\mathcal{C}$.
+
+Cómo veíamos en el Ejemplo [1](../Motivacion/index.html#mdp-ex-hurtosyhelados), existen casos en los que el efecto de una variable sobre otra está confundido, lo que puede inducirnos a conclusiones erróneas. En la siguiente definición formalizamos esta idea:
+
+!!!def:# Confusión
+    Sea $\mathcal{C}$ un SCM definido sobre un conjunto de nodos $\textbf{V}$, y dos variables $X, Y \in \textbf{V}$ tales que existe un camino dirigido de $X$ a $Y$ en $G(\mathcal{C})$.
+    El efecto causal de $X$ sobre $Y$ se dice que está **confundido** si
+
+    $$ p^{\mathcal{C}, \mathrm{do}(X:=x)}(y) \neq p^{\mathcal{C}}(y \mid x) \quad \text{para algún } y \in \operatorname{supp}(Y) $$
+
+    En caso contrario, el efecto causal se dirá no confundido.
+
+## Cálculo de intervenciones a partir de la distribución observacional
+
+Una vez introducido formalmente el concepto de intervención, el siguiente paso consiste en determinar cómo calcular la distribución intervencional a partir de la distribución observacional disponible. En otras palabras, dado un modelo causal estructural (SCM), $\mathcal{C}$, que induce la distribución conjunta $P^{\mathcal{C}}_{\mathbf{X}}$ sobre el conjunto de variables $\textbf{V} = \{X_1, \dots, X_d\}$, queremos expresar cantidades del tipo
+
+$$ P^{\mathcal{C}; \mathrm{do}(X_j = x)}(Y) $$
+
+utilizando únicamente información procedente de $P^{\mathcal{C}}_{\mathbf{X}}$ y la estructura causal $G(\mathcal{C})$.
+
+### Factorización causal y sustitución de mecanismos
+
+Sea $\mathcal{C}$ un SCM con asignaciones estructurales
+
+$$ X_j := f_j(\mathbf{PA_j},N_j),\quad j = 1,\ldots,m $$
+
+y función de densidad inducida $p^\mathcal{C}$.
+
+Observemos, en primer lugar, que para cualquier SCM, $\tilde{\mathcal{C}}$, obtenido a partir de este al intervenir en cualquier variable $X_k$ distinta de $X_j$, se cumple que
+
+$$ p^{\tilde{\mathcal{C}}}(x_j \mid \mathbf{pa_j}) = p^{\mathcal{C}}(x_j \mid \mathbf{pa_j}) \tag{2} $$
+
+Considérese ahora el SCM $\tilde{\mathcal{C}}$ que resulta de $\mathcal{C}$ después de la intervención atómica $do(X_k := \tilde{N}_k)$, donde $\tilde{N}_k$ tiene densidad $\tilde{p}$. Aplicando la factorización de Markov (1) y la invarianza que nos da (2) se tiene que
+
+$$ \begin{aligned}p^{\mathcal{C}; do(X_k := \tilde{N}_k)}(x_1, \ldots, x_d)
+&= \prod_{j \neq k} p^{\mathcal{C}; do(X_k := \tilde{N}_k)}(x_j \mid \mathbf{pa_j}) \, p^{\mathcal{C}; do(X_k := \tilde{N}_k)}(x_k)  \\
+&= \tilde{p}(x_k)\prod_{j \neq k} p^{\mathcal{C}}(x_j \mid \mathbf{pa_j}) \,\end{aligned} \tag{3} $$
+
+La expresión (3) se conoce con el nombre de **factorización truncada** [@pearl2016primer] y puede calcularse a partir de la densidad inducida $p^\mathcal{C}$ y de $\tilde p$, ambas conocidas. Puede extenderse de forma análoga al caso de intervenciones estocásticas. Si bien esta expresión es correcta desde un punto de vista teórico, en muchos casos resulta muy difícil aplicarla en escenarios reales. Esto se debe a que requiere conocer toda la factorización del modelo causal, lo que implica tener acceso a las distribuciones condicionales de todas las variables del sistema. En la práctica, este nivel de información suele no estar disponible, por lo que se hace necesario recurrir a otros métodos más accesibles. Además, en la mayoría de los casos no necesitamos conocer la distribución conjunta de todas las variables del sistema bajo una intervención, sino que nos interesa solamente conocer la distribución de una variable concreta (conocida habitualmente como la variable respuesta) al realizar la intervención.
+
+### De la distribución intervencional a la observacional
+
+Dado que, en la práctica, no se dispone habitualmente de todas las distribuciones condicionales que componen el SCM completo, resulta necesario establecer criterios que permitan determinar en qué circunstancias una distribución intervencional puede ser identificada a partir de la distribución observacional y de la información estructural codificada en el grafo causal. Para ello, damos la siguiente definición que formaliza esta idea:
+
+!!!def:# Identificabilidad
+    Sea $\mathcal{Q} = P^{\mathcal{C}; \mathrm{do}(X := x)}(Y)$ una consulta causal. Decimos que $\mathcal{Q}$ es **identificable** a partir de $(G, P^{\mathcal{C}}_{\mathbf{X}})$ si existe una expresión funcional $\Phi$ tal que
+
+    $$ \mathcal{Q} = \Phi\big(P^{\mathcal{C}}_{\mathbf{X}}\big) $$
+
+    para toda distribución $P^{\mathcal{C}}_{\mathbf{X}}$ compatible con el grafo $G$
+
+El problema consiste, por tanto, en encontrar expresiones que permitan identificar la distribución intervencional a partir de la distribución observacional. Ilustremos esta idea con un caso sencillo conocido como **ajuste por padres** (*parental adjustment*):
+
+!!!ejemplo:#ex-parental_adj *Ajuste por padres*
+    Sea $\mathcal{C}$ un SCM con conjunto de variables endógenas $\mathbf{V}$ y grafo asociado $G$. Sean $X, Y \in \mathbf{X}$ tales que $X$ es un ancestro de $Y$. Consideremos el conjunto $\mathbf{Z} = \textbf{PA}_X\subset\mathbf{V}$, es decir, los padres de $X$ en $G$. Nuestro objetivo es calcular la distribución de $Y$ bajo la intervención atómica $\mathrm{do}(X := x)$. Denotemos por $\tilde{\mathcal{C}}$ el SCM intervenido. Entonces:
+
+    $$ \begin{aligned}P^{\mathcal{C}; \mathrm{do}(X := x)}(Y = y)
+    &= P^{\tilde{\mathcal{C}}}(Y = y)  \\
+    &= \sum_{\mathbf{z}} P^{\tilde{\mathcal{C}}}(Y = y, X = x, \mathbf{Z} = \mathbf{z})  \\
+    &= \sum_{\mathbf{z}} P^{\tilde{\mathcal{C}}}(Y = y \mid X = x, \mathbf{Z} = \mathbf{z}) \, P^{\tilde{\mathcal{C}}}(X = x, \mathbf{Z} = \mathbf{z})  \\
+    &= \sum_{\mathbf{z}} P^{\tilde{\mathcal{C}}}(Y = y \mid X = x, \mathbf{Z} = \mathbf{z}) \, P^{\tilde{\mathcal{C}}}(\mathbf{Z} = \mathbf{z})  \\
+    &= \sum_{\mathbf{z}} P^{\mathcal{C}}(Y = y \mid X = x, \mathbf{Z} = \mathbf{z}) \, P^{\mathcal{C}}(\mathbf{Z} = \mathbf{z})\end{aligned} \tag{4} $$
+
+    donde en el último paso se ha empleado la propiedad de invarianza de las distribuciones condicionales para los nodos no intervenidos (2).
+
+!!!observacion:#
+    Si en el ejemplo anterior $X$ es un nodo raíz, el desarrollo es trivial, ya que $\mathbf{PA_X}=\emptyset$. En ese caso, el efecto no está confundido, por lo que la distribución intervencional coincide con la condicionada.
+
+Del desarrollo anterior se deduce que la distribución intervencional $P^{\mathcal{C}; \mathrm{do}(X := x)}_Y$ es identificable a partir de la distribución observacional $P^{\mathcal{C}}_{\mathbf{X}}$ siempre que el conjunto de padres de $X$ sea observable. Además, (4) nos da la expresión exacta para calcular la distribución intervenida a partir de la observacional.
+
+No obstante, el conjunto de padres de $X$ puede ser muy extenso o algunos de sus nodos podrían no ser observables, ya sea porque no se midieron durante la recopilación de datos, porque su medición es técnicamente inviable, o porque son variables latentes por naturaleza. En tales casos, resulta necesario recurrir a métodos alternativos para la identificación de la distribución intervenida. Para ello, damos la siguiente definición que extiende la expresión (4) a un caso más general:
+
+!!!def:# Conjunto de ajuste válido
+    Sea $\mathcal{C}$ un SCM definido sobre un conjunto de nodos $\mathbf{V}$, y sean $X, Y \in \mathbf{V}$ con $Y \notin \mathbf{PA}_X$ (de lo contrario, se tiene que $p^{\mathcal{C}; \mathrm{do}(X := x)}(y) = p^{\mathcal{C}}(y\mid x)$).
+
+    Decimos que un conjunto $\mathbf{Z} \subseteq V \setminus \{X, Y\}$ es un **conjunto de ajuste válido** para el par ordenado $(X, Y)$ si se cumple que
+
+    $$ p^{\mathcal{C}; \mathrm{do}(X := x)}(y) = \sum_{\mathbf{z}} p^{\mathcal{C}}(y \mid x, z) \, p^{\mathcal{C}}(\mathbf{z}) \tag{5} $$
+
+    donde el sumatorio (o integral, si $\mathbf{Z}$ es continua) es sobre el soporte de $\mathbf{Z}$.
+
+La expresión (5) se conoce bajo el nombre de **fórmula de ajuste**. Ya hemos visto que el conjunto de los padres de $X$ constituye un conjunto de ajuste válido. La siguiente proposición presenta dos criterios adicionales para identificar conjuntos de ajuste que permiten expresar la distribución intervencional en términos de la distribución observacional.
+
+!!!proposicion:# Conjuntos de ajuste válidos
+    Sea $\mathcal{C}$ un SCM definido sobre un conjunto de variables $\textbf{V}$, y sean $X, Y \in \textbf{V}$ tales que $X \neq Y$ e $Y \notin \mathbf{PA}_X$. Entonces, se verifican las siguientes afirmaciones:
+
+    1. **Ajuste por padres**:<br>
+       El conjunto $\mathbf{Z} := \mathbf{PA}_X$ es un conjunto de ajuste válido para el par $(X, Y)$.
+    2. **Criterio de *back-door***:<br>
+       Todo conjunto $\mathbf{Z} \subseteq \mathbf{V} \setminus \{X, Y\}$ que:
+
+       - no contiene descendientes de $X$, y
+       - bloquea todos los caminos entre $X$ y $Y$ que entren en $X$ (back-door, $X\leftarrow...$),
+
+           es un conjunto de ajuste válido para $(X, Y)$.
+    3. **Criterio *toward necessity***:<br>
+       Todo conjunto $\mathbf{Z} \subseteq V \setminus \{X, Y\}$ que:
+
+       - no contiene descendientes de ningún nodo en un camino dirigido de $X$ a $Y$ (excepto aquellos descendientes de $X$ que no estén sobre dicho camino), y
+       - bloquea todos los caminos no dirigidos entre $X$ y $Y$,
+
+           es un conjunto de ajuste válido para $(X, Y)$.
+
+La demostración de estos resultados es análoga al caso del *ajuste por padres* (Ejemplo [[##ex-parental_adj]]). El último criterio presentado caracteriza a todos los conjuntos de ajuste válidos [@shpitser2012validitycovariateadjustmentestimating].
+
+!!!observacion:#ex-linear_gaussian_adjustment Ajuste en sistemas lineales gaussianos
+    En la Definición [[##def-ace]] vimos cómo calcular el efecto causal medio. Esta expresión tiene mucho sentido en el caso de tratamientos binarios; sin embargo, en el caso de que la variable sea continua podría resultar poco informativa. Una forma natural de resumir el efecto para los distintos valores posibles del tratamiento es considerando la esperanza respecto del valor intervenido. En el caso de los sistemas lineales gaussianos, esta función toma un valor constante que se puede calcular fácilmente. Formalicemos esta idea:
+
+    Sea $\mathcal{C}$ un SCM definido sobre un conjunto de variables aleatorias $\mathbf{V}$ y consideremos $X, Y\in \mathbf{V}$ variables continuas. La siguiente expresión puede considerarse una generalización natural al efecto causal medio para variables continuas:
+
+    $$ \frac{\partial}{\partial x}\,\mathbb{E}^{\mathcal{C};\,do(X:=x)}[Y] \tag{6} $$
+
+    En general, esta derivada depende de $x$. Sin embargo, en sistemas lineales gaussianos dicha función es constante.
+
+    Supongamos que $\mathbf{Z}\subset\mathbf{V}$ es un conjunto de ajuste válido para $(X,Y)$. Dado que $\mathbf{V}$ sigue una distribución gaussiana, también lo hará la distribución condicional $Y \mid (X=x, \mathbf{Z}=\mathbf{z})$, cuya esperanza puede escribirse como
+
+    $$ \mathbb{E}[Y \mid X=x, \mathbf{Z}=\mathbf{z}] \;=\; a x + \mathbf{b}^\top \mathbf{z} $$
+
+    para ciertos coeficientes $a$ y $b$. De este modo, a partir de 5, se obtiene que
+
+    $$ \frac{\partial}{\partial x}\,\mathbb{E}^{\mathcal{C};\,do(X:=x)}[Y] \;=\; a $$
+
+    El valor de $a$ puede calcularse de dos maneras:
+
+    1. Mediante el *método de coeficientes de camino*: si existe un único camino dirigido de $X$ a $Y$, el valor de $a$ es igual al producto de los coeficientes de las aristas en dicho camino. Si no hay ningún camino dirigido, entonces $a=0$; y si existen varios, puede utilizarse la fórmula de Wright [@wright1934].
+    2. A través del estimación directa de la esperanza condicional anterior. Si disponemos únicamente de una muestra en lugar de la distribución conjunta, $a$ puede estimarse ajustando una regresión lineal de $Y$ sobre $X$ y $Z$ y leyendo el coeficiente asociado a $X$ [@elemementsofcausalinference].
+
+!!!note: Python y Julia
+    Los fragmentos de código de este capítulo se muestran en dos pestañas: **Python**, como en el texto original, y **Julia**, con bloques que se pueden ejecutar desde la página y que usan la librería propia del códice (véase el apéndice [Inferencia causal en Julia](../Inferencia_Causal_en_Julia/index.html)). La pestaña que elijas se elige en toda la página.
+
+!!!ejemplo:# Hurtos y helados, continuación
+    En el Ejemplo [1](../Motivacion/index.html#mdp-ex-hurtosyhelados) vimos que el modelo de regresión *Hurtos $\sim$ Helados* era un modelo basado únicamente en asociaciones y no admitía una interpretación causal. Veamos que a partir de la observación anterior y empleando la estructura causal del sistema (Figura [1](../Motivacion/index.html#figura_fighurtosyhelados)), que en este caso, suponemos conocida, sí podemos estimar correctamente el efecto de las ventas de helado sobre los hurtos.
+
+        La muestra del ejemplo mencionado se generó a partir del SCM lineal que se muestra en el siguiente fragmento de código:
+
+    :::tabs sincronizadas
+       :::tab:Python
+          ~~~~ Python live
+          import numpy as np
+
+          # Semilla aleatoria
+          np.random.seed(42)
+
+          # Tamaño de la muestra
+          n = 1000
+
+          # Generación de la muestra
+          N_temp = np.random.normal(loc=0,scale=12,size=n)
+          temperatura = 15 + N_temp
+
+          N_hel = np.random.normal(loc=0,scale=5,size=n)
+          helados = 60 + 2*temperatura + N_hel
+
+          N_hur = np.random.normal(loc=0,scale=2,size=n)
+          hurtos = 10 + 0.3*temperatura + N_hur
+
+          import pandas as pd
+          import statsmodels.formula.api as smf
+
+          datos = pd.DataFrame({'Temperatura': temperatura, 'Helados': helados, 'Hurtos': hurtos})
+
+          # La regresión que solo mira asociaciones,
+          # y la que ajusta por la temperatura
+          print(smf.ols('Hurtos ~ Helados', data=datos).fit().summary().tables[1])
+          print(smf.ols('Hurtos ~ Helados + Temperatura', data=datos).fit().summary().tables[1])
+          ~~~~
+       :::tab:Julia
+          ~~~~ Julia live
+          include("Causal.jl")
+          using Random
+
+          # Semilla aleatoria
+          Random.seed!(42)
+
+          # Tamaño de la muestra
+          n = 1000
+
+          # Generación de la muestra
+          N_temp = 12 .* randn(n)
+          temperatura = 15 .+ N_temp
+
+          N_hel = 5 .* randn(n)
+          helados = 60 .+ 2 .* temperatura .+ N_hel
+
+          N_hur = 2 .* randn(n)
+          hurtos = 10 .+ 0.3 .* temperatura .+ N_hur
+
+          datos = (Temperatura = temperatura, Helados = helados, Hurtos = hurtos)
+
+          # La regresión que solo mira asociaciones,
+          # y la que ajusta por la temperatura
+          resumen(regresion_lineal(datos, :Hurtos, :Helados))
+          resumen(regresion_lineal(datos, :Hurtos, [:Helados, :Temperatura]))
+          ~~~~
+
+        Ahora es fácil ver que el coeficiente de la variable *Venta de helados* en el modelo de regresión anterior no refleja el papel que esta variable tiene el proceso causal que da lugar a los datos observado y que se muestra en el código, pues en la realidad esta variable no tiene un efecto causal sobre la variable *Hurtos*.
+
+        Veamos que sucede si incluimos en el modelo la variable *Temperatura*, que como vemos es un conjunto de ajuste válido. En la Figura [[##fig-hurtosheladostemp_ols]] vemos un resumen del modelo de regresión $Hurtos\sim Helados + Temperatura$. Vemos que, en este caso, el coeficiente de la variable *Hurtos* no es significativo en el modelo y que el coeficiente de la variable $Temperatura$ aproxima muy bien al coeficiente real del SCM. Esta vez, este modelo sí admite interpretación causal, por lo que nos permitiría afirmar que las ventas de helado no tienen ningún efecto sobre los hurtos, mientras que la temperatura sí lo tiene y, de hecho, podemos cuantificarlo.
+
+    ![Figura [fig-hurtosheladostemp_ols]: Regresión lineal por mínimos cuadrados $Hurtos\sim Helados + Temperatura$.](img/hurtosheladostemp_ols.png width=50%)
+
+En este ejemplo se ilustra cómo conocer la estructura causal subyacente de un sistema y, bajo la suposición de que el modelo es lineal gaussiano, permite emplear regresión lineal para hacer inferencia causal.
+
+!!!ejemplo:# Conjuntos de ajuste
+    Consideremos el DAG de la Figura [[##fig-dag_adjustment]], en el que tenemos una variable tratamiento ($X$), una variable resultado ($Y$), una causa común o confusor ($C$), un mediador ($M$), un colisionador ($W$) y un padre de $X$ o variable instrumental ($I$). Nuestro objetivo es encontrar conjuntos de ajuste válidos para estimar el efecto del tratamiento sobre el resultado.
+
+    La primera aproximación consiste en ajustar por los padres, por lo que emplearíamos el conjunto de ajuste $\mathbf{Z}=\{I,C\}$. Sin embargo, aunque esta aproximación sería correcta, podemos observar que no es necesario ajustar por la variable $I$, ya que al intervenir sobre $X$ estamos anulando el efecto de $U$ sobre $Y$. De esta forma, reducimos la dimensión del conjunto de ajuste, lo que puede ayudar a reducir la varianza del estimador. Esto da lugar al criterio *back-door* con $\mathbf{Z}=\{C\}$. Ambos ejemplos satisfacen el criterio *toward necessity*, que también podría incluir descendientes de $X$ que no se encuentren en un camino dirigido de $X$ a $Y$ y que no abran caminos no dirigidos entre estas variables.
+
+    Por ejemplo, si incluyésemos $W$ en el conjunto de ajuste, estaríamos condicionando sobre un colisionador, lo que abriría el camino “espurio” $X\rightarrow W \leftarrow Y$ y podría sesgar la estimación del efecto de $X$ sobre $Y$. En cambio, si incluyésemos $M$, un mediador en la ruta causal de $X$ a $Y$, ajustar por él bloquearía parte del efecto que queremos estimar, subestimando el efecto total de $X$ sobre $Y$. Por ello, ambas variables deben excluirse del conjunto de ajuste para obtener una estimación válida del efecto causal.
+
+![Figura [fig-dag_adjustment]: DAG que ilustra las relaciones entre las variables $X$ (tratamiento), $Y$ (resultado), $C$ (confusor), $M$ (mediador), $W$ (colisionador) e $I$ (variable instrumental).](img/dag_adjustment.png width=20%)
+
+La fórmula de ajuste, y en particular el criterio *back-door*, permite identificar una gran cantidad de distribuciones intervencionales. Sin embargo, existen situaciones en las que la distribución intervencional es identificable incluso en ausencia de conjuntos de ajuste válidos (véase el Ejemplo [[##ex-frontdoor_criterion]].). En estos casos, se recurre al *do-cálculo* de Pearl [@pearl2009causality].
+
+!!!ejemplo:#ex-frontdoor_criterion Criterio *front-door*
+    Consideremos el siguiente escenario clásico: queremos estimar el efecto de fumar ($X$) sobre el cáncer de pulmón ($Y$), pero existe una confusión no observada $U$ (por ejemplo, predisposición genética) que afecta tanto a fumar como al cáncer, impidiendo el uso del criterio *back-door* o de cualquier otro conjunto de ajuste. Sin embargo, observamos una variable mediadora $M$, los depósitos de alquitrán en los pulmones, que se encuentra en el camino dirigido de $X$ a $Y$.
+
+    ![Figura [fig-dag_tabaco]: DAG que ilustra la relación entre tabaquismo ($X$), cáncer de pulmón ($Y$), un confusor no observado ($U$) y los depósitos de alquitran en los pulmones ($M$). Las aristas discontinuas se emplean para indicar que la variable $U$ no es observable.](img/dag_tabaco.png width=50%)
+
+    El DAG correspondiente sería: $X \rightarrow M \rightarrow Y$, con un confusor no observado $U$ que afecta a $X$ y $Y$. Aunque no podemos ajustar directamente por $U$, podemos aplicar el **criterio *front-door*** porque se cumplen tres condiciones:
+
+    1. $M$ bloquea todas los caminos dirigidos de $X$ a $Y$.
+    2. No hay caminos de $M$ en $X$ que entren en $X$ (*back-door*).
+    3. Todos los caminos de $Y$ a $M$ que entran en $M$ (*back-door*) están bloqueados al ajustar por $X$.
+
+    Siguiendo este criterio, podemos estimar el efecto causal total de fumar sobre el cáncer a través de $M$ usando una descomposición en dos pasos: observemos que el efecto de $X$ en $M$ es identificable y no está confundido y que, además, el efecto de $M$ en $Y$ es identificable ajustando por $X$. Este enfoque permite identificar el efecto causal incluso en presencia de confusores no observados que afectan a $X$ y $Y$ directamente. Este método se conoce con el nombre de *two stage regression* (regresión en dos pasos).
+
+    Para ver un ejemplo completo, con valores numéricos y el desarrollo detallado de la fórmula, puede consultarse la Sección 3.2 de [@pearl2016primer]. Aquí, generaremos una muestra sintética a partir de un SCM con la estructura causal que se muestra en la Figura [[##fig-dag_tabaco]] y emplearemos el paquete Dowhy [@dowhy] de Python  para estimar el efecto del $X$ en $Y$ en presencia de un confusor no observado siguiendo el criterio *frontdoor* (véase el Apéndice [Inferencia causal en Python](../Inferencia_Causal_en_Python/index.html) para más información sobre este paquete). Para que la comprensión del ejemplo sea más sencilla, se empleará un SCM lineal.
+
+    Empleamos el siguiente código para generar la muestra:
+
+    :::tabs sincronizadas
+       :::tab:Python
+          ~~~~ Python live
+          import numpy as np
+          import pandas as pd
+
+          # Semilla aleatoria
+          np.random.seed(42)
+
+          # Tamaño muestral
+          n = 200
+
+          # Confusor no observado
+          U = np.random.normal(0, 1, n)
+
+          # Tratamiento (depende de U)
+          X = 1.5 * U + np.random.normal(0, 0.5, n)
+
+          # Mediador
+          M = 0.8 * X + np.random.normal(0, 0.5, n)
+
+          # Resultado (depende de U)
+          Y = 2.0 * M + 1.5 * U + np.random.normal(0, 0.5, n)
+
+          # Dataframe observado (U no está)
+          df_observado = pd.DataFrame({'X': X, 'M': M, 'Y': Y})
+          df_observado.head()
+          ~~~~
+       :::tab:Julia
+          ~~~~ Julia live
+          # Semilla aleatoria
+          Random.seed!(42)
+
+          # Tamaño muestral
+          n = 200
+
+          # Confusor no observado
+          U = randn(n)
+
+          # Tratamiento (depende de U)
+          X = 1.5 .* U .+ 0.5 .* randn(n)
+
+          # Mediador
+          M = 0.8 .* X .+ 0.5 .* randn(n)
+
+          # Resultado (depende de U)
+          Y = 2.0 .* M .+ 1.5 .* U .+ 0.5 .* randn(n)
+
+          # Datos observados: U no está
+          datos_observados = (X = X, M = M, Y = Y)
+          mostrar_tabla(datos_observados)
+          ~~~~
+
+    Fijémonos que, si bien la variable $U$ se usa en la generación de la muestra, no está presente en el conjunto de datos observados, ilustrando la situación que nos encontraríamos en un escenario real. A continuación, empleamos la muestra generada y la estructura causal, que suponemos conocida, para estimar el efecto causal medio de X sobre Y:
+
+    :::tabs sincronizadas
+       :::tab:Python
+          ~~~~ python
+          from dowhy import CausalModel
+          import networkx as nx
+
+          # 1. Definimos el modelo
+          causal_graph = nx.DiGraph([('X', 'M'), ('M', 'Y'),('U', 'X'), ('U', 'Y')])
+
+          model = CausalModel(
+              data=df_observado,
+              graph=causal_graph,
+              treatment='X',
+              outcome='Y'
+          )
+
+          # 2. Identificamos el estimando
+          identified_estimand = model.identify_effect()
+          print(identified_estimand)
+
+          # 3. Estimamos el efecto (ATE) empleando el estimando identificado
+          estimate = model.estimate_effect(
+                                      identified_estimand,
+                                      method_name="frontdoor.two_stage_regression",
+                                      target_units="ate"
+                                      )
+          print(f"ATE estimado: {estimate.value:.2f}")
+          ### ATE estimado: 1.58
+          ~~~~
+       :::tab:Julia
+          ~~~~ Julia live
+          # 1. Definimos el modelo
+          grafo_causal = DAG(:X => :M, :M => :Y, :U => :X, :U => :Y)
+
+          modelo = ModeloCausal(
+              datos = datos_observados,
+              grafo = grafo_causal,
+              tratamiento = :X,
+              resultado = :Y
+          )
+
+          # 2. Identificamos el estimando
+          estimando = identificar_efecto(modelo)
+          display(estimando)
+
+          # 3. Estimamos el efecto (ATE) empleando el estimando identificado
+          estimacion = estimar_efecto(modelo, estimando; metodo = :puerta_delantera)
+          println("ATE estimado: ", round(estimacion.valor; digits = 2))
+          ~~~~
+
+    De esta forma, se obtiene un ATE estimado de $1.58$.
+    Dado que se trata de un SCM lineal y que se conocen los coeficientes reales, es posible calcular el ATE exacto mediante el *método de los coeficientes de camino*.
+    Este corresponde al producto entre el coeficiente de $X$ sobre $M$ ($0.8$) y el coeficiente de $M$ sobre $Y$ ($2$), lo que da un ATE real de $1.6$. Se observa, por tanto, que la estimación obtenida es bastante precisa.
+
+!!!observacion:# *Propensity scores*
+    Considérese un SCM sobre el conjunto de variables $\mathbf{V}=\{X,Y,Z_1,Z_2,Z_3,Z_4\}$ con la estructura causal que se muestra en la Figura [[##fig-graph_ps]].
+
+    ![Figura [fig-graph_ps]: DAG con una variable tratamiento ($X$), una variable resultado ($Y$) y cuatro causas comunes ($Z_1,Z_2,Z_3,Z_4$).](img/graph_ps.png width=50%)
+
+        Es fácil ver que el conjunto $\{Z_1,Z_2,Z_3,Z_4\}$ constituye un conjunto de ajuste válido para el par $(X,Y)$.
+        De hecho, bajo la hipótesis de fidelidad, este es el único conjunto que cumple con esta condición para el grafo dado.
+        Por tanto, empleando la fórmula de ajuste se tiene
+
+    $$ p^{\mathcal{C};do(X := x)}(y)
+        = \sum_{\substack{z_1, z_2, z_3, z_4}}
+        p(y \mid x, z_1, z_2, z_3, z_4) \, p(z_1, z_2, z_3, z_4) \tag{7} $$
+
+        En general, estimar la distribución de probabilidad conjunta
+        $P_{Z_1, Z_2, Z_3, Z_4}$ puede ser complicado y conllevar una
+        *varianza del estimador elevada*. Sin embargo, en ciertos casos
+        existe una estrategia ampliamente utilizada en la práctica que permite
+        *reducir la dimensionalidad del problema y mejorar la eficiencia de la estimación*: se basa en el uso del *propensity score*.
+
+        A veces el valor de $X$ no depende de
+        $\mathbf{Z} = (Z_1, Z_2, Z_3, Z_4)$ “directamente”, sino únicamente a
+        través de una función medible $L$ conocida como **propensity score**
+        $L := L(\mathbf{Z}) = L(Z_1, Z_2, Z_3, Z_4),$
+        de forma que se cumple
+        $X \perp\!\!\!\perp \mathbf{Z} \mid L(\mathbf{Z}),$
+        es decir, para todo $x$, $\mathbf{z}$ y $\ell=L(\mathbf{z})$ se tiene:
+
+    $$ p(\mathbf{z}\mid \ell,x) = p(\mathbf{z}\mid \ell) $$
+
+        Cuando $X$ es un tratamiento binario, es habitual definir
+
+    $$ L(Z) = p(X=1 \mid Z) $$
+
+        es decir, la probabilidad condicional de recibir el tratamiento dado las covariables.
+
+        Bajo estos supuestos, podemos seguir el desarrollo de [@elemementsofcausalinference] para eliminar de (7) la dependencia de $\mathbf{Z}$:
+
+    $$ \begin{aligned}
+        p^{\mathcal{C}; \mathrm{do}(X := x)}(y)
+        &= \sum_{\mathbf{z}} p^{\mathcal{C}}(y \mid x, \mathbf{z}) \, p^{\mathcal{C}}(\mathbf{z})  \\
+        &= \sum_{\mathbf{z}} \sum_{\ell} p^{\mathcal{C}}(y \mid x, \mathbf{z}) \, p^{\mathcal{C}}(\ell) \, p^{\mathcal{C}}(\mathbf{z} \mid \ell)  \\
+        &= \sum_{\mathbf{z}} \sum_{\ell} p^{\mathcal{C}}(y \mid \ell, x, \mathbf{z}) \, p^{\mathcal{C}}(\ell) \, p^{\mathcal{C}}(\mathbf{z} \mid \ell, x)  \\
+        &= \sum_{\ell} p^{\mathcal{C}}(y \mid \ell, x) \, p^{\mathcal{C}}(\ell)
+        \end{aligned} \tag{9} $$
+
+        A nivel poblacional, ambas expresiones (7) y (9) son equivalentes. Sin embargo, para una muestra finita, emplear la expresión basada en el *propensity score* puede ser beneficioso, ya que permite trabajar en una dimensión menor lo que puede reducir la varianza del error. Existen distintos métodos empleados en la práctica para utilizar el *propensity score*, entre los que se incluyen:
+
+    - ***Matching*:** Emparejamiento de unidades tratadas y no tratadas con valores similares de *propensity score*.
+    - **Estratificación:** División de la muestra en estratos según rangos del *propensity score* y comparación dentro de cada estrato.
+    - **Ponderación inversa por la probabilidad de tratamiento (IPTW):** Cada unidad se pondera por el inverso de la probabilidad de recibir el tratamiento que realmente recibió, logrando una pseudo-población balanceada.
+
+    Estos métodos permiten aproximar de manera más eficiente el efecto causal del tratamiento en muestras finitas, reduciendo el sesgo debido a covariables observadas.
+
+### Do-cálculo
+
+Cuando la fórmula de ajuste y el criterio *back-door* no son aplicables, el *do-cálculo* surge como una herramienta más general para abordar problemas de identificación causal. Propuesto por Judea Pearl, está compuesto por tres reglas de inferencia que permiten transformar todas las distribuciones intervencionales identificables en expresiones observacionales empleando la estructura del grafo causal. A continuación mostramos estas reglas tal y como aparecen formuladas en el Teorema 3.4.1 de [@pearl2009causality].
+
+!!!teorema:# Reglas del *do-cálculo*
+    Sea $G$ el DAG asociado a un SCM con función de densidad inducida $p$. Para cualesquiera subconjuntos disjuntos de variables de $G$, $\boldsymbol{X}$, $\boldsymbol{Y}$, $\boldsymbol{Z}$ y $\boldsymbol{W}$, se satisfacen las siguientes reglas:
+
+    - **Regla 1**: Inserción/eliminación de observaciones:<br>
+      $$ p^{\mathcal{C}; \mathrm{do}(\textbf{X} := \textbf{x})}(\textbf{y} \mid \textbf{z}, \textbf{w}) = p^{\mathcal{C}; \mathrm{do}(\textbf{X} := \textbf{x})}(\textbf{y} \mid \textbf{w}) $$
+
+          si $\boldsymbol{Y} \perp\!\!\!\perp_{G_{\overline{X}}} \boldsymbol{Z} \mid \boldsymbol{X}, \boldsymbol{W}$, donde $G_{\overline{X}}$ es el subgrafo de $G$ obtenido al eliminar todas las aristas entrantes a $\boldsymbol{X}$.
+    - **Regla 2**: Intercambio acción/observación:<br>
+      $$ p^{\mathcal{C}; \mathrm{do}(\textbf{X} := \textbf{x}, \textbf{Z} := \textbf{z})}(\textbf{y} \mid \textbf{w}) = p^{\mathcal{C}; \mathrm{do}(\textbf{X} := \textbf{x})}(\textbf{y} \mid \textbf{z}, \textbf{w}) $$
+
+          si $\boldsymbol{Y} \perp\!\!\!\perp_{G_{\overline{X}, \underline{Z}}} \boldsymbol{Z} \mid \boldsymbol{X}, \boldsymbol{W}$, donde $G_{\overline{X}, \underline{Z}}$ es el subgrafo de $G$ obtenido eliminando las aristas entrantes a $\boldsymbol{X}$ y salientes de $\boldsymbol{Z}$.
+    - **Regla 3**: Inserción/eliminación de acciones:<br>
+      $$ p^{\mathcal{C}; \mathrm{do}(\textbf{X} := \textbf{x}, \textbf{Z} := \textbf{z})}(\textbf{y} \mid \textbf{w}) = p^{\mathcal{C}; \mathrm{do}(\textbf{X} := \textbf{x})}(\textbf{y} \mid \textbf{w}) $$
+
+          si $\boldsymbol{Y} \perp\!\!\!\perp_{G_{\overline{X}, \overline{Z(W)}}} \boldsymbol{Z} \mid \boldsymbol{X}, \boldsymbol{W}$, donde $G_{\overline{X}, \overline{Z(W)}}$ es el subgrafo de $G$ obtenido eliminando las aristas entrantes en $\boldsymbol{X}$ y $\boldsymbol{Z}(\boldsymbol{W})$. Aquí, $\boldsymbol{Z}(\boldsymbol{W})$ es el subconjunto de nodos de $\boldsymbol{Z}$ que no son ancestros de ningún nodo en $\boldsymbol{W}$ en el grafo $G_{\overline{X}}$.
+
+Los siguientes resultados se han extraído de [@shpitserpearl2006].
+
+!!!teorema:# Propiedades fundamentales del *do-cálculo*
+    Sea $G$ un DAG que representa la estructura causal de un modelo SCM, y sea $P$ la distribución de probabilidad inducida por dicho modelo. Entonces, se cumplen las siguientes propiedades:
+
+    1. **Completitud:** Las tres reglas del *do-cálculo* permite derivar toda distribución intervencional que sea identificable a partir de $G$ y $P$.
+    2. **Algoritmicidad:** Existe un algoritmo que aplica estas reglas de forma sistemática y permite identificar todas las distribuciones intervencionales identificables.
+    3. **Criterio estructural:** La identificabilidad de una distribución intervencional puede determinarse mediante un criterio puramente estructural.
+
+Estas propiedades convierten al *do-cálculo* en una herramienta fundamental dentro del análisis causal, ya que no solo extiende el alcance de la identificación más allá de los métodos clásicos como el ajuste por conjuntos de variables, sino que además garantiza que cualquier distribución intervencional identificable pueda ser expresada en términos observacionales.
+
+!!!observacion:#
+    Como se ha podido ver en esta sección, para realizar el cálculo de distribuciones intervencionales no es necesario conocer el SCM completo, sino únicamente la distribución observacional y el grafo causal subyacente. Por esta razón, la inferencia intervencional se ubica en el segundo nivel de la escalera de causalidad propuesta por Judea Pearl, ya que, además de la distribución de probabilidad, se requiere un elemento adicional para realizar inferencias: el DAG que debe cumplir la propiedad de Markov con respecto a dicha distribución. En la siguiente sección, veremos que para hacer inferencia contrafactual sí será necesario conocer las asignaciones funcionales del SCM. Por este motivo, este tipo de inferencia se sitúa en el tercer y más alto nivel de la escalera de Pearl.
+
+## Contrafactuales
+
+Como hemos visto hasta ahora, las intervenciones permiten razonar sobre los efectos potenciales de manipular directamente ciertas variables en un sistema. Sin embargo, muchas preguntas de interés en la práctica requieren ir más allá y considerar escenarios alternativos a lo que efectivamente ocurrió. Por ejemplo, ¿se habría curado un paciente si hubiese recibido un tratamiento distinto? ¿habría aumentado el rendimiento académico de un estudiante si hubiera asistido a un programa educativo? ¿qué habría sucedido con las ventas si no se hubiera implementado una determinada estrategia de marketing?
+
+Este tipo de preguntas contrafactuales se refieren a escenarios no observados bajo condiciones hipotéticas distintas a las reales, lo que hace que no puedan ser respondidas únicamente con observaciones ni con experimentos aleatorizados. La inferencia contrafactual permite modelar y razonar sobre mundos alternativos, manteniendo fija la información observada y simulando lo que habría ocurrido bajo diferentes intervenciones.
+
+A diferencia de las intervenciones estándar, que sustituyen asignaciones estructurales para todo el sistema, el razonamiento contrafactual implica una combinación de observación y manipulación: primero se condiciona el modelo al conocimiento disponible (por ejemplo, una observación concreta), y luego se interviene sobre variables específicas dentro de este nuevo modelo condicionado. Esto permite cuantificar expresiones como “la probabilidad de que $Y = y'$ hubiera ocurrido si $X = x'$, dado que observamos $X = x$ y $Y = y$”.
+
+El poder expresivo de los contrafactuales permite abordar tareas que van más allá de la predicción y la estimación de efectos causales, siendo especialmente útil en contextos donde se requiere un análisis individualizado. Entre sus principales aplicaciones se encuentran: la evaluación de explicaciones causales, en la que se busca justificar un resultado observado en función de acciones pasadas; la atribución individual, que permite estimar si una acción específica fue necesaria o suficiente para un determinado evento, permitiendo detectar así sesgos en los modelos (*counterfactual fairness*) [@kusner2018counterfactualfairness]; y el diseño de políticas de decisión personalizadas, donde se explora el efecto potencial de distintas intervenciones sobre un individuo concreto, optimizando así decisiones en medicina, economía o educación [@shalit2017].
+
+En esta sección, introduciremos formalmente el marco contrafactual dentro de los modelos causales estructurales, veremos cómo construir modelos contrafactuales a partir de observaciones, y discutiremos su uso en la evaluación de explicaciones causales, atribución individual y políticas de decisión personalizadas.
+
+!!!def:# SCM contrafactual
+    Sea $\mathcal{C} = (\mathbf{X}, \mathbf{N}, \mathbf{f})$ un SCM.
+    Dadas algunas observaciones $\mathbf{X} = \mathbf{x}$, definimos el **SCM contrafactual** $\mathcal{C}_{\mathbf{X}=\mathbf{x}}$ reemplazando la distribución de las variables de ruido por su distribución condicional dado que $\mathbf{X} = \mathbf{x}$:
+
+    $$ \mathcal{C}_{\mathbf{X}=\mathbf{x}} := (\mathbf{X}, \mathbf{N}_{\mid \mathbf{X}=\mathbf{x}}, \mathbf{f}) $$
+
+Obsérvese que en el SCM contrafactual $\mathcal{C}_{\mathbf{X}=\mathbf{x}}$ las variables de ruido ya no requieren ser mutuamente independientes. Ahora, las afirmaciones contrafactuales se modelan como intervenciones dentro de este SCM utilizando el operador $\texttt{do}$.
+
+La definición anterior se puede generalizar de forma natural al caso en el que solo se observan algunas variables y no el vector completo.
+
+!!!def:# Distribución contrafactual
+    Dado un SCM contrafactual, $\mathcal{C}_{\mathbf{X}=x}$, y una intervención atómica, $\mathrm{do}(Y := y)$, la **distribución contrafactual**
+
+    $$ P_Z^{\mathcal{C}|\mathbf{X}=\mathbf{x};do(Y:=y)} $$
+
+    se define como la distribución de probabilidad de la variable $Z$ en el modelo intervenido y condicionado, es decir, en el SCM resultante de intervenir $Y$ en $y$ dentro del modelo $\mathcal{C}_{\mathbf{X}=\mathbf{x}}$.
+
+### Cálculo contrafactual
+
+El cálculo de distribuciones contrafactuales se basa en tres pasos fundamentales, conocidos como *abducción*, *acción* y *predicción*:
+
+1. **Abducción:** Actualizar la distribución de los términos de ruido, $N$, condicionado en la evidencia observada, $\mathbf{X} = \mathbf{x}$, es decir, calcular $P_N^{\mathcal{C}|\mathbf{X}=\mathbf{x}}$.
+2. **Acción:** Modificar las asignaciones estructurales del SCM contrafactual para reflejar la intervención $\mathrm{do}(Y := y)$, eliminando la dependencia de $Y$ en sus padres.
+3. **Predicción:** Evaluar la distribución de la variable de interés $Z$ en el modelo intervenido y condicionado.
+
+El siguiente ejemplo ilustra cómo aplicar estos pasos para calcular contrafactuales en un caso sencillo ^[Un ejemplo de cálculo de contrafactuales haciendo uso de *DoWhy* puede verse en el Apéndice [Inferencia contrafactual](../Inferencia_Causal_en_Python/index.html#inferencia_causal_con_dowhy/inferencia_causal_en_modelos_basados_en_grafos/inferencia_contrafactual).].
+
+!!!ejemplo:# Cálculo contrafactual
+    Considérese el SCM dado por
+
+    $$ \begin{aligned}
+    X &:= N_X\\
+    Y &:= 2X + N_Y\\
+    Z &:= X^2 + Y + N_Z
+    \end{aligned} $$
+
+    donde $N_X,\,N_Y,\,N_Z \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0,1)$.
+
+    Supongamos que observamos $\mathbf{x}=(x,y,z)=(0,\,0.2,\,0.1)$ y que queremos calcular las distribuciones contrafactuales
+
+    $$ P_{Y}^{\mathcal{C}\mid \mathbf{X}=\mathbf{x};\,do(X:=1)}
+    \quad\text{y}\quad
+    P_{Z}^{\mathcal{C}\mid \mathbf{X}=\mathbf{x};\,do(X:=1)} $$
+
+    Llevemos a cabo los tres pasos del cálculo contrafactual.
+
+    **1. Abducción.**
+    Se calcula la distribución posterior de los ruidos dados los datos observados, es decir
+
+    $$ P_{\mathbf{N}}^{\mathcal{C}\mid \mathbf{X}=\mathbf{x}} $$
+
+    Como el modelo es determinista condicionalmente a los ruidos, inferimos los valores de $(N_X,N_Y,N_Z)$ consistentes con $\mathbf{x}$:
+
+    $$ \begin{aligned}
+    X&=0 \Rightarrow N_X = 0\\
+    Y&=0.2\Rightarrow 0.2 = 2\cdot 0 + N_Y \Rightarrow N_Y = 0.2\\
+    Z&=0.1 \Rightarrow 0.1 = 0^2 + 0.2 + N_Z \Rightarrow N_Z = -0.1
+    \end{aligned} $$
+
+    Por tanto, $P_{\mathbf{N}}^{\mathcal{C}\mid \mathbf{X}=\mathbf{x}}$ es la distribución degenerada en $(0,\,0.2,\,-0.1)$. El SCM contrafactual $\mathcal{C}_{\mathbf{X}=\mathbf{x}}$ queda entonces
+
+    $$ \begin{aligned}
+    X &:= 0\\
+    Y &:= 2X + 0.2\\
+    Z &:= X^2 + Y - 0.1
+    \end{aligned} $$
+
+    **2. Acción.**
+    A continuación, se aplica la intervención $do(X:=1)$ en el SCM contrafactual, lo que equivale a modificar la asignación estructural de $X$ en este. De esta forma, llegamos al SCM contrafactual intervenido $\mathcal{C}_{\mathbf{X}=\mathbf{x};do(X:=1)}$, que viene dado por
+
+    $$ \begin{aligned}
+    X &:= 1\\
+    Y &:= 2X + 0.2\\
+    Z &:= X^2 + Y - 0.1
+    \end{aligned} $$
+
+    **3. Predicción.**
+
+    Se evalúan las variables de interés en el SCM contrafactual intervenido. De este modo, las distribuciones contrafactuales de $Y$ y $Z$ son las distribuciones degeneradas en $2.2$ y $3.1$, respectivamente. Es decir,
+
+    $$ P_{Y}^{\mathcal{C}\mid \mathbf{X}=\mathbf{x};\,do(X:=1)} = \delta_{2.2}\quad \text{y} \quad
+    P_{Z}^{\mathcal{C}\mid \mathbf{X}=\mathbf{x};\,do(X:=1)} = \delta_{3.1} $$
+
+    Esto puede interpretarse como que, en la muestra observada, $Y$ habría sido $2.2$ y $Z$ habría sido $3.1$ si $X$ hubiese sido fijada a $1$.
+
+Es importante señalar que la inferencia contrafactual requiere, además de la distribución observacional y la estructura causal, el conocimiento explícito de las funciones estructurales y de las distribuciones de ruido, como puede verse en el ejemplo. Esto sitúa el análisis contrafactual en el nivel más alto de la *escalera de causalidad* de Pearl. De este modo, el marco contrafactual permite responder preguntas del tipo “qué habría ocurrido si...”, que trascienden lo observable y las intervenciones estándar.
+
+## *Potential outcomes*
+
+Además del enfoque desde los modelos causales estructurales, ampliamente desarrollado en la literatura reciente [@pearl2009causality; @elemementsofcausalinference; @bongers_2021_cycles], uno de los marcos más influyentes para el análisis causal es el de los *potential outcomes* (PO), también conocido como modelo de Neyman-Rubin. Este enfoque, originado en los trabajos de Neyman [@neyman1923] sobre experimentos aleatorizados y posteriormente sistematizado por Rubin [@rubin1974], se ha consolidado como el lenguaje predominante en las ciencias sociales. Para profundizar en este marco de inferencia causal puede consultarse, por ejemplo, [@rubin2005].
+
+Originalmente, el marco de los PO se introduce para tratamientos binarios. La idea central es conceptualmente sencilla: para cada unidad de análisis $i$ se definen los resultados potenciales $Y_i(1)$ y $Y_i(0)$, que se corresponden con el valor de la variable de interés bajo tratamiento ($T=1$) o bajo control ($T=0$), respectivamente. El **efecto causal individual** se expresa como la diferencia $Y_i(1) - Y_i(0)$. Sin embargo, este valor no puede observarse nunca directamente, ya que para cada unidad solo se materializa uno de los dos estados posibles; a este hecho se le denomina el *problema fundamental de la inferencia causal* [@holland1986].
+
+En la práctica, el enfoque PO centra su atención en efectos causales agregados, como el **efecto medio del tratamiento** (*average treatment effect*, ATE):
+
+$$ \text{ATE} = \mathbb{E}[Y(1) - Y(0)] $$
+
+el efecto medio sobre los tratados (*average treatment effect on the treated*, ATT):
+
+$$ \text{ATT} = \mathbb{E}[Y(1) - Y(0) \mid T=1] $$
+
+o el efecto medio sobre los no tratados (*average treatment effect on the controls*, ATC):
+
+$$ \text{ATC} = \mathbb{E}[Y(1) - Y(0) \mid T=0] $$
+
+En experimentos aleatorizados, la independencia entre la asignación del tratamiento y los outcomes potenciales garantiza la identificabilidad del ATE. Sin embargo, la identificación de estas cantidades en estudios observacionales requiere de supuestos adicionales:
+
+- **Ignorabilidad condicional** (*unconfoundedness*): dado un conjunto de covariables observadas $\mathbf{X}$, los resultados potenciales son independientes del tratamiento, es decir,
+
+  $$ (Y(0),Y(1)) \perp\!\!\!\perp T \mid \mathbf{X} $$
+
+      Esto asegura que no existan variables de confusión no observadas. En términos de SCM, esto equivale a decir que el conjunto de variables $\mathbf{X}$ bloquea todos los caminos *back-door* desde $T$ hacia $Y$, permitiendo identificar el efecto causal mediante ajuste por estas covariables.
+- **SUTVA** (*stable unit treatment value assumption*): garantiza que los resultados potenciales de cada unidad dependen únicamente de su propio tratamiento y que el resultado observado coincide con el resultado potencial correspondiente al tratamiento recibido:
+
+  $$ Y_i = Y_i(t_i) \quad \text{si}\quad T_i = t_i $$
+- **Positividad** (*overlap*): cada unidad tiene una probabilidad estrictamente positiva de recibir cada nivel de tratamiento dado $\mathbf{X}$:
+
+  $$ 0 < P(T=1 \mid \mathbf{X}) < 1 $$
+
+Este marco, aunque formulado en un lenguaje estrictamente estadístico, está profundamente conectado con los SCM. En efecto, dado un modelo estructural con variables observadas y no observadas, el resultado potencial $Y_i(t_i)$ se corresponde con el valor que tomaría la variable $Y$ bajo la intervención $\text{do}(T=t_i)$ en el SCM contrafactual para la observación $i$. En otras palabras, los *potential outcomes* se pueden modelar empleando SCMs contrafactuales [@elemementsofcausalinference].
+
+La diferencia fundamental entre ambos enfoques radica en su alcance y formalismo: mientras que el marco de *potential outcomes* se centra principalmente en el análisis de tratamientos y resultados en contextos experimentales o cuasi-experimentales, los SCM ofrecen un lenguaje más general que permite representar relaciones causales complejas entre múltiples variables, así como razonar con intervenciones y contrafactuales de manera explícita.
+
+En conclusión, aunque en este trabajo nos centraremos en el enfoque de modelos causales estructurales, resulta útil reconocer la relevancia del marco de *potential outcomes* y la estrecha relación entre ambos. Ambos comparten los mismos fundamentos conceptuales, pero ofrecen lenguajes distintos que, en muchos contextos, resultan complementarios más que excluyentes.
+
+## Referencias
+
+<div class="referencias" data-lecturas=""></div>

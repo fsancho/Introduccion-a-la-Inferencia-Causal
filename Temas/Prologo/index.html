@@ -1,0 +1,34 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Prólogo
+
+## Resumen
+
+La capacidad de establecer relaciones causales entre eventos y de emplear este conocimiento para hacer inferencias constituye una característica fundamental del proceso cognitivo humano y juega un papel central en la toma de decisiones y en la búsqueda de explicaciones en numerosas áreas de conocimiento. En este contexto, el marco de los modelos causales basados en grafos permite dotar de una formalización matemática rigurosa al concepto de causalidad desde una perspectiva computacional, permitiendo explicitar las relaciones causales entre las variables de un sistema por medio de grafos dirigidos acíclicos (DAGs).
+
+El presente trabajo fin de máster constituye una introducción integral a la inferencia causal desde el marco de los modelos causales basados en grafos. Partiendo de las motivaciones y los supuestos de este enfoque, se desarrollan sus fundamentos teóricos a partir del concepto de modelo causal estructural (SCM), formalizando las nociones de intervención y contrafactual. Se aborda el problema del descubrimiento causal, resaltando las hipótesis en las que se sustenta y sus limitaciones, y se presentan algunos de los algoritmos más representativos. Asimismo, se analiza cómo tratar la presencia de variables no observadas en el sistema. Finalmente, el trabajo concluye destacando el potencial transformador de este marco de inferencia dentro de las ciencias empíricas y del campo de la inteligencia artificial.
+
+**Palabras clave:** Inferencia causal, modelos causales estructurales, grafos dirigidos acíclicos, intervención, contrafactual, descubrimiento causal, variables no observadas.
+
+### Abstract
+
+The ability to establish causal relationships between events and to use this knowledge to make inferences is a fundamental feature of human cognitive processes. It plays a central role in decision-making and in the search for explanations across numerous fields. In this context, the framework of graphical causal models provides a rigorous mathematical formalization of the concept of causality from a computational perspective, making it possible to explicitly represent the causal relationships among the variables of a system through directed acyclic graphs (DAGs).
+
+This master’s thesis provides a comprehensive introduction to causal inference within the framework of graphical causal models. It begins by outlining the motivations and assumptions that underlie this approach. The theoretical foundations are developed through the concept of structural causal models (SCMs), enabling the formalization of the notions of intervention and counterfactuals. The problem of causal discovery is then examined, highlighting the assumptions on which it relies and its limitations, and presenting some of the most representative algorithms. Furthermore, the thesis discusses strategies for dealing with the presence of unobserved variables in the system. Finally, it concludes by emphasizing the transformative potential of this inferential framework within the empirical sciences and the field of artificial intelligence.
+
+**Keywords:** Causal inference, structural causal models, directed acyclic graphs, intervention, counterfactual, causal discovery, hidden variables.
+
+## Notación
+
+A continuación, se resumen las principales notaciones utilizadas en el documento:
+
+|  |  |
+|:--|:--|
+| $X,Y,Z$ | Variables aleatorias |
+| $x$ | Realización de la variable aleatoria $X$ |
+| $\mathbf{V}, \mathbf{X}$ | Conjunto o vector aleatorio |
+| ${\mathbf{x}}$ | Realización del vector aleatorio $\mathbf{X}$ |
+| $X\perp\!\!\!\perp Y$ | Independencia entre las variables aleatorias $X$ e $Y$ |
+| $X\perp\!\!\!\perp Y\mid Z$ | Independencia condicional entre las variables aleatorias $X$ e $Y$ dada $Z$ |
+| $P_X$ | Distribución de probabilidad de la variable aleatoria $X$ |
+| $p_X$ | Función de densidad asociada a $P_X$ (función de masa de probabilidad si<br> $X$ es discreta,  o función de densidad de probabilidad si $X$ es continua) |
+| $\operatorname{supp}(X)$ | Soporte de la variable aleatoria $X$ |

@@ -1,0 +1,318 @@
+/* Mapa de conceptos: el mismo lenguaje visual que la portada del libro */
+:root {
+    --acento: #1d3a5f;
+    --acento-claro: #b9c4d2;
+    --color-enlace: var(--color-enlace);
+    --fondo: #fafbfc;       /* el lienzo, casi blanco */
+    --papel: #ffffff;
+    --borde: #e3e3e3;
+    --texto: #333;
+    --suave: #777;
+    --antes: #e69138;       /* lo que necesita el concepto seleccionado */
+    --despues: #3d85c6;     /* lo que depende de él */
+    --adelante: #cc0000;    /* requisito que se estudia en una unidad posterior */
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+    background: var(--fondo); color: var(--texto);
+    font-family: Palatino, Georgia, "Times New Roman", serif; font-size: 15px;
+    display: flex; flex-direction: column;
+}
+a { color: var(--color-enlace); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--color-enlace) 35%, transparent); text-underline-offset: .18em; }
+a:hover { text-decoration-color: currentColor; }
+input[type=checkbox], input[type=radio] { accent-color: var(--acento); }
+
+/* Cabecera */
+.cabecera {
+    display: flex; align-items: center; gap: 1em; padding: .5em 1.2em;
+    background: var(--papel); border-bottom: 1px solid #ddd;
+}
+.cabecera h1 { font-family: "Playfair Display", serif; font-weight: normal; font-size: 1.5em; margin: 0; color: var(--acento); }
+.subtitulo { color: var(--suave); font-size: .85em; }
+.cabecera > div { flex: 1; }
+.volver { font-size: 1.6em; text-decoration: none; color: var(--acento); }
+.boton-ligero {
+    border: 1px solid var(--borde); background: var(--papel); border-radius: 4px; cursor: pointer;
+    font: inherit; padding: .2em .7em; color: var(--texto);
+}
+.boton-ligero:hover { border-color: var(--acento); }
+
+.ayuda {
+    background: rgba(40, 100, 200, .055); border: 1px solid rgba(40, 100, 200, .22); border-radius: 6px; margin: .6em 1.2em 0; padding: .4em 1em .8em;
+    font-size: .92em;
+}
+.oculto { display: none !important; }
+.muestra { padding: 0 .3em; border-radius: 3px; color: #fff; }
+.muestra.antes { background: var(--antes); }
+.muestra.despues { background: var(--despues); }
+
+/* Disposición: lateral | lienzo | panel */
+.disposicion { flex: 1; display: grid; grid-template-columns: 270px 1fr 360px; min-height: 0; }
+.lateral, .panel { background: var(--papel); overflow-y: auto; padding: .8em; }
+.lateral { border-right: 1px solid var(--borde); }
+.panel { border-left: 1px solid var(--borde); }
+
+#buscar { width: 100%; padding: .45em .6em; font: inherit; border: 1px solid var(--borde); border-radius: 4px; }
+.resultados { list-style: none; margin: .3em 0 0; padding: 0; max-height: 220px; overflow-y: auto; }
+.resultados li { padding: .25em .4em; cursor: pointer; border-radius: 3px; font-size: .9em; }
+.resultados li:hover { background: color-mix(in srgb, var(--acento) 7%, transparent); }
+.resultados .unidad-mini { color: var(--suave); font-size: .85em; }
+
+.grupo { margin-top: 1.1em; }
+.grupo-tit {
+    font-size: .95em; font-variant: small-caps; letter-spacing: .04em; color: var(--acento); font-weight: 600;
+    border-bottom: 1px solid var(--acento-claro); padding-bottom: 2px; margin-bottom: .4em;
+}
+.grupo-tit .acciones { float: right; font-variant: normal; letter-spacing: 0; font-weight: normal; font-size: .85em; }
+.vistas { display: flex; gap: .3em; flex-wrap: wrap; }
+.vistas button {
+    flex: 1; font: inherit; font-size: .85em; padding: .3em .2em; cursor: pointer;
+    border: 1px solid var(--borde); background: var(--papel); border-radius: 4px;
+}
+.vistas button.activa { background: var(--acento); color: #fff; border-color: var(--acento); }
+.opcion { display: block; font-size: .85em; margin-top: .5em; }
+
+.bloque-unidades { margin-bottom: .5em; }
+.bloque-nombre { font-size: .8em; color: var(--suave); margin: .3em 0 .1em; }
+.unidad-fila { display: flex; align-items: center; gap: .35em; font-size: .88em; line-height: 1.5; }
+.unidad-fila .color { width: .8em; height: .8em; border-radius: 2px; flex: none; }
+.unidad-fila .num { color: var(--suave); min-width: 2.2em; }
+
+.leyenda { font-size: .85em; display: grid; grid-template-columns: 1fr 1fr; gap: .1em .8em; }
+.leyenda svg { vertical-align: middle; margin-right: .35em; }
+
+/* La leyenda, flotando abajo a la derecha del lienzo; se pliega pulsando su título */
+.leyenda-lienzo {
+    position: absolute; right: .6em; bottom: 2em; z-index: 5; max-width: 330px;   /* encima de la línea de estado */
+    background: rgba(255, 255, 255, .95); border: 1px solid var(--borde); border-radius: 6px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .07); padding: .35em .8em .55em; font-size: .92em;
+}
+.leyenda-lienzo summary {
+    cursor: pointer; list-style: none; color: var(--acento); font-weight: 600;
+    font-variant: small-caps; letter-spacing: .04em;
+}
+.leyenda-lienzo summary::-webkit-details-marker { display: none; }
+.leyenda-lienzo summary::before { content: "▸ "; display: inline-block; transition: transform .15s; }
+.leyenda-lienzo[open] summary::before { transform: rotate(90deg); }
+.leyenda-lienzo:not([open]) { padding-bottom: .35em; }
+.leyenda-tit { font-size: .8em; color: var(--suave); margin: .45em 0 .15em; }
+
+/* Lienzo */
+.lienzo-caja { position: relative; min-width: 0; }
+#lienzo { position: absolute; inset: 0; }
+
+/* Ficha al pasar el ratón por un concepto (mapa.js, prepararFicha) */
+.ficha {
+    position: absolute; z-index: 5; width: 300px; max-width: calc(100% - 8px);
+    background: var(--papel); border: 1px solid var(--acento-claro); border-top: 3px solid var(--acento);
+    border-radius: 4px; box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
+    padding: .55em .75em .5em; font-size: .85em; line-height: 1.35; color: var(--texto);
+    pointer-events: none; opacity: 0; transition: opacity .12s;
+}
+.ficha.visible { opacity: 1; }
+.ficha-nombre { font-weight: 600; font-size: 1.12em; color: #000; margin-bottom: .15em; }
+.ficha-tipo { color: var(--suave); font-size: .92em; display: flex; align-items: center; gap: .35em; margin-bottom: .35em; }
+.ficha-rotulo { font-variant: small-caps; letter-spacing: .04em; color: var(--acento); font-weight: 600; margin-right: .2em; }
+.ficha-lugar, .ficha-codigo { margin-bottom: .3em; }
+.ficha-desc { color: #444; margin: .35em 0; padding-top: .35em; border-top: 1px solid var(--borde); }
+.ficha-codigo code { font-size: .92em; background: #f3f5f8; border-radius: 3px; padding: 0 .25em; }
+.ficha-deps { color: var(--suave); font-size: .9em; border-top: 1px solid var(--borde); padding-top: .3em; margin-top: .35em; }
+.ficha-pista { display: block; font-style: italic; color: #999; font-size: .95em; margin-top: .1em; }
+.controles { position: absolute; top: .6em; right: .6em; display: flex; flex-direction: column; gap: .3em; }
+.controles button {
+    width: 2em; height: 2em; border: 1px solid var(--borde); background: var(--papel); border-radius: 4px;
+    cursor: pointer; font-size: 1em;
+}
+.estado { position: absolute; bottom: .4em; left: .6em; font-size: .8em; color: var(--suave); background: rgba(250,251,252,.9); padding: 0 .4em; }
+
+/* Panel de detalles */
+.detalle .vacio { color: var(--suave); font-style: italic; }
+.detalle h2 { font-family: "Playfair Display", serif; font-weight: normal; margin: .1em 0 .2em; font-size: 1.35em; color: var(--acento); }
+.etiquetas { font-size: .8em; color: var(--suave); margin-bottom: .6em; }
+.etiquetas .tipo { border: 1px solid var(--borde); border-radius: 3px; padding: 0 .35em; margin-right: .3em; }
+.descripcion { line-height: 1.45; }
+.detalle h3 {
+    font-size: .95em; font-variant: small-caps; letter-spacing: .04em; color: var(--acento); font-weight: 600;
+    margin: 1em 0 .3em; border-bottom: 1px solid var(--acento-claro);
+}
+.detalle ul { margin: 0; padding-left: 1.1em; }
+.detalle li { margin: .25em 0; font-size: .92em; line-height: 1.35; }
+.detalle .porque { display: block; color: var(--suave); font-size: .92em; }
+.enlace-concepto { color: var(--color-enlace); cursor: pointer; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--color-enlace) 35%, transparent); text-underline-offset: .18em; }
+.enlace-concepto:hover { text-decoration-color: currentColor; }
+.adelante { color: var(--adelante); font-size: .85em; }
+.rol { font-size: .8em; color: var(--suave); }
+code { font-size: .88em; background: #f4f4f4; padding: 0 .25em; border-radius: 2px; }
+.botones { margin-top: .8em; display: flex; gap: .4em; flex-wrap: wrap; }
+
+/* Itinerario */
+.itinerario { margin-top: 1em; border-top: 1px solid var(--acento-claro); padding-top: .5em; }
+.itinerario:empty { display: none; }
+.itinerario h2 { font-family: "Playfair Display", serif; font-weight: normal; font-size: 1.2em; margin: .1em 0 .3em; color: var(--acento); }
+.itinerario ol { padding-left: 1.6em; margin: .3em 0; }
+.itinerario li { margin: .3em 0; font-size: .92em; }
+.itinerario li.objetivo > .enlace-concepto { font-weight: bold; }
+.itinerario .paso-unidad { color: var(--suave); font-size: .85em; }
+.objetivos span { display: inline-block; background: color-mix(in srgb, var(--acento) 8%, transparent); border-radius: 3px; padding: 0 .4em; margin: 0 .3em .3em 0; font-size: .88em; }
+.objetivos span a { margin-left: .3em; text-decoration: none; color: var(--suave); cursor: pointer; }
+
+/* Pantallas estrechas: una columna */
+/* Pantallas estrechas (móvil): un único desplazamiento, el de la página; arriba solo la búsqueda
+   (el resto, tras «⚙ Opciones y unidades»); el lienzo alto; debajo, los detalles (al seleccionar
+   un concepto, un botón flotante «Detalles ↓» baja hasta ellos). */
+.opciones-boton, .ir-detalle { display: none; }
+@media (max-width: 900px) {
+    html, body { height: auto; }
+    .disposicion { flex: none; grid-template-columns: 1fr; grid-template-rows: auto 68vh auto; }
+    .lateral, .panel { border: none; overflow: visible; }
+    .lateral { padding-bottom: .4em; border-bottom: 1px solid var(--borde); }
+    .opciones-boton { display: block; width: 100%; margin-top: .5em; text-align: left; color: var(--acento); }
+    .lateral:not(.abierto) .grupo { display: none; }
+    .panel { border-top: 1px solid var(--borde); }
+    .ir-detalle:not([hidden]) {
+        display: block; position: absolute; left: 50%; transform: translateX(-50%); bottom: 2.2em; z-index: 6;
+        background: var(--acento); color: #fff; border-color: var(--acento); border-radius: 999px; padding: .35em 1.1em;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, .2);
+    }
+    .leyenda-lienzo { bottom: 4.6em; max-width: calc(100% - 1.2em); }
+    .estado { right: .6em; }
+}
+
+.ayuda .licencia { font-size: 12px; color: #999; margin-top: .8em; }
+
+/* Subíndices y superíndices de las fórmulas (formatear, en mapa.js): sin separar las líneas */
+sub, sup { line-height: 0; font-size: .78em; }
+
+/* Barra para volver al mapa completo, arriba a la izquierda del lienzo (mientras se enfoca o se explora) */
+.barra-vuelta {
+    position: absolute; top: .6em; left: .6em; z-index: 4; display: flex; align-items: center; gap: .4em;
+    max-width: calc(100% - 4em); flex-wrap: wrap;
+}
+.barra-vuelta[hidden] { display: none; }
+.barra-vuelta #volver-mapa { background: var(--acento); color: #fff; border-color: var(--acento); font-weight: 600; }
+.barra-vuelta #volver-mapa:hover { background: #2a4f7c; }
+.barra-vuelta .boton-ligero { box-shadow: 0 1px 4px rgba(0, 0, 0, .08); }
+.barra-texto { font-size: .85em; color: var(--suave); background: rgba(250, 251, 252, .9); padding: 0 .4em; border-radius: 3px; }
+
+/* Exploración: filtro de tipos (lateral) y botones para abrir (panel de detalles) */
+.filtro-explorar { margin: .3em 0 .2em 1.4em; }
+.filtro-explorar[hidden] { display: none; }
+.tipos-explorar { display: grid; grid-template-columns: 1fr 1fr; gap: .1em .4em; font-size: .85em; }
+.tipos-explorar label { display: flex; align-items: center; gap: .25em; cursor: pointer; }
+.explorar-barra {
+    display: flex; flex-wrap: wrap; gap: .35em; padding: .5em; margin: -.2em 0 .8em;
+    background: color-mix(in srgb, var(--acento) 5%, transparent); border: 1px solid var(--acento-claro); border-radius: 4px;
+}
+.explorar-barra .boton-ligero { font-size: .85em; padding: .2em .55em; }
+.explorar-barra .boton-ligero:disabled { opacity: .45; cursor: default; border-color: var(--borde); }
+.explorar-barra .cuenta { display: inline-block; min-width: 1.3em; text-align: center; background: var(--acento); color: #fff;
+    border-radius: 8px; font-size: .85em; padding: 0 .3em; margin-left: .15em; }
+.explorar-barra .boton-ligero:disabled .cuenta { background: #aaa; }
+
+/* Itinerario: la clase de cada concepto en el curso (completo / resumen) y el botón «Ver como curso» */
+.marca-clase {
+    font: inherit; font-size: .72em; border-radius: 8px; padding: 0 .45em; cursor: pointer; vertical-align: .1em;
+    border: 1px solid var(--acento); background: var(--acento); color: #fff;
+}
+.marca-clase.resumen { background: var(--papel); color: var(--suave); border-color: var(--borde); }
+.marca-clase:hover { box-shadow: 0 0 0 2px color-mix(in srgb, var(--acento) 20%, transparent); }
+.boton-curso { text-decoration: none; color: var(--acento); font-weight: 600; border-color: var(--acento); }
+.itinerario .porque { display: block; color: var(--suave); font-size: .85em; }
+
+/* Itinerarios propuestos (catálogo Mapa/itinerarios.json) */
+.propuestos { margin-top: 1em; border-top: 1px solid var(--acento-claro); padding-top: .5em; }
+.propuestos:empty { display: none; }
+.propuestos h2 { font-family: "Playfair Display", serif; font-weight: normal; font-size: 1.2em; margin: .1em 0 .3em; color: var(--acento); }
+.propuestos ul { list-style: none; padding: 0; margin: 0; }
+.propuestos li { margin: .2em 0 .5em; padding: .3em .45em; border-radius: 4px; font-size: .92em; }
+.propuestos li.activo { background: color-mix(in srgb, var(--acento) 7%, transparent); }
+.propuestos .propuesto { color: var(--color-enlace); cursor: pointer; font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--color-enlace) 35%, transparent); text-underline-offset: .18em; }
+.propuestos .porque { display: block; color: var(--suave); font-size: .9em; }
+.propuestos .acciones-propuesto { font-size: .85em; }
+.propuestos .acciones-propuesto a { color: var(--acento); }
+
+/* ===== Paneles: grupos plegables (izquierda), pestañas (derecha) y secciones plegables ===== */
+/* Grupos del lateral: el título es el «summary» de una caja plegable */
+details.grupo > summary.grupo-tit { cursor: pointer; list-style: none; user-select: none; }
+details.grupo > summary.grupo-tit::-webkit-details-marker { display: none; }
+details.grupo > summary.grupo-tit::before { content: "▸"; display: inline-block; width: 1em; transition: transform .15s; font-variant: normal; }
+details.grupo[open] > summary.grupo-tit::before { transform: rotate(90deg); }
+details.grupo:not([open]) > summary.grupo-tit { margin-bottom: 0; }
+.grupo-cuenta { font-variant: normal; letter-spacing: 0; font-weight: normal; color: var(--suave); font-size: .85em; }
+.acciones-unidades { font-size: .82em; text-align: right; margin: -.1em 0 .2em; }
+
+/* Pestañas del panel derecho, fijas arriba al desplazarse */
+.panel { padding-top: 0; }
+.pestanas {
+    position: sticky; top: 0; z-index: 2; display: flex; gap: .2em; background: var(--papel);
+    border-bottom: 1px solid var(--acento-claro); padding: .6em 0 0; margin-bottom: .8em;
+}
+.pestanas button {
+    flex: 1; font: inherit; font-size: .88em; padding: .35em .3em .4em; cursor: pointer; background: none;
+    border: 1px solid transparent; border-bottom: none; border-radius: 4px 4px 0 0; color: var(--suave);
+    margin-bottom: -1px;
+}
+.pestanas button:hover { color: var(--acento); }
+.pestanas button.activa { color: var(--acento); font-weight: 600; background: var(--papel);
+    border-color: var(--acento-claro); border-bottom: 1px solid var(--papel); }
+.cuenta-pestana:not(:empty) { display: inline-block; min-width: 1.4em; padding: 0 .35em; border-radius: 8px; font-size: .8em;
+    background: color-mix(in srgb, var(--acento) 10%, transparent); color: var(--acento); font-weight: 600; }
+.hoja[hidden] { display: none !important; }
+/* En sus pestañas, el itinerario y los propuestos ya no necesitan separador ni título */
+.itinerario, .propuestos { margin-top: 0; border-top: none; padding-top: 0; }
+.itinerario:empty { display: block; }
+
+/* Secciones plegables de los detalles y del itinerario: el título como los h3 de antes, con su número */
+.seccion-plegable { margin: .7em 0 .2em; }
+.seccion-plegable > summary {
+    cursor: pointer; list-style: none; user-select: none;
+    font-size: .95em; font-variant: small-caps; letter-spacing: .04em; color: var(--acento); font-weight: 600;
+    border-bottom: 1px solid var(--acento-claro); padding-bottom: 1px; margin-bottom: .3em;
+}
+.seccion-plegable > summary::-webkit-details-marker { display: none; }
+.seccion-plegable > summary::before { content: "▸"; display: inline-block; width: 1em; transition: transform .15s; font-variant: normal; }
+.seccion-plegable[open] > summary::before { transform: rotate(90deg); }
+.cuenta-seccion { font-variant: normal; letter-spacing: 0; font-weight: normal; color: var(--suave); font-size: .9em; }
+.cuenta-seccion::before { content: "("; } .cuenta-seccion::after { content: ")"; }
+
+/* Acciones de cada pestaña, en una barra fija abajo, separadas de la información */
+.panel { display: flex; flex-direction: column; padding-bottom: 0; }
+.panel > .hoja { flex: 1 0 auto; display: flex; flex-direction: column; }
+.panel > .hoja > * { flex: none; }
+.barra-acciones {
+    position: sticky; bottom: 0; z-index: 2; margin: auto -.8em 0; padding: .55em .8em .7em;
+    background: var(--papel); border-top: 1px solid var(--acento-claro); box-shadow: 0 -6px 10px -8px rgba(0, 0, 0, .25);
+    display: flex; flex-wrap: wrap; gap: .35em;
+}
+.hoja > .barra-acciones { margin-top: auto; }
+.fila-acciones { display: flex; flex-wrap: wrap; gap: .35em; width: 100%; }
+.boton-accion {
+    font: inherit; font-size: .86em; padding: .32em .7em; border-radius: 4px; cursor: pointer; text-decoration: none;
+    border: 1px solid var(--acento-claro); background: #f3f6fa; color: var(--acento); line-height: 1.3;
+}
+.boton-accion:hover { border-color: var(--acento); background: #e9eef5; }
+.boton-accion.principal { background: var(--acento); color: #fff; border-color: var(--acento); font-weight: 600; flex: 1; text-align: center; }
+.boton-accion.principal:hover { background: #2a4f7c; }
+.fila-acciones.secundarias .boton-accion { font-size: .8em; }
+.boton-accion.autor { border-style: dashed; border-color: #d9a54a; background: #fff8ec; color: #7a4b00; }
+.nota-autor { font-size: .82em; background: #fff8ec; border: 1px dashed #d9a54a; border-radius: 4px; padding: .4em .6em; color: #5e4300; }
+@media (max-width: 900px) { .barra-acciones { margin-left: 0; margin-right: 0; } }
+.apartado-catalogo { font-size: .95em; font-variant: small-caps; letter-spacing: .04em; color: var(--acento); font-weight: 600;
+    border-bottom: 1px solid var(--acento-claro); margin: .8em 0 .3em; padding-bottom: 1px; }
+.apartado-catalogo:first-child { margin-top: 0; }
+
+/* «En otros códices» (otros_codices.js): el mismo concepto o uno relacionado en otros códices del portal */
+#detalle ul.otros-codices { margin: .2em 0 .5em; }
+#detalle h3 + p.rol, #detalle ul.otros-codices + p.rol { margin: .3em 0 .1em; }
+
+/* Tu avance (md/avance.js; mapa.js: «Mi avance» y la ficha) */
+.muestra-av { display: inline-block; width: .8em; height: .8em; border-radius: 50%; vertical-align: -.05em; margin-right: .3em;
+              background: #ccc; border: 1px solid #555; box-sizing: border-box; }
+.muestra-av.av-2 { border: 3px solid #1b5e20; background: #a5d6a7; }
+.muestra-av.av-1 { border: 2.5px solid #8bc34a; background: #eee; }
+.muestra-av.av-0 { opacity: .45; }
+.avance-leyenda { display: flex; flex-wrap: wrap; gap: .2em .8em; font-size: .8em; margin: .4em 0 .2em; color: var(--suave, #666); }
+.avance-cuentas { font-size: .8em; color: var(--suave, #666); }
+.avance-ficha { margin: .5em 0 .3em; }
+.avance-estado { margin: .3em 0; font-size: .92em; }

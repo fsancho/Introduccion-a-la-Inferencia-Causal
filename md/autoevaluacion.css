@@ -1,0 +1,83 @@
+/* autoevaluacion.css — el recuadro «¿Lo has entendido?» al final de las secciones (md/autoevaluacion.js).
+   Solo modo claro, como el resto del libro (newsmag2.css). */
+
+.md details.autoeval {
+    margin: 1.6em 0 1.2em;
+    border: 1px solid var(--acento-suave, #b9c4d2);
+    border-left: 4px solid var(--acento, #1d3a5f);
+    border-radius: 4px;
+    background: #f7f9fc;
+    padding: 0 .9em;
+    font-size: .95em;
+}
+.md details.autoeval[open] { padding-bottom: .6em; }
+/* El título: la píldora de los desplegables del libro (newsmag2.css), con aire alrededor (margen, para no tocar los
+   bordes de la caja) y dentro (relleno, para que el texto no toque el borde de la píldora) */
+.md details.autoeval > summary {
+    cursor: pointer;
+    margin: .6em 0;
+    padding: .3em 1em;
+    color: var(--acento, #1d3a5f);
+}
+.md .autoeval-titulo { font-weight: bold; }
+.md .autoeval-cuenta { color: #667; font-size: .9em; margin-left: .3em; }
+
+.md details.autoeval p { text-align: left; hyphens: manual; }
+.md .autoeval-pregunta { border-top: 1px solid #e2e7ee; padding: .7em 0 .4em; }
+.md .autoeval-enunciado p { margin: 0 0 .4em; }
+.md .autoeval-enunciado p:first-of-type { display: inline; }
+.md .autoeval-num { font-weight: bold; margin-right: .35em; color: var(--acento, #1d3a5f); }
+.md pre.autoeval-codigo {
+    background: #fff; border: 1px solid #e2e7ee; border-radius: 3px;
+    padding: .5em .7em; margin: .5em 0; font-size: .88em; overflow-x: auto; white-space: pre;
+}
+
+.md .autoeval-opciones { display: flex; flex-direction: column; gap: .35em; margin: .5em 0; }
+.md button.autoeval-opcion {
+    display: flex; align-items: baseline; gap: .6em; text-align: left;
+    font: inherit; color: inherit; background: #fff;
+    border: 1px solid #cfd7e2; border-radius: 4px; padding: .4em .7em; cursor: pointer;
+}
+.md button.autoeval-opcion:hover { border-color: var(--acento, #1d3a5f); }
+.md button.autoeval-opcion p { margin: 0; }
+.md .autoeval-letra { font-weight: bold; color: #667; min-width: 1em; flex: none; }
+.md .autoeval-texto { flex: 1; min-width: 0; }
+.md button.autoeval-opcion.bien { border-color: #2e7d32; background: #eef7ee; }
+.md button.autoeval-opcion.mal { border-color: #c62828; background: #fbeeee; }
+
+.md .autoeval-numerica { display: flex; gap: .5em; align-items: center; flex-wrap: wrap; margin: .5em 0; }
+.md .autoeval-numerica input {
+    font: inherit; width: 9em; padding: .3em .5em; border: 1px solid #cfd7e2; border-radius: 4px;
+}
+.md .autoeval-numerica input.bien { border-color: #2e7d32; background: #eef7ee; }
+.md .autoeval-numerica input.mal { border-color: #c62828; background: #fbeeee; }
+.md .autoeval-numerica button {
+    font: inherit; padding: .3em .8em; border: 1px solid var(--acento, #1d3a5f); border-radius: 4px;
+    background: var(--acento, #1d3a5f); color: #fff; cursor: pointer;
+}
+.md .autoeval-numerica button.autoeval-ver { background: #fff; color: var(--acento, #1d3a5f); }
+
+.md .autoeval-explicacion { background: #fff; border-radius: 4px; padding: .4em .8em; margin-top: .4em; border: 1px dashed #cfd7e2; }
+.md .autoeval-explicacion p { margin: .35em 0; }
+.md .autoeval-veredicto { font-weight: bold; }
+.md .autoeval-veredicto.bien { color: #2e7d32; }
+.md .autoeval-veredicto.mal { color: #c62828; }
+.md .autoeval-error { color: #6b2a2a; }
+.md .autoeval-repasar { font-size: .9em; }
+
+/* «¿Lo recuerdas?»: dentro de un concepto de «Antes de seguir» (cursos de itinerario), más discreto */
+.md details.autoeval.autoeval-mini {
+    margin: .35em 0 .2em; border-left-width: 3px; background: #fbfcfe; font-size: .92em; padding: 0 .7em;
+}
+.md details.autoeval.autoeval-mini > summary { margin: .4em 0; padding: .2em .85em; }
+.md details.autoeval.autoeval-mini .autoeval-titulo { font-weight: normal; font-style: italic; }
+
+/* modo autor */
+.md .autoeval-autor {
+    font-size: .82em; color: #555; background: #fff8e1; border-radius: 3px; padding: .25em .5em; margin: .3em 0;
+}
+.md .autoeval-estado.ok { color: #2e7d32; font-weight: bold; }
+.md .autoeval-estado.dudosa { color: #b26a00; font-weight: bold; }
+.md .autoeval-estado.fallo { color: #c62828; font-weight: bold; }
+.md .autoeval-sin-revisar { color: #b26a00; }
+.md .autoeval-revisada { color: #2e7d32; }

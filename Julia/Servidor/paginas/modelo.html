@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>codiceIdioma = '__IDIOMA__';</script><script src="/md/idioma.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-t>El modelo de lenguaje del asistente</title>
+<!-- CONFIGURAR EL MODELO DE LENGUAJE DEL LECTOR: la sirve el servidor del códice en /configurar-modelo (también en el
+     paquete de prácticas) y habla con /api/modelo/... (Julia/Servidor/src/modelo_lector.jl). Solo funciona servida por
+     el propio servidor: la configuración no se puede cambiar desde ninguna web. La clave guardada nunca llega aquí. -->
+<style>
+  :root { --acento: #1d3a5f; --gris: #6b6b6b; --borde: #dde1e7; --ok: #2e7d32; --ok-fondo: #eaf5eb; --rojo: #b3261e; --rojo-fondo: #fbe9e7;
+          --ambar-fondo: #fdf3e0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Palatino, 'Palatino Linotype', Georgia, serif; color: #333; background: #fafbfc; line-height: 1.45; }
+  header { background: #fff; border-bottom: 1px solid var(--borde); padding: .6em 1.2em; text-align: center; color: var(--acento); font-size: 1.25em; }
+  main { max-width: 760px; margin: 0 auto; padding: 1.2em; }
+  h1 { font-weight: normal; color: var(--acento); font-size: 1.7em; margin: .3em 0 .2em; }
+  h2 { font-weight: normal; color: var(--acento); font-size: 1.2em; margin: 0 0 .4em; }
+  p { margin: .5em 0; }
+  .nota { color: var(--gris); font-size: .9em; }
+  .caja { background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: .8em 1.1em 1em; margin: 1em 0; }
+  code { font-family: Consolas, Menlo, monospace; font-size: .88em; background: #f1f3f6; padding: 0 .3em; border-radius: 3px; word-break: break-all; }
+  a { color: #1d5a8e; }
+  .servicios { display: grid; gap: .35em; margin: .5em 0; }
+  .servicios label { display: grid; grid-template-columns: 1.4em 1fr; gap: .2em .4em; padding: .45em .6em; border: 1px solid var(--borde);
+                     border-radius: 6px; cursor: pointer; background: #fff; }
+  .servicios label:has(input:checked) { border-color: var(--acento); background: #f2f6fb; }
+  .servicios .que { grid-column: 2; font-size: .85em; color: var(--gris); }
+  .campo { margin: .8em 0; }
+  .campo label { display: block; font-size: .95em; margin-bottom: .2em; }
+  .campo .ayuda { font-size: .82em; color: var(--gris); margin-top: .2em; }
+  input[type=text], input[type=password], select { font-family: inherit; font-size: .95em; width: 100%; padding: .4em .55em;
+                     border: 1px solid #c8ced8; border-radius: 5px; background: #fff; }
+  .fila { display: flex; gap: .5em; align-items: center; }
+  .fila input, .fila select { flex: 1; }
+  button { font-family: inherit; font-size: .95em; padding: .4em 1em; border: 1px solid var(--acento); background: var(--acento); color: #fff;
+           border-radius: 5px; cursor: pointer; white-space: nowrap; }
+  button.sec { background: #fff; color: var(--acento); }
+  button:disabled { opacity: .45; cursor: default; }
+  .botones { display: flex; gap: .6em; flex-wrap: wrap; margin-top: 1em; }
+  .aviso { padding: .55em .8em; border-radius: 5px; margin: .7em 0; font-size: .93em; white-space: pre-wrap; }
+  .aviso.ok { background: var(--ok-fondo); color: var(--ok); }
+  .aviso.error { background: var(--rojo-fondo); color: var(--rojo); }
+  .aviso.info { background: var(--ambar-fondo); color: #6b4a12; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header id="libro" data-t>El códice</header>
+<main>
+  <h1 data-t>El modelo de lenguaje del asistente</h1>
+  <p data-t>El códice se puede leer entero sin ningún modelo de lenguaje: el asistente busca en el libro y los ejemplos que usan
+    un modelo enseñan respuestas grabadas. Con un modelo tuyo, además, el asistente <b>redacta respuestas</b> a tus dudas
+    (citando el libro), explica <b>por qué falla</b> un bloque de código, y los ejemplos con un modelo pueden pedirle
+    respuestas nuevas.</p>
+
+  <div class="caja" id="ahora"><p class="nota" data-t>Mirando la configuración…</p></div>
+
+  <div class="caja">
+    <h2 data-t>1. Elige el servicio</h2>
+    <div class="servicios" id="servicios"></div>
+  </div>
+
+  <div class="caja">
+    <h2 data-t>2. Su dirección y tu clave</h2>
+    <div class="campo"><label for="url" data-t>Dirección de su API</label>
+      <input type="text" id="url" spellcheck="false" autocomplete="off" placeholder="https://…/v1">
+      <div class="ayuda" data-t>La base de la API compatible con OpenAI (lo que va antes de <code>/chat/completions</code>).</div></div>
+    <div class="campo" id="campo-clave"><label for="clave" data-t>Tu clave</label>
+      <input type="password" id="clave" spellcheck="false" autocomplete="off">
+      <div class="ayuda" id="ayuda-clave"></div></div>
+  </div>
+
+  <div class="caja">
+    <h2 data-t>3. El modelo</h2>
+    <div class="campo"><label for="modelo" data-t>Nombre del modelo</label>
+      <div class="fila"><input type="text" id="modelo" list="lista-modelos" spellcheck="false" autocomplete="off">
+        <button class="sec" id="ver-modelos" type="button" data-t>Ver los modelos disponibles</button></div>
+      <datalist id="lista-modelos"></datalist>
+      <div class="ayuda" id="ayuda-modelo" data-t>Pulsa «Ver los modelos disponibles» para elegirlo de la lista del servicio, o escríbelo tal como lo da el servicio.</div></div>
+    <select id="modelos" size="8" hidden></select>
+  </div>
+
+  <div class="caja">
+    <h2 data-t>4. Pruébalo y guárdalo</h2>
+    <div class="botones">
+      <button class="sec" id="probar" type="button" data-t>Probar</button>
+      <button id="guardar" type="button" data-t>Guardar</button>
+    </div>
+    <div id="resultado"></div>
+    <p class="nota" id="donde"></p>
+  </div>
+
+  <p class="nota" data-t>Lo que preguntes al asistente, con los fragmentos del libro que lo responden, se envía al servicio que
+    elijas (con Ollama, no sale de tu ordenador). Tu clave se guarda solo en este ordenador y esta página nunca la vuelve a
+    enseñar. Esta página solo funciona abierta desde el servidor del códice que tienes en marcha.</p>
+  <p id="volver"></p>
+</main>
+<script>
+// Los textos, en el idioma del códice (md/idioma.js; sin él, en español)
+const t = window.CODICE_IDIOMA ? CODICE_IDIOMA.t : (s, d) => d ? String(s).replace(/\{(\w+)\}/g, (m, k) => k in d ? d[k] : m) : s;
+const tn = window.CODICE_IDIOMA ? CODICE_IDIOMA.tn : (n, uno, varios, d) => t(n === 1 ? uno : varios, Object.assign({n}, d));
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const api = (ruta, cuerpo) => fetch('/api/modelo/' + ruta, cuerpo ? {method: 'POST', headers: {'Content-Type': 'application/json'},
+  body: JSON.stringify(cuerpo)} : {}).then(r => r.json()).then(d => { if (d.error) throw new Error(d.error); return d; });
+const aviso = (tipo, html) => $('resultado').innerHTML = html ? `<div class="aviso ${tipo}">${html}</div>` : '';
+let E = null;                  // el estado (sin la clave)
+const base = u => u.trim().replace(/\/+$/, '').replace(/\/chat\/completions$/, '');
+const servicio = () => (document.querySelector('input[name=servicio]:checked') || {}).value || 'otro';
+const datosServicio = id => E.servicios.find(s => s.id === id) || {};
+// ¿se reutiliza la clave guardada? Solo si no se escribe otra y la dirección es la misma (modelo_lector.jl: clave_para)
+const usaGuardada = () => E.tiene_clave && !$('clave').value.trim() && base($('url').value) === E.url;
+
+function pintarAhora() {
+  const s = E.servicios.find(x => x.id === E.perfil);
+  let h = '<h2>' + t('Ahora') + '</h2>';
+  if (!E.url) h += '<p>' + t('No hay ningún modelo configurado: el asistente solo busca en el libro.') + '</p>';
+  else h += '<p>' + (E.tiene_clave ? t('{servicio} (<code>{url}</code>), con el modelo <b>{modelo}</b> y tu clave guardada.', {servicio: s ? esc(s.nombre) : t('Un servicio'), url: esc(E.url), modelo: esc(E.modelo) || '—'}) :
+                                    t('{servicio} (<code>{url}</code>), con el modelo <b>{modelo}</b>, sin clave.', {servicio: s ? esc(s.nombre) : t('Un servicio'), url: esc(E.url), modelo: esc(E.modelo) || '—'})) + '</p>';
+  if (E.fichero) h += '<p class="nota">' + t('Leído de <code>{fichero}</code>.', {fichero: esc(E.fichero)}) + '</p>';
+  if (E.entorno.length) h += '<div class="aviso info">' + t('Hay variables de entorno que mandan sobre lo que se guarde aquí: {variables}.', {variables: E.entorno.map(v => '<code>' + esc(v) + '</code>').join(', ')}) + '</div>';
+  if (E.modelo_libro) h += '<div class="aviso info">' + t('Este códice pide para su asistente el modelo <code>{modelo}</code> (en su <code>libro.toml</code>): si tu servicio no lo tiene, el asistente fallará.', {modelo: esc(E.modelo_libro)}) + '</div>';
+  $('ahora').innerHTML = h;
+  $('donde').innerHTML = E.fichero && E.fichero === E.guardar_en ?
+    t('Se guarda en <code>{fichero}</code> (el que se usa ahora; queda una copia del anterior al lado, <code>llm.toml.anterior</code>).', {fichero: esc(E.guardar_en)}) :
+    t('Se guarda en <code>{fichero}</code>, en tu carpeta personal: vale para todos los códices que leas en este ordenador.', {fichero: esc(E.guardar_en)});
+  $('libro').textContent = E.libro || t('El códice');
+  $('volver').innerHTML = `<a href="${E.web ? esc(E.web) : '/'}">${t('← Volver al libro')}</a>`;
+}
+
+function pintarServicios() {
+  $('servicios').innerHTML = E.servicios.map(s => `<label><input type="radio" name="servicio" value="${esc(s.id)}">
+    <span>${esc(s.nombre)}</span><span class="que">${esc(s.nota)}${s.enlace ? ` <a href="${esc(s.enlace)}" target="_blank" rel="noopener">${s.clave ? t('Conseguir una clave') : t('Descargarlo')} ↗</a>` : ''}</span></label>`).join('');
+  document.querySelectorAll('input[name=servicio]').forEach(r => r.onchange = () => elegir(r.value, true));
+}
+
+function elegir(id, cambiarUrl) {
+  const s = datosServicio(id);
+  const r = document.querySelector(`input[name=servicio][value="${id}"]`); if (r) r.checked = true;
+  if (cambiarUrl) { $('url').value = s.url || ''; $('modelo').value = ''; $('modelos').hidden = true; aviso(); }
+  if (!$('url').value) $('url').focus();
+  $('campo-clave').hidden = s.clave === false;
+  ayudaClave();
+}
+
+function ayudaClave() {
+  const s = datosServicio(servicio());
+  let tx = s.enlace && s.clave ? t('Si no tienes, consíguela en <a href="{enlace}" target="_blank" rel="noopener">su página ↗</a>.', {enlace: esc(s.enlace)}) + ' ' : '';
+  if (E.tiene_clave) tx += base($('url').value) === E.url ? t('Déjala vacía para seguir usando la que tienes guardada.') :
+                                                         t('La dirección es otra: escribe la clave de este servicio (la guardada no se usa con otra dirección).');
+  $('ayuda-clave').innerHTML = tx;
+  $('clave').placeholder = usaGuardada() ? t('(la que tienes guardada)') : '';
+}
+$('url').addEventListener('input', ayudaClave);
+$('clave').addEventListener('input', ayudaClave);
+
+const datos = () => ({servicio: servicio(), url: base($('url').value), clave: $('clave').value.trim(), modelo: $('modelo').value.trim()});
+function ocupado(si) { for (const b of ['ver-modelos', 'probar', 'guardar']) $(b).disabled = si; }
+
+$('ver-modelos').onclick = () => {
+  if (!base($('url').value)) { aviso('error', t('Escribe antes la dirección del servicio.')); return; }
+  ocupado(true); aviso('info', t('Preguntando al servicio qué modelos tiene…'));
+  api('modelos', datos()).then(d => {
+    $('lista-modelos').innerHTML = d.modelos.map(m => `<option value="${esc(m)}">`).join('');
+    $('modelos').innerHTML = d.modelos.map(m => `<option>${esc(m)}</option>`).join('');
+    $('modelos').hidden = false;
+    aviso('ok', tn(d.modelos.length, '{n} modelo(s): elige uno en la lista.', '{n} modelo(s): elige uno en la lista.'));
+  }).catch(e => aviso('error', esc(e.message))).finally(() => ocupado(false));
+};
+$('modelos').onchange = () => { $('modelo').value = $('modelos').value; };
+
+$('probar').onclick = () => {
+  const d = datos();
+  if (!d.url || !d.modelo) { aviso('error', t('Faltan la dirección o el modelo.')); return; }
+  ocupado(true); aviso('info', t('Preguntando al modelo (la primera vez puede tardar: un modelo local tiene que cargarse)…'));
+  api('probar', d).then(r => aviso('ok', t('Funciona ({s} s). El modelo ha respondido: «{respuesta}»', {s: r.segundos, respuesta: esc(r.respuesta)}) +
+                                         '\n' + t('Si te convence, pulsa «Guardar».')))
+    .catch(e => aviso('error', esc(e.message))).finally(() => ocupado(false));
+};
+
+$('guardar').onclick = () => {
+  const d = datos();
+  if (!d.url || !d.modelo) { aviso('error', t('Faltan la dirección o el modelo.')); return; }
+  if (datosServicio(d.servicio).clave !== false && !d.clave && !usaGuardada() &&
+      !confirm(t('No has escrito ninguna clave para este servicio. ¿Guardarlo sin clave?'))) return;
+  ocupado(true);
+  api('guardar', d).then(r => {
+    $('clave').value = '';
+    aviso('ok', t('Guardado en <code>{fichero}</code>. Ya puedes volver al libro: el asistente ofrecerá «✍ Redactar una respuesta» (si tenías el libro abierto, recarga su página).', {fichero: esc(r.fichero)}));
+    return cargar();
+  }).catch(e => aviso('error', esc(e.message))).finally(() => ocupado(false));
+};
+
+function cargar() {
+  return api('estado').then(d => {
+    const primera = E === null;
+    E = d;
+    pintarAhora();
+    if (primera) {
+      pintarServicios();
+      // lo que hay ahora, para cambiar solo lo que se quiera
+      const id = E.servicios.some(s => s.id === E.perfil) ? E.perfil : (E.url ? 'otro' : 'ollama_local');
+      elegir(id, !E.url);
+      if (E.url) { $('url').value = E.url; $('modelo').value = E.modelo; }
+    }
+    ayudaClave();                // (también tras guardar: ahora hay una clave guardada para esta dirección)
+  });
+}
+cargar().catch(e => { $('ahora').innerHTML = '<div class="aviso error">' + t('Esta página tiene que abrirse desde el servidor del códice en marcha\n  (con «arrancar»): {error}', {error: esc(e.message)}) + '</div>'; ocupado(true); });
+</script>
+</body>
+</html>

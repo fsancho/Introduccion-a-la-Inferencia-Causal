@@ -1,0 +1,91 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Introducción
+
+El razonamiento causal es un rasgo fundamental del proceso cognitivo humano. Comenzamos a desarrollarlo en la infancia temprana y lo empleamos en prácticamente todos los ámbitos de nuestra vida [@corrigan1996]. Por ejemplo, si la comida nos sabe sosa, recordamos inmediatamente que se nos ha olvidado añadir sal. Si al salir de un edificio vemos que el suelo de la calle está húmedo, deducimos que probablemente ha llovido. De manera similar, al elegir un camino en una bifurcación, esperamos que nuestra elección nos permita llegar antes a nuestro destino; si encontramos un atasco, es probable que estimemos que, de haber tomado el otro camino, habríamos llegado antes.
+
+Este tipo de razonamientos, basados en la identificación y análisis de relaciones causales entre variables de un sistema, se conoce como inferencia causal. La inferencia causal aborda dos cuestiones fundamentales: (1) ¿qué evidencia empírica se requiere para inferir relaciones de causa-efecto válidas? y (2) suponiendo que se dispone de información causal sobre un fenómeno, ¿qué inferencias se pueden realizar con esta información y cómo? [@pearl2009causality].
+
+La inferencia causal no solo aparece al enfrentarnos a problemas cotidianos, sino que desempeña un papel central en disciplinas como la economía, la ecología, la medicina, las ciencias sociales, la física y la ingeniería, donde es necesario predecir el efecto de intervenciones, evaluar escenarios hipotéticos o explicar las relaciones entre las variables de un sistema. Por ejemplo, permite a los economistas evaluar el impacto de políticas públicas, a los ecólogos comprender las interacciones entre especies, a los médicos valorar la efectividad de un tratamiento en estudios no experimentales y a los ingenieros detectar las causas de cambios en una cadena de suministros.
+
+Para dar respuesta de manera sistemática a estas cuestiones es necesario un marco teórico que las formalice con rigor y sin ambigüedades, y que permita tratar explícitamente las relaciones causales entre variables. En este trabajo se presentará el marco de los modelos causales basados en grafos, introducido a finales de los años noventa por Judea Pearl y otros autores. Este enfoque representa las relaciones causales mediante grafos acíclicos dirigidos (DAGs) y ofrece un conjunto de herramientas formales para derivar inferencias causales a partir de datos observacionales y experimentales. Un concepto central en este contexto es el de modelo causal estructural, que describe el proceso generador de los datos observados mediante un sistema de ecuaciones estructurales. Este tipo de modelos permite razonar de forma directa sobre los mecanismos causales subyacentes y fundamentar las inferencias realizadas.
+
+Este marco teórico permite formalizar un concepto que ha sido objeto de intensos debates en la filosofía y en la ciencia, y cuya definición rigurosa ha representado un desafío persistente a lo largo de la historia. Las distintas aproximaciones desarrolladas durante el siglo XX —desde enfoques filosóficos hasta métodos estadísticos— sentaron las bases para la formulación, a finales de los años noventa, de los modelos causales basados en grafos, que junto con el *do-cálculo* de Pearl, hicieron posible por primera vez razonar de manera sistemática y rigurosa sobre las relaciones causales entre variables, incluso en contextos complejos.
+
+## Contexto histórico
+
+Todas las civilizaciones humanas conocidas han recurrido a explicaciones causales para interpretar los fenómenos que observaban, orientar la toma de decisiones, asignar responsabilidades y, en última instancia, dar sentido al mundo en el que vivían [@jorduvallverdu]. Sin embargo, la naturaleza misma de estas explicaciones y el propio concepto de causalidad han ido transformándose de la mano de las grandes tendencias que han ido definiendo el curso del pensamiento a lo largo de los siglos, así como bajo la influencia de los cambios sociales, culturales y tecnológicos.
+
+Desde explicaciones míticas y animistas a complejas teorías filosóficas, nuestra relación con los conceptos de causa y efecto ha sido cambiante y, en muchos casos, complicada.
+
+En el siglo IV a.C., Aristóteles afirmaba que el conocimiento verdadero de las cosas consiste en conocer las causas por las cuales son como son y no de otra manera [@aristoteles]. Sin embargo, el nacimiento de la ciencia moderna entre los siglos XVI y XVII marcaría el inicio de un conflicto semántico que perdura hasta nuestros días: un conflicto en el corazón mismo de la ciencia, en su lenguaje fundamental, las matemáticas.
+
+Si bien el objetivo último de muchos estudios científicos es causal —explicar las causas de fenómenos observados o predecir el efecto de cambios en un sistema— la causalidad es, por naturaleza, asimétrica: la lluvia hace que el suelo esté húmedo, pero que el suelo esté húmedo no causa la lluvia. Sin embargo, el álgebra es, en este sentido, simétrico —$f=ma$ es equivalente a $m=f/a$— lo que plantea un desfase entre la estructura causal del mundo y la forma en que esta se representa formalmente por medio de ecuaciones.
+
+El desarrollo de la estadística moderna, a partir de los trabajos de Galton y Pearson en el siglo XIX y de los avances posteriores en el siglo XX, proporcionó herramientas metodológicas para la representación y el análisis de datos empíricos. La introducción de la correlación como medida para cuantificar la relación entre dos variables, la regresión, los métodos de estimación y los contrastes de hipótesis permitieron caracterizar regularidades en los datos, describir relaciones entre variables y establecer procedimientos sistemáticos para la inferencia. Paralelamente, la formalización de la teoría de la probabilidad en el siglo XX proporcionó un fundamento matemático sólido para estos métodos, consolidando a la estadística como un instrumento fundamental en la investigación científica y facilitando una aproximación rigurosa y sistemática al estudio de los fenómenos empíricos.
+
+Sin embargo, salvo en dos marcos concretos, la cuestión de la causalidad careció de una formalización rigurosa dentro de la teoría estadística. El primero de estos marcos es el **diseño de experimentos**, iniciado por Fisher en el siglo XX, en cual el experimento aleatorizado controlado se ha consolidado como el procedimiento estadístico estándar para establecer inferencias causales en estudios experimentales. En ellos, la aleatorización en la asignación del tratamiento garantiza que las diferencias observadas entre los grupos puedan atribuirse al efecto del tratamiento y no a factores externos.
+
+La segunda de estas áreas es el marco de los ***potential outcomes***, introducido por Neyman [@neyman1923] en el contexto de los estudios experimentales y posteriormente formalizado y extendido  por Rubin al análisis de estudios observacionales [@rubin1974]. Este enfoque proporciona un marco formal para definir efectos causales en términos de los resultados que una misma unidad habría presentado bajo diferentes condiciones de tratamiento, estableciendo así una base teórica para el análisis de relaciones causales en estudios experimentales y observacionales. Este marco, ampliamente usado en las ciencias sociales, se centra principalmente en la definición de efectos de tratamiento y presenta limitaciones para representar relaciones causales complejas entre múltiples variables o para establecer criterios de identificación en contextos observacionales donde las intervenciones no están claramente definidas.
+
+El auge de las ciencias de la computación en la segunda mitad del siglo XX trajo consigo la necesidad de disponer de un lenguaje simbólico capaz de hacer explícitas las relaciones causales entre variables, de modo que este conocimiento pudiera integrarse en sistemas computacionales. Al mismo tiempo, la teoría de grafos —cuyo origen se remonta a Euler en el siglo XVIII—  experimentaba un proceso de expansión y consolidación, impulsada por su utilidad en problemas tan diversos como la optimización de redes de transporte, la planificación de circuitos eléctricos, la organización de bases de datos o el diseño de sistemas de comunicación.
+
+En este contexto, se desarrollaron las redes bayesianas [@pearl1885], grafos dirigidos acíclicos que representan las dependencias probabilísticas entre variables y permiten realizar inferencias estructuradas, facilitando el análisis de sistemas complejos y la cuantificación de la incertidumbre. Sobre esta base, la introducción del *do-cálculo* [@do-calculus] en la década de 1990 proporcionó un sistema axiomático capaz de derivar efectos de intervenciones y establecer criterios de identificación causal a partir de la estructura del grafo. Estos avances confluyeron en la formulación de los modelos causales estructurales (SCM), que integran grafos, probabilidades condicionales y *do-cálculo* en un marco unificado [@pearl2009causality]. Los SCM no solo representan relaciones causales, sino que describen explícitamente el proceso generador que da lugar a los datos observados, lo que permite razonar sobre cómo se originan los fenómenos y cómo cambiarían bajo intervenciones hipotéticas o escenarios contrafactuales. Con ello, la inferencia causal alcanzó una formalización moderna y rigurosa, capaz de abordar problemas multivariables complejos y de ofrecer un lenguaje común para disciplinas diversas.
+
+## Estado del arte
+
+En la actualidad, el auge de los sistemas de inteligencia artificial y de los modelos basados en aprendizaje automático ha transformado profundamente áreas como la visión por computador, el procesamiento del lenguaje natural, la robótica y la toma de decisiones bajo incertidumbre. El desarrollo de nuevos algoritmos, junto con el incremento de la capacidad computacional, ha impulsado avances sin precedentes que han extendido la presencia de estas tecnologías a múltiples ámbitos de la vida cotidiana, la investigación científica y la industria. Por ello, la seguridad, robustez y transparencia de estos sistemas es un tema cada vez más importante.
+
+En este contexto, la inferencia causal ofrece un marco conceptual desde el cual repensar la propia inteligencia artificial. La metáfora de la escalera de la causalidad de Pearl permite diferenciar tres marcos de inferencia: observacional, intervencional y contrafactual, basados en tres tipos de conocimientos distintos pero complementarios sobre la realidad, y que se corresponden con tres capacidades humanas fundamentales: ver, hacer e imaginar.
+
+Esta idea, unida al concepto de modelo causal estructural como proceso parcialmente aleatorio que da lugar a los datos observados, permite adoptar un nuevo enfoque para la construcción de sistemas inteligentes, estableciendo nuevas cotas para sus habilidades causales.
+
+En esta línea, cabe destacar el libro *Causal Artificial Intelligence: A Roadmap for Building Causally Intelligent Systems* [@bareinboim2025causalai], de Elias Barenboim, en el cual se formaliza la idea de la escalera de la causalidad de Pearl y se toma como eje central para desarrollar en profundidad los fundamentos computacionales de la inferencia causal y sus aplicaciones al desarrollo de sistemas inteligentes.
+
+Según el libro, muchos de los retos actuales de los sistemas inteligentes —como la falta de interpretabilidad, la escasa robustez frente a cambios de dominio, la ineficiencia muestral, la dificultad para generalizar a nuevos contextos o la incapacidad para razonar sobre intervenciones hipotéticas— están vinculados a su falta de comprensión de las relaciones causales subyacentes en los datos.
+
+La noción de inteligencia causal, entendida como la capacidad cognitiva de aprender y explotar relaciones causales, se plantea así como un eje central para el desarrollo de una inteligencia artificial causal, capaz de superar estas limitaciones y avanzar hacia sistemas verdaderamente explicativos, generalizables y seguros.
+
+## Objetivos
+
+Los principales objetivos que se persiguen con este trabajo son:
+
+1. Comprender la necesidad del marco de inferencia causal.
+2. Conocer los fundamentos formales de la inferencia causal moderna.
+3. Aplicar las técnicas de inferencia causal estudiadas en algún caso práctico haciendo uso de librerías actuales.
+4. Explorar el estado del arte en el campo de la inferencia causal.
+5. Reconocer las principales limitaciones y desafíos de la inferencia causal.
+
+En última instancia, ser capaz de interiorizar este enfoque para poder aplicarlo con criterio cuando sea necesario.
+
+Además, a lo largo del desarrollo de este trabajo surge un objetivo principal: recopilar, interpretar y sintetizar esta información en un texto académico que sirva como introducción a la inferencia causal.
+
+## Estructura del documento
+
+El presente documento constituye una introducción a la inferencia causal desde el marco de los modelos causales basados en grafos, articulada en torno al concepto de modelo causal estructural. El enfoque adoptado es fundamentalmente teórico, dado que se trata de un texto introductorio a un área con una base conceptual y formal compleja. No obstante, constantemente se recurre a ejemplos que ilustran los conceptos presentados, y se hace uso de diferentes herramientas de software que permiten aplicar las técnicas desarrolladas en escenarios reales. El objetivo de estos recursos es, una vez más, reforzar y ejemplificar la teoría.
+
+El trabajo se organiza en tres partes: introducción, desarrollo teórico y conclusión. Las dos primeras se dividen en tres capítulos cada una, los cuales están estructurados en varias secciones. Además, se incluye un apéndice de carácter aplicado, en el que se presentan dos paquetes de Python que implementan las técnicas estudiadas, ofreciendo herramientas prácticas para su aplicación en escenarios reales.
+
+!!!note: En esta edición, también en Julia
+    Los fragmentos de código en Python del texto original se acompañan aquí de su versión en **Julia**, en una pestaña al lado, que se puede ejecutar y modificar desde la propia página. Esos bloques usan una librería propia del códice, escrita en Julia puro y sin paquetes externos, que se presenta en un segundo apéndice, [Inferencia causal en Julia](../Inferencia_Causal_en_Julia/index.html).
+
+Durante la primera parte, de carácter introductorio, se prepara al lector para abordar el estudio de la inferencia causal, ilustrando con ejemplos sencillos e intuitivos los conceptos centrales que se tratarán a lo largo del documento y que servirán para crear la intuición detrás de los conceptos teóricos que se desarrollarán más adelante.
+
+A lo largo del primer capítulo se presenta el concepto de inferencia causal, enfatizando el papel de la causalidad en el proceso cognitivo humano y situando el trabajo en un contexto histórico que resalta la actualidad y relevancia de su estudio.
+
+En el segundo capítulo se ilustra la necesidad de considerar las relaciones causales entre las variables de un sistema para llegar a conclusiones correctas, así como la conveniencia de representar estas relaciones mediante grafos. Asimismo, se introduce la metáfora de la *escalera de la causalidad* de Pearl, que representa los distintos niveles de razonamiento causal posibles a la hora de explicar los fenómenos observados. Esta idea será central a lo largo del trabajo.
+
+En el tercer capítulo, se introduce el principio de los mecanismos independientes, fundamental en el enfoque de los SCMs. Además, se discuten brevemente dos puntos clave: las fuentes de conocimiento causal y la necesidad de disponer de métodos para validar los modelos causales construidos.
+
+A continuación, llegamos a la segunda parte del trabajo, en la que se formalizan los conceptos introducidos en los primeros capítulos, se desarrollan sus propiedades y se presentan algunos algoritmos. Para facilitar la comprensión, se incluyen numerosos ejemplos y se recurre a software específico, con el objetivo de mostrar la aplicación práctica de los conceptos y técnicas desarrollados. En estos capítulos se da respuesta a las dos preguntas clave de la inferencia causal: ¿cómo podemos aprovechar el conocimiento causal sobre un fenómeno para hacer inferencia? (capítulo 4) y ¿cómo establecer relaciones causales entre variables a partir de datos empíricos? (capítulo 5).
+
+En el capítulo cuarto se introducen los conceptos de grafo dirigido acíclico, *d*-separación y modelo causal estructural. Se introducen algunas propiedades fundamentales de los modelos basados en grafos y se formalizan los conceptos de intervención y contrafactual, mostrando métodos para su cálculo a partir de la distribución observacional bajo ciertas hipótesis. Se presentan las reglas del *do-cálculo* y se relaciona el marco de los *potential outcomes* con los SCMs.
+
+El capítulo quinto trata el aprendizaje de estructuras causales a partir de datos observacionales, lo que se conoce como descubrimiento causal. Se presentan diversos enfoques y se introducen los algoritmos más representativos de cada uno, haciendo especial hincapié en las limitaciones y supuestos de estas técnicas.
+
+En estos capítulos se parte de la hipótesis de suficiencia causal, que sirve como base para el desarrollo de los conceptos y técnicas presentados. En el capítulo sexto se profundiza en esta hipótesis y se introducen métodos para manejar situaciones con variables no observadas en el sistema. Asimismo, se presentan representaciones estructurales alternativas aplicables cuando la suficiencia causal no se cumple, junto con un algoritmo de descubrimiento causal adaptado a estas condiciones.
+
+Finalmente, en la última parte se recapitulan las principales ideas desarrolladas a lo largo del trabajo, destacando las conclusiones alcanzadas y mencionando posibles líneas de investigación futura dentro del marco de la inferencia causal.
+
+## Referencias
+
+<div class="referencias" data-lecturas=""></div>

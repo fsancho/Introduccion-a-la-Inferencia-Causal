@@ -1,0 +1,675 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Inferencia causal en Python
+
+Aunque este trabajo tiene un enfoque fundamentalmente teórico, al tratarse de una introducción a la inferencia causal, la dimensión empírica resulta igualmente importante. La utilidad práctica de las herramientas y conceptos desarrollados en la literatura depende en gran medida de su aplicación a problemas del mundo real. Con este hecho en mente, el presente apéndice ofrece una breve presentación de algunas de las herramientas disponibles en la actualidad que permiten implementar las técnicas y algoritmos discutidos a lo largo del texto. El código comentado de todos los ejemplos que aparecen en el trabajo está disponible públicamente en [https://github.com/jbaezarh/introduction-to-causal-inference](https://github.com/jbaezarh/introduction-to-causal-inference).
+
+Se ha elegido el lenguaje de programación Python, dado su amplio uso en la comunidad científica y el hecho de que buena parte del desarrollo contemporáneo en inferencia causal se está realizando en este lenguaje.
+
+!!!note: Los mismos ejemplos, en Julia
+    Cada fragmento de Python de este apéndice tiene al lado una pestaña **Julia** con el mismo cálculo, hecho con la librería propia del códice. Los datos que el texto original no da se generan allí con un modelo parecido, así que los números no coinciden exactamente con los que se citan en el texto, aunque sí las conclusiones. La librería y sus diferencias con *DoWhy* y *causal-learn* se explican en el apéndice [Inferencia causal en Julia](../Inferencia_Causal_en_Julia/index.html).
+
+Este capítulo no aspira a constituir una guía exhaustiva sobre inferencia causal en Python, sino a introducir algunas de las bibliotecas más relevantes que permiten trasladar a la práctica los conceptos tratados en el trabajo, ilustrándolos mediante ejemplos sencillos. Para un tratamiento más detallado, puede consultarse, por ejemplo, [@causalinferencediscoverypython], que ofrece un recorrido amplio sobre el uso de Python en tareas de inferencia y descubrimiento causal. Asimismo, la documentación oficial de las distintas librerías proporciona tutoriales y ejemplos de aplicación, en ocasiones muy completos, que resultan de gran utilidad para el aprendizaje autónomo.
+
+El número de paquetes disponibles para realizar inferencia causal en Python es considerable y continúa en expansión. En el Capítulo 7 de [@causalinferencediscoverypython] se presenta una recopilación actualizada de algunos de los más relevantes. No obstante, en este trabajo se ha optado por emplear el ecosistema *PyWhy* y, en particular, los paquetes *DoWhy* y *causal-learn*.
+
+*PyWhy* [@pywhy] es un proyecto de código abierto que busca crear un ecosistema de librerías para el aprendizaje automático causal (*causal ML*). Su meta es avanzar en el desarrollo de técnicas de inferencia causal y hacerlas accesibles a investigadores y profesionales. El proyecto cuenta con el apoyo de Microsoft y AWS, que impulsaron su creación y mantienen una parte importante de su desarrollo. Ofrece herramientas interoperables, unidas por una API común, que permiten abordar de forma integrada todo el proceso de análisis causal. Los tres paquetes que actualmente forman *PyWhy* son:
+
+- *DoWhy* [@dowhy; @dowhy-gcm]. Orientado a la inferencia causal combinando el marco de los modelos causales basados en grafos y el de los *potential outcomes*.
+- *EconML* [@econml]. Orientado al aprendizaje automático causal.
+- *causal-learn* [@causal-learn]. Orientado al descubrimiento causal.
+
+## Inferencia causal con *DoWhy*
+
+En este trabajo se emplea *DoWhy* para realizar las tareas de inferencia causal en Python. Las razones para su elección son varias. Por un lado, ofrece una base teórica sólida, permite explicitar los supuestos estructurales asumidos durante la identificación, separa la identificación (causal, basada en grafos) de la estimación (estadística) y proporciona herramientas para evaluar la robustez y validez de las inferencias. Además, se integra de forma nativa con otros paquetes que complementan sus funcionalidades, como *causal-learn*, *EconML* o *scikit-learn* [@scikit-learn]. Finalmente, su desarrollo cuenta con el respaldo de grandes corporaciones y una comunidad de usuarios y desarrolladores creciente, lo que contribuye a su mantenimiento y actualización continuos.
+
+El objetivo ha sido emplear este software para ilustrar los conceptos introducidos en el trabajo, por lo que aquí tan solo se dará una visión general de su uso, omitiendo los detalles que no sean necesarios para la comprensión de los ejemplos presentados. Para profundizar en su uso, se recomienda consultar la documentación oficial del paquete y otros recursos disponibles en su página web.
+
+En la Figura [[##fig-dowhy]] se muestra un esquema con las distintas tareas de inferencia causal que permite realizar *DoWhy*. En este trabajo, nos hemos centrado en la estimación de efectos de tratamiento, el muestreo de distribuciones intervencionales y el cálculo de contrafactuales.
+
+![Figura [fig-dowhy]: Esquema de las tareas de inferencia causal cubiertas por *DoWhy*. Fuente: [@dowhy-gcm].](img/dowhy.png width=100%)
+
+### Estimación de efectos de tratamiento
+
+En *DoWhy* la estimación de efectos de tratamiento se realiza en cuatro pasos y combina el marco de los **modelos basados en grafos**, para explicitar la estructura causal del sistema y llevar a cabo la identificación en el grafo, y el de los ***potential outcomes***, para llevar a cabo la estimación del efecto del tratamiento a partir de los supuestos estructurales definidos en el modelo. Esto se realiza mediante la API `CausalModel`. A continuación, se describen brevemente los cuatro pasos:
+
+#### 1.⁠ Modelizar el problema
+
+El primer paso consiste en crear una instancia de la clase `CausalModel`, proporcionando como argumentos el `DataFrame` de *pandas* con los **datos**, la **variable de tratamiento**, la **variable de resultado** y la **estructura causal** del sistema. Esta estructura puede especificarse mediante un grafo, ya sea como un objeto `nx.Digraph` de `networkx`, en formato GML (preferiblemente) o en formato DOT. Alternativamente, es posible describir la estructura causal indicando explícitamente las relaciones de las demás variables con las dos variables de interés.
+
+:::tabs sincronizadas
+   :::tab:Python
+      ~~~~ python
+      from dowhy import CausalModel
+
+      # 1. Definir el modelo
+      model=CausalModel(
+              data = df_data,      # DataFrame con los datos
+              treatment= "v0",     # Variable de tratamiento
+              outcome="y",         # Variable de resultado
+              graph= causal_graph, # Grafo causal en formato GML
+              )
+
+      # Visualizamos el grafo
+      model.view_model()
+      ~~~~
+   :::tab:Julia
+      ~~~~ Julia live
+      include("Causal.jl")
+      using Random, Statistics
+
+      # Datos de ejemplo (sintéticos): un SCM lineal con cinco causas comunes
+      # (W0…W4), dos
+      # instrumentos (Z0, Z1), un tratamiento binario v0 y un resultado y;
+      # el efecto causal es 10
+      Random.seed!(0)
+      datos, grafo_causal = datos_lineales(efecto = 10, n = 1000)
+      mostrar_tabla(datos)
+
+      # 1. Definir el modelo
+      modelo = ModeloCausal(
+          datos = datos,               # tabla con los datos
+          tratamiento = :v0,           # variable de tratamiento
+          resultado = :y,              # variable de resultado
+          grafo = grafo_causal         # grafo causal (un DAG)
+      )
+
+      # Visualizamos el modelo: sus variables y el grafo
+      ver_modelo(modelo)
+      ~~~~
+
+#### 2.⁠ Identificar el *estimando objetivo* ^[En este trabajo se ha utilizado la expresión “estimando objetivo” como traducción de “*target estimand*”, refiriéndose a la cantidad poblacional de interés que se desea estimar a partir del modelo. Por ejemplo, en el Ejemplo [5](../Modelos_Causales_Basados_en_Grafos/index.html#mdp-ex-linear_gaussian_adjustment), para conocer el efecto promedio del tratamiento (ATE) necesitamos estimar la cantidad indicada en 6. Esta cantidad se refiere a la distribución intervencional, pero utilizando el ajuste *back-door* puede transformarse en una expresión observacional que podemos denotar como $\frac{\partial}{\partial X} E(Y \mid Z)$. Este sería nuestro estimando en este problema. Esta notación, junto con las reglas del *do*-cálculo, se desarrollan en [@pearl2009causality].] en el grafo
+
+Una vez definido el modelo, se determina el *estimando objetivo*. En *DoWhy*, esta fase se denomina **identificación**, y su objetivo es expresar matemáticamente el efecto del tratamiento sobre el resultado en función de los datos observacionales y la estructura causal definida.
+
+Para lograr la identificación, *DoWhy* dispone de los siguientes métodos:
+
+- Criterio *back-door*.
+- Criterio *front-door*.
+- Variables instrumentales.
+
+La idea es encontrar un conjunto que satisfaga alguno de estos criterios e identificar el estimando correspondiente. Adicionalmente, existe un cuarto método de identificación que permite identificar el efecto causal directo (no mediado por otras variables) y el indirecto.
+
+:::tabs sincronizadas
+   :::tab:Python
+      ~~~~ python
+      # 2. Identificar el estimando
+      identified_estimand = model.identify_effect()
+
+      # Ver los criterios de identificación válidos para este caso junto con las
+      # hipótesis en las que se sustentan
+      print(identified_estimand)
+      ~~~~
+   :::tab:Julia
+      ~~~~ Julia live
+      # 2. Identificar el estimando
+      estimando = identificar_efecto(modelo)
+
+      # Ver los criterios de identificación válidos para este caso junto con las
+      # hipótesis en las que se sustentan
+      display(estimando)
+      ~~~~
+
+#### 3.⁠ Estimar el efecto basándose en el estimando identificado
+
+Una vez identificado el estimando, el siguiente paso consiste en aplicar métodos estadísticos para estimarlo. *DoWhy* ofrece una amplia variedad de estimadores, cuya elección depende del criterio empleado en la identificación, de las relaciones estructurales entre las variables, de las distribuciones de los datos y de las particularidades propias del problema. Además, permite obtener intervalos de confianza no paramétricos y realizar un test de significatividad basado en permutaciones. Los estimadores disponibles son los siguientes:
+
+- **Métodos basados en la asignación del tratamiento**. Se centran en modelar la probabilidad de recibir el tratamiento (*propensity score*) para corregir posibles sesgos de selección:
+
+  - *Propensity-based Stratification*.
+  - *Propensity Score Matching*.
+  - *Inverse Propensity Weighting* (IPW).
+- **Métodos basados en la modelización del resultado**. Modelan directamente la relación entre covariables, tratamiento y resultado:
+
+  - Regresión lineal.
+  - Modelos lineales generalizados.
+- **Métodos basados en variables instrumentales**. Permiten identificar efectos causales en presencia de confusión no observada haciendo uso de variables instrumentales:
+
+  - Instrumento binario / Estimador de Wald.
+  - *Two-stage least squares *(2SLS).
+  - *Regression discontinuity*.
+- **Métodos para criterio *front-door* y mediación**. Permiten estimar efectos causales cuando existen mediadores o caminos intermedios entre el tratamiento y el resultado:
+
+  - *Two-stage linear regresson* (Regresión lineal en dos pasos).
+
+:::tabs sincronizadas
+   :::tab:Python
+      ~~~~ python
+      # 3. Estimar el estimando objetivo identificado
+      causal_estimate_reg = model.estimate_effect(identified_estimand,
+          method_name="backdoor.linear_regression", # Método de estimación
+          target_units = "ate",                     # "ate", "att" o "atc"
+          test_significance=True                    # Test de significatividad
+          )
+
+      # Visualizamos los resultados
+      print(causal_estimate_reg)
+      print("Causal Estimate is " + str(causal_estimate_reg.value))
+
+      # Podemos obtener el intervalo de confianza (bootstrap por defecto)
+      conf_int = causal_estimate_reg.get_confidence_intervals()
+      print(f"Confidence Interval: ({conf_int[0][0]}, {conf_int[0][1]})")
+      ~~~~
+   :::tab:Julia
+      ~~~~ Julia live
+      # 3. Estimar el estimando objetivo identificado
+      estimacion = estimar_efecto(modelo, estimando;
+          metodo = :regresion_lineal,      # método de estimación
+          significacion = true             # test de significatividad (de permutaciones)
+      )
+
+      # Visualizamos los resultados
+      display(estimacion)
+
+      # Podemos obtener el intervalo de confianza (bootstrap)
+      (inferior, superior) = intervalo_confianza(modelo, estimacion)
+      println("Intervalo de confianza: (", round(inferior; digits = 3), ", ",
+              round(superior; digits = 3), ")")
+      ~~~~
+
+#### 4.⁠ Validar el modelo
+
+*DoWhy* proporciona múltiples métodos de refutación para verificar la validez y robustez de la estimación del efecto. Se trata de métodos que evalúan la sensibilidad de la estimación ante cambios en el conjunto de datos, en la especificación del modelo o ante la presencia de confusores no observados. A continuación, se presentan algunos de ellos:
+
+- **Añadir una causa común aleatoria**:
+      Se añade una causa común aleatoria y se comprueba si la diferencia entre las estimaciones es significativa, lo cual podría indicar que el modelo es sensible a variables irrelevantes o que no está correctamente especificado.
+- **Considerar solo un subconjunto de la muestra**:
+      Se calcula la estimación usando únicamente un subconjunto de los datos y se comprueba si se produce una diferencia significativa, lo que podría indicar que el efecto estimado depende de casos específicos. Se comprueba la robustez frente a variaciones en la muestra.
+- **Añadir una causa común no observada**:
+      Se simula una variable confusora no observada que afecta tanto al tratamiento como al resultado linealmente y se vuelve a estimar el efecto ignorándola.
+      El análisis muestra cómo varía la estimación en función de la fuerza (el coeficiente) del confusor no observado en el tratamiento y el resultado.
+- **Tratamiento placebo**:
+      Se reemplaza la variable de tratamiento original por una variable aleatoria (placebo) y se comprueba si la nueva estimación del efecto es significativa.
+      Un efecto cercano a cero indica que el estimador no detecta relaciones espurias, mientras que efectos significativos sugieren posibles problemas de especificación del modelo o confusión.
+
+:::tabs sincronizadas
+   :::tab:Python
+      ~~~~ python
+      # 4. Análisis de sensibilidad del modelo
+
+      # Causa común aleatoria
+      ref_random_cc = model.refute_estimate(estimand=identified_estimand,
+                              estimate=causal_estimate_reg,
+                              method_name="random_common_cause")
+      print(ref_random_cc)
+
+      # Subconjunto de la muestra
+      ref_data_subset = model.refute_estimate(estimand=identified_estimand,
+                              estimate=causal_estimate_reg,
+                              method_name="data_subset_refuter")
+      print(ref_data_subset)
+
+      # Añadir una causa común no observada
+      ref_unobserved_cc = model.refute_estimate(estimand=identified_estimand,
+                              estimate=causal_estimate_reg,
+                              method_name="add_unobserved_common_cause")
+      print(ref_unobserved_cc)
+
+      # Tratamiento placebo
+      ref_placebo = model.refute_estimate(estimand=identified_estimand,
+                              estimate=causal_estimate_reg,
+                              method_name="placebo_treatment_refuter")
+      print(ref_placebo)
+      ~~~~
+   :::tab:Julia
+      ~~~~ Julia live
+      # 4. Análisis de sensibilidad del modelo
+
+      # Causa común aleatoria
+      display(refutar_estimacion(modelo, estimando, estimacion;
+                                 metodo = :causa_comun_aleatoria))
+
+      # Subconjunto de la muestra
+      display(refutar_estimacion(modelo, estimando, estimacion;
+                                 metodo = :subconjunto))
+
+      # Añadir una causa común no observada
+      display(refutar_estimacion(modelo, estimando, estimacion;
+                                 metodo = :causa_comun_no_observada))
+
+      # Tratamiento placebo
+      display(refutar_estimacion(modelo, estimando, estimacion;
+                                 metodo = :tratamiento_placebo))
+
+      # Cómo cambia el efecto según la fuerza del confusor oculto
+      sensibilidad_causa_no_observada(modelo, estimando, estimacion;
+                                      fuerzas = [0.0, 0.1, 0.3])
+      ~~~~
+
+### Inferencia causal en modelos basados en grafos
+
+La API de `CausalModel` en *DoWhy* permite estimar el efecto de un tratamiento sobre una variable respuesta. Esto constituye un tipo específico de inferencia intervencional, en el que se comparan las distribuciones intervencionales de la variable respuesta para distintos niveles de la variable de tratamiento, utilizando esperanzas o esperanzas condicionadas según el tipo de efecto que se desee estimar.
+
+Sin embargo, en algunos casos puede ser necesario responder a preguntas más complejas sobre la distribución intervencional, considerar intervenciones sobre múltiples variables, imponer intervenciones con formas funcionales específicas o calcular contrafactuales. Para estos escenarios, *DoWhy* dispone del paquete experimental *gcm*, orientado a la inferencia causal en **modelos generativos basados en grafos**. La idea central es modelar explícitamente el proceso generador de los datos mediante mecanismos causales asociados a cada variable de manera que sea posible simular intervenciones **muestreando directamente de las distribución intervenida** o calcular contrafactuales interviniendo sobre la distribución condicionada a los términos de ruido observados.
+
+Esto supone un cambio de paradigma frente a la API de `CausalMo\-del`, ya que en este nuevo enfoque no se emplean conjuntos de ajuste ni otros criterios para identificar estimandos que permitan calcular efectos causales empleando la distribución observacional, sino que directamente se actúa sobre los mecanismos estructurales que codifican las relaciones causales entre las variables.
+
+Como ilustra la metáfora de la escalera de Pearl, y tal como se ha explicado a lo largo del trabajo, la inferencia contrafactual exige supuestos más fuertes sobre los mecanismos estructurales que la inferencia intervencional. Por este motivo, el paquete `gcm` ofrece **tres tipos de modelos causales** (clases), orientados a distintas tareas de inferencia causal:
+
+- *Probabilistic Causal Model* (PCM): es el caso más general, cada variable se modela a partir de la distribución condicional respecto a sus padres, como en una red bayesiana. Permite simular intervenciones, pero no calcular contrafactuales.
+- *Structural Causal Model* (SCM): cada variable se define como una función determinista de sus padres junto con un término de ruido estocástico no observado, es decir, $X_i=f_i(PA_i,N_i)$ para $i=1\ldots m$. Para poder calcular contrafactuales es necesario añadir una condición adicional.
+- *Invertible Structural Causal Model* (ISCM): además de lo anterior, requiere que las funciones que definen los mecanismos sean invertibles con respecto al término de ruido, lo que permite recuperar las variables exógenas de cada observación. Un ejemplo típico son los modelos de ruido aditivo (ANM), en los que se cumple $X_i = f(PA_i) + N_i$. Bajo estas condiciones es posible realizar inferencia contrafactual a nivel de individuo.
+
+Con esto presente, la inferencia causal empleando estos modelos se realiza de forma sencilla en cuatro pasos:
+
+1. **Definir el modelo.** Se define la estructura causal mediante un `nx.DiGraph`, se especifican los estimadores para los mecanismos estructurales y se indican las distribuciones de las variables exógenas. Para esto, se emplea la clase `ProbabilisticCausalModel` o `InvertibleStructuralCausalModel`, según corresponda.
+2. **Ajustar el modelo causal a los datos.** Se utiliza el método `fit` para estimar los parámetros de los mecanismos causales y, si aplica, la distribución de las variables exógenas.
+3. **Evaluar la validez del modelo**.
+4. **Responder a la consulta causal a partir del modelo causal**. Para ello, el paquete dispone de una amplia variedad de funciones que permiten realizar distintos tipos de tareas causales.
+
+#### Inferencia intervencional
+
+Veamos un ejemplo de cómo podemos emplear el paquete *gcm* de *DoWhy* para realizar inferencia intervencional.
+
+**1. Definir el modelo.**
+
+Como el objetivo es realizar inferencia intervencional, se comienza creando un objeto de la clase `ProbabilisticCausalModel`, al cual se le proporciona la estructura causal del sistema mediante un `nx.DiGraph`. A continuación, es necesario especificar la clase funcional asociada a cada uno de los mecanismos causales, así como los estimadores que se utilizarán para aprender dichas relaciones a partir de los datos en caso de que no se indiquen explícitamente  ^[Desde un punto de vista teórico, no es necesario especificar los mecanismos causales para realizar inferencia intervencional ya que, como se ha visto, la identificación puede obtenerse a partir de la estructura causal y la distribución observada. Sin embargo, en la práctica, la estimación no paramétrica de distribuciones condicionales en espacios de alta dimensión no es viable estadística ni computacionalmente, en especial cuando aparecen variables continuas. Por ello, se recurre a la especificación de mecanismos funcionales que actúan como aproximaciones estructuradas, permitiendo una estimación más eficiente y estable.].
+
+Si bien es posible definir manualmente el estimador de cada mecanismo, en este caso se recurre a la función `assign_causal_mechanisms`, la cual compara automáticamente distintos métodos de estimación y selecciona el que ofrece el mejor ajuste en la muestra proporcionada.
+
+:::tabs sincronizadas
+   :::tab:Python
+      ~~~~ python
+      from dowhy import gcm
+
+      # Semilla para reproducibilidad
+      gcm.util.general.set_random_seed(0)
+
+      # Definir el modelo causal probabilístico
+      causal_model = gcm.ProbabilisticCausalModel(graph=nx_graph)
+
+      # Asignar automáticamente los mecanismos causales basados en los datos
+      summary_auto_assign = gcm.auto.assign_causal_mechanisms(causal_model, data)
+
+      # Visualizar los mecanismos asignados
+      print(summary_auto_assign)
+      ~~~~
+   :::tab:Julia
+      ~~~~ Julia live
+      # Datos de ejemplo (sintéticos): edad, horas de ejercicio a la semana,
+      # calidad de la dieta
+      # (de 0 a 100), índice de masa corporal y si se ha sufrido un infarto
+      # (0 o 1)
+      Random.seed!(1)
+      n = 5000
+      Edad = 30 .+ 40 .* rand(n)
+      Ejercicio = max.(0, 8 .- 0.08 .* Edad .+ 2 .* randn(n))
+      Dieta = clamp.(60 .+ 15 .* randn(n), 0, 100)
+      Peso = 26 .- 0.4 .* Ejercicio .- 0.05 .* Dieta .+ 2 .* randn(n)
+      riesgo = -6 .+ 0.06 .* Edad .+ 0.15 .* Peso .- 0.15 .* Ejercicio
+      Infarto = Float64.(rand(n) .< 1 ./ (1 .+ exp.(-riesgo)))
+      datos = (Edad = Edad, Ejercicio = Ejercicio, Dieta = Dieta, Peso = Peso,
+               Infarto = Infarto)
+      grafo = DAG(:Edad => :Ejercicio, :Edad => :Infarto, :Ejercicio => :Peso,
+                  :Dieta => :Peso, :Ejercicio => :Infarto, :Peso => :Infarto)
+
+      # Semilla para reproducibilidad
+      Random.seed!(0)
+
+      # Definir el modelo causal probabilístico
+      modelo_causal = ModeloCausalProbabilistico(grafo)
+
+      # Asignar automáticamente los mecanismos causales basados en los datos
+      # (escribe cuáles ha elegido y por qué)
+      asignar_mecanismos!(modelo_causal, datos)
+      ~~~~
+
+**2. Ajustar el modelo causal a los datos.**
+
+Una vez definido el modelo, se entrenan los estimadores correspondientes a cada uno de los mecanismos causales utilizando el conjunto de entrenamiento.
+
+:::tabs sincronizadas
+   :::tab:Python
+      ~~~~ python
+      # Ajustar el modelo causal a los datos
+      gcm.fit(causal_model, data)
+      ~~~~
+   :::tab:Julia
+      ~~~~ Julia live
+      # Ajustar el modelo causal a los datos
+      ajustar!(modelo_causal, datos)
+      ~~~~
+
+**3. Evaluar la validez del modelo.**
+
+Con el modelo entrenado, es importante evaluar la validez del modelo causal probabilístico para verificar si representa adecuadamente la estructura causal y las relaciones estadísticas presentes en los datos. Para ello, se utiliza la función `evaluate_causal_model`, que permite realizar una evaluación del modelo en varios niveles:
+
+- **Mecanismos causales**: compara las distribuciones generadas por cada mecanismo estimado con las distribuciones empíricas empleando para ello diversas métricas de ajuste, en función del tipo de variable y de si es un nodo raíz o no.
+- **Estructura causal**: analiza si la estructura del grafo es compatible con los patrones de dependencia observados en los datos. Para ello, se comprueba que las *condiciones de independencia condicional* implícitas en el grafo y derivadas de la propiedad de Markov sean consistentes con las relaciones empíricas. Además, se generan versiones permutadas del grafo alterando aleatoriamente las direcciones de las aristas, y se evalúa cuántas de estas pertenecen a la misma clase de equivalencia de Markov que el grafo original. Esto permite cuantificar el *grado de informatividad* de la estructura causal propuesta respecto a configuraciones aleatorias.
+- **Ajuste global**: se obtiene una medida de ajuste global entre la distribución conjunta inducida por el modelo y la distribución empírica mediante la divergencia de Kullback–Leibler (KL).
+- **Supuestos de invertibilidad**: verifica si los mecanismos causales estimados son *invertibles* respecto a sus términos de error. Este supuesto solo es relevante si estamos considerando un modelo causal estructural invertible.
+
+:::tabs sincronizadas
+   :::tab:Python
+      ~~~~ python
+          # Evaluar la validez del modelo probabilístico
+      model_eval_summary = gcm.evaluate_causal_model(
+                                          causal_model,
+                                          data,
+                                          evaluate_causal_mechanisms=True,
+                                          evaluate_causal_structure=True,
+                                          evaluate_overall_kl_divergence=True,
+                                          evaluate_invertibility_assumptions=False
+                                          )
+          # Visualizar los resultados
+          print(model_eval_summary)
+      ~~~~
+   :::tab:Julia
+      ~~~~ Julia live
+      # Evaluar la validez del modelo probabilístico
+      evaluar_modelo(modelo_causal, datos;
+          mecanismos = true,
+          estructura = true,
+          divergencia_kl = true,
+          invertibilidad = false
+      )
+      ~~~~
+
+**4. Emplear el modelo para dar respuesta a consultas dentro del marco de la inferencia intervencional.**
+
+Una vez ajustado y validado el modelo, se puede utilizar para responder a consultas causales mediante intervenciones sobre las variables del sistema. En particular, se pueden generar muestras provenientes de *distribuciones intervencionales* de interés y, a partir de ellas, calcular estadísticos descriptivos, efectos causales o realizar comparaciones entre escenarios alternativos. Por ejemplo, podríamos preguntarnos qué efecto tendría sobre la cantidad de infartos que se producen *intervenir* sobre el estilo de vida de la población, aumentando en 4 horas semanales el tiempo dedicado al ejercicio y mejorando en un 20% la calidad de la dieta.
+
+:::tabs sincronizadas
+   :::tab:Python
+      ~~~~ python
+      # Emplear el modelo para generar muestras bajo intervenciones de interés
+      sample3 = gcm.interventional_samples(
+                                  causal_model,
+                                   {'Ejercicio': lambda x: x+4,
+                                    'Dieta': lambda x: np.minimum(x*1.2,100)},
+                                   num_samples_to_draw=1000
+                                  )
+
+      # Estimamos el ATE en la muestra generada
+      ate3 = sample3['Infarto'].mean()
+      print(f"ATE: {ate3*100:.2f}%")
+      ~~~~
+   :::tab:Julia
+      ~~~~ Julia live
+      # Emplear el modelo para generar muestras bajo intervenciones de interés
+      muestra = muestras_intervencionales(modelo_causal,
+          Dict(:Ejercicio => x -> x + 4,
+               :Dieta => x -> min(1.2x, 100)),
+          1000)
+
+      # Proporción de infartos en la muestra generada
+      # (y en los datos, sin intervenir)
+      println("Infartos con la intervención: ",
+              round(100 * mean(muestra.Infarto); digits = 2), " %")
+      println("Infartos en los datos:        ",
+              round(100 * mean(datos.Infarto); digits = 2), " %")
+      ~~~~
+
+#### Inferencia contrafactual
+
+A continuación, veremos un ejemplo de cómo podemos emplear este paquete para realizar inferencia contrafactual. Veremos que es muy similar al caso anterior, salvo algunos detalles.
+
+**1. Definir el modelo.**
+
+Creamos un objeto de la clase `InvertibleStructural\-CausalModel`, al que pasamos la estructura causal. En este caso, asignamos manualmente los mecanismos causales.
+
+:::tabs sincronizadas
+   :::tab:Python
+      ~~~~ python
+      from dowhy import gcm
+
+      # Semilla para reproducibilidad
+      gcm.util.general.set_random_seed(0)
+
+      # Definir el modelo causal probabilístico
+      causal_model = gcm.InvertibleStructuralCausalModel(graph=nx_graph)
+
+      # Asignar los mecanismos causales
+      causal_model.set_causal_mechanism('SocioEconomicStatus',
+                                        gcm.EmpiricalDistribution())
+      causal_model.set_causal_mechanism('Education',
+                                        gcm.AdditiveNoiseModel(
+                                            gcm.ml.create_linear_regressor()))
+      causal_model.set_causal_mechanism('Health',
+                                        gcm.AdditiveNoiseModel(
+                                            gcm.ml.create_linear_regressor()))
+      causal_model.set_causal_mechanism('WorkExperience',
+                                        gcm.AdditiveNoiseModel(
+                                            gcm.ml.create_linear_regressor()))
+      causal_model.set_causal_mechanism('JobSatisfaction',
+                                        gcm.AdditiveNoiseModel(
+                                            gcm.ml.create_linear_regressor()))
+      ~~~~
+   :::tab:Julia
+      ~~~~ Julia live
+      # Datos de ejemplo (sintéticos): nivel socioeconómico, años de educación,
+      # salud (de 0 a 10),
+      # años de experiencia laboral y satisfacción laboral (de 0 a 10)
+      Random.seed!(4)
+      n = 2000
+      NivelSocioeconomico = randn(n)
+      Educacion = 12 .+ 2 .* NivelSocioeconomico .+ randn(n)
+      Salud = 6 .+ NivelSocioeconomico .+ randn(n)
+      Experiencia = 2 .+ 0.5 .* Educacion .+ 0.8 .* Salud .+ randn(n)
+      Satisfaccion = 1 .+ 0.3 .* Experiencia .+ 0.5 .* Salud .+ 0.5 .* randn(n)
+      datos = (NivelSocioeconomico = NivelSocioeconomico, Educacion = Educacion,
+               Salud = Salud,
+               Experiencia = Experiencia, Satisfaccion = Satisfaccion)
+      grafo = DAG(:NivelSocioeconomico => :Educacion,
+                  :NivelSocioeconomico => :Salud,
+                  :Educacion => :Experiencia, :Salud => :Experiencia,
+                  :Experiencia => :Satisfaccion, :Salud => :Satisfaccion)
+
+      # Semilla para reproducibilidad
+      Random.seed!(0)
+
+      # Definir el modelo causal estructural invertible
+      modelo_causal = ModeloCausalEstructuralInvertible(grafo)
+
+      # Asignar los mecanismos causales
+      asignar_mecanismo!(modelo_causal, :NivelSocioeconomico,
+                         DistribucionEmpirica())
+      asignar_mecanismo!(modelo_causal, :Educacion,
+                         RuidoAditivo(RegresorLineal()))
+      asignar_mecanismo!(modelo_causal, :Salud,
+                         RuidoAditivo(RegresorLineal()))
+      asignar_mecanismo!(modelo_causal, :Experiencia,
+                         RuidoAditivo(RegresorLineal()))
+      asignar_mecanismo!(modelo_causal, :Satisfaccion,
+                         RuidoAditivo(RegresorLineal()))
+      ~~~~
+
+**2. Ajustar el modelo causal a los datos.**
+
+Ajustamos los mecanismos causales a la muestra.
+
+:::tabs sincronizadas
+   :::tab:Python
+      ~~~~ python
+      # Ajustar el modelo causal a los datos
+      gcm.fit(causal_model, data)
+      ~~~~
+   :::tab:Julia
+      ~~~~ Julia live
+      # Ajustar el modelo causal a los datos
+      ajustar!(modelo_causal, datos)
+      ~~~~
+
+**3. Evaluar la validez del modelo.**
+
+Se emplean las mismas métricas que en el caso anterior para evaluar el ajuste del modelo. En este caso, sí evaluamos la hipótesis de invertibilidad de cada una de las asignaciones causales respecto del término de ruido.
+
+:::tabs sincronizadas
+   :::tab:Python
+      ~~~~ python
+      # Evaluar la validez del modelo probabilístico
+      model_eval_summary = gcm.evaluate_causal_model(
+                                          causal_model,
+                                          data,
+                                          evaluate_causal_mechanisms=True,
+                                          evaluate_causal_structure=True,
+                                          evaluate_overall_kl_divergence=True,
+                                          evaluate_invertibility_assumptions=True
+                                          )
+      print(model_eval_summary)
+      ~~~~
+   :::tab:Julia
+      ~~~~ Julia live
+      # Evaluar la validez del modelo probabilístico
+      evaluar_modelo(modelo_causal, datos;
+          mecanismos = true,
+          estructura = true,
+          divergencia_kl = true,
+          invertibilidad = true
+      )
+      ~~~~
+
+**4. Emplear el modelo para dar respuesta a consultas dentro del marco de la inferencia contrafactual.**
+
+Una vez entrenado el modelo y evaluado su ajuste, podemos emplearlo para calcular contrafactuales. Por ejemplo, para el primer individuo de la muestra podemos analizar cómo habrían variado las demás variables medidas en él si hubiese tenido una mejor salud (de 8 puntos sobre 10):
+
+:::tabs sincronizadas
+   :::tab:Python
+      ~~~~ python
+      observed_sample = data.iloc[[0]]
+      print("Observado:")
+      print(observed_sample)
+
+      cntfct_sample = gcm.counterfactual_samples(
+          causal_model,
+          {'Health': lambda x: 8}, # Intervención en el SCM contrafactual
+          observed_data=observed_sample
+          )
+      print("Contrafactual (si Health hubiese sido 8):")
+      print(cntfct_sample)
+      ~~~~
+   :::tab:Julia
+      ~~~~ Julia live
+      observado = seleccionar_filas(datos, [1])
+      println("Observado:")
+      mostrar_tabla(observado)
+
+      contrafactual = muestras_contrafactuales(modelo_causal,
+          Dict(:Salud => x -> 8),     # intervención en el SCM contrafactual
+          observado)
+      println("Contrafactual (si Salud hubiese sido 8):")
+      mostrar_tabla(contrafactual)
+      ~~~~
+
+## Descubrimiento causal con *causal-learn*
+
+Mientras que *DoWhy* se centra en la estimación de efectos causales y el razonamiento intervencional y contrafactual, otra parte fundamental de la inferencia causal es el descubrimiento de la estructura subyacente a partir de datos. Dentro del ecosistema *PyWhy*, esta tarea se aborda con la librería *causal-learn*.
+
+*causal-learn* es un paquete de Python basado en el software *Tetrad* [@tetrad] (originalmente desarrollado en Java), que ofrece implementaciones actualizadas de una amplia gama de algoritmos de descubrimiento causal. Incluye tanto métodos basados en restricciones (como PC y FCI) como métodos de búsqueda y puntuación (como GES o búsquedas exactas). Además, incorpora técnicas basadas en modelos causales funcionales (como LiNGAM o ANM), métodos específicos para datos temporales (como Granger) y aproximaciones más recientes de aprendizaje de representaciones causales con variables ocultas. La librería también proporciona múltiples tests de independencia y funciones de puntuación, junto con interfaces de uso sencillas para cada método.
+
+### Métodos basados en restricciones
+
+Veamos un ejemplo de uso simple del algoritmo PC con *causal-learn*.
+
+:::tabs sincronizadas
+   :::tab:Python
+      ~~~~ python
+      from causallearn.search.ConstraintBased.PC import pc
+      from causallearn.utils.cit import fisherz
+
+      # Transformar el DataFrame en un array de numpy y extraer las etiquetas
+      narray_data = df_data.values
+      labels = df_data.columns
+
+      # Aplicar el algoritmo PC
+      pc_output = pc(
+              narray_data,        # Array con los datos
+              alpha=0.05,         # Nivel de significatividad para los test de indep.
+              uc_priority=-1,     # Regla resolver conflictos al orientar colliders
+              indep_test=fisherz, # Test de independencia a emplear
+              labels=labels       # Nombres de las variables
+              )
+
+      # Visualizar el grafo usando pydot
+      from causallearn.utils.GraphUtils import GraphUtils
+      import matplotlib.image as mpimg
+      import matplotlib.pyplot as plt
+      import io
+
+      pyd = GraphUtils.to_pydot(pc_output.G, labels=labels)
+      png_bytes = pyd.create_png()
+      fp = io.BytesIO(png_bytes)
+      img = mpimg.imread(fp, format='png')
+
+      plt.figure(figsize=(10,6))
+      plt.axis('off')
+      plt.imshow(img)
+      plt.show()
+      ~~~~
+   :::tab:Julia
+      ~~~~ Julia live
+      # Datos de ejemplo (sintéticos), de un SCM lineal gaussiano con este DAG
+      grafo_real = DAG(:X1 => :X3, :X2 => :X3, :X3 => :X4, :X3 => :X5, :X4 => :X5)
+      Random.seed!(3)
+      n = 2000
+      X1 = randn(n)
+      X2 = randn(n)
+      X3 = 0.8 .* X1 .+ 0.6 .* X2 .+ randn(n)
+      X4 = 0.7 .* X3 .+ randn(n)
+      X5 = 0.5 .* X3 .+ 0.6 .* X4 .+ randn(n)
+      datos = (X1 = X1, X2 = X2, X3 = X3, X4 = X4, X5 = X5)
+      println("CPDAG del grafo real:")
+      display(cpdag(grafo_real))
+
+      # Aplicar el algoritmo PC
+      grafo_pc = pc(datos;
+          α = 0.05,                    # nivel de significatividad de los tests de independencia
+          test = TestFisherZ(datos)    # test de independencia a emplear
+      )
+      println("Salida de PC:")
+      display(grafo_pc)
+      ~~~~
+
+Por ejemplo, los grafos (b), (c), (d) y (e) de la Figura [1](../Aprendizaje_de_Modelos_Causales/index.html#figura_figex_pc_all) se han obtenido con este código.
+
+Un aspecto importante a tener en cuenta es que se debe usar un test de independencia adecuado al tipo de variables que contenga nuestro conjunto de datos (véase la Sección [Tests de independencia condicional](../Aprendizaje_de_Modelos_Causales/index.html#m%C3%A9todos_de_descubrimiento_causal/m%C3%A9todos_basados_en_independencia/tests_de_independencia_condicional)).
+
+### Métodos de búsqueda y puntuación
+
+Veamos un ejemplo de uso simple del algoritmo GES con *causal-learn*.
+
+:::tabs sincronizadas
+   :::tab:Python
+      ~~~~ python
+      from causallearn.search.ScoreBased.GES import ges
+
+      # Transformar el DataFrame en un array de numpy y extraer las etiquetas
+      narray_data = df_data.values
+      labels = df_data.columns
+
+      # Aplicar el algoritmo GES
+      ges_output = ges(narray_data,                 # Array con los datos
+                       score_func="local_score_BIC" # Función de puntuación
+                       )
+
+      # Visualizar el grafo usando pydot
+      from causallearn.utils.GraphUtils import GraphUtils
+      import matplotlib.image as mpimg
+      import matplotlib.pyplot as plt
+      import io
+
+      pyd = GraphUtils.to_pydot(ges_output["G"], labels=labels)
+      png_bytes = pyd.create_png()
+      fp = io.BytesIO(png_bytes)
+      img = mpimg.imread(fp, format='png')
+
+      plt.figure(figsize=(10,6))
+      plt.axis('off')
+      plt.imshow(img)
+      plt.show()
+      ~~~~
+   :::tab:Julia
+      ~~~~ Julia live
+      # Aplicar el algoritmo GES con la puntuación BIC
+      # (traza = true: escribe cada paso)
+      grafo_ges = ges(datos; puntuacion = PuntuacionBIC(datos), traza = true)
+      println("Salida de GES:")
+      display(grafo_ges)
+      ~~~~
+
+Por ejemplo, los grafos (b), (c), (d) y (e) de la Figura [2](../Aprendizaje_de_Modelos_Causales/index.html#figura_figex_ges_all) se han obtenido con este código.
+
+De nuevo, la función de puntuación a emplear dependerá del tipo de variables que contenga nuestro conjunto de datos (véase la Sección [Funciones de puntuación](../Aprendizaje_de_Modelos_Causales/index.html#m%C3%A9todos_de_descubrimiento_causal/m%C3%A9todos_basados_en_puntuaci%C3%B3n_y_b%C3%BAsqueda/funciones_de_puntuaci%C3%B3n)).
+
+## Referencias
+
+<div class="referencias" data-lecturas=""></div>

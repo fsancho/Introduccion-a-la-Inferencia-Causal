@@ -1,0 +1,258 @@
+/* =====================================================================
+   ejecutable.css — bloques de Julia ejecutables (lo carga ejecutable.js)
+   ===================================================================== */
+
+/* Cada bloque es una CELDA, como en un cuaderno: el código arriba, la barra de botones
+   pegada debajo y la salida al final, en una sola caja de borde fino y con líneas suaves
+   entre las partes. */
+.md .ej {
+    width: 100%;
+    margin: 1em 0;
+    border: 1px solid #dcdce2;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #fff;
+}
+.md .ej pre.listing {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    border-radius: 0;
+    background-color: #f5f5f7;
+    resize: none;                   /* sin el tirador de markdeep */
+}
+
+/* Un bloque !!! (p. ej. !!!code) que contiene bloques ejecutables lo dice en su título, a la
+   derecha, aunque el contenido esté plegado en un <details> */
+.md .admonition:has(.ej) > .admonition-title::after {
+    content: "▶ live";
+    float: right;
+    margin-left: .8em;
+    padding: .05em .6em;
+    font-size: 12px;
+    font-weight: normal;
+    font-style: normal;
+    line-height: 1.6;
+    letter-spacing: .3px;
+    color: #9558b2;
+    background: #f5eff8;
+    border: 1px solid #c9b3d6;
+    border-radius: 10px;
+}
+
+/* Aviso de prácticas desactualizadas: fijo abajo a la derecha (el primer bloque ejecutable
+   puede estar dentro de un desplegable cerrado), con botón para cerrarlo */
+.ej-aviso {
+    position: fixed;
+    right: 1em;
+    bottom: 1em;
+    z-index: 1000;
+    max-width: 380px;
+    padding: .7em 2em .7em 1em;
+    font: 14px/1.45 Georgia, serif;
+    color: #333;
+    background: #fff8e1;
+    border: 1px solid #e0c060;
+    border-left: 5px solid #9558b2;
+    border-radius: 4px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .15);
+}
+.ej-aviso a { color: #7d4498; }
+.ej-aviso-cerrar {
+    position: absolute;
+    top: .2em;
+    right: .4em;
+    font-size: 18px;
+    color: #888;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+/* Un desplegable (<details>) con bloques ejecutables, sin el alto máximo de newsmag2.css: las
+   salidas (figuras, texto) lo harían crecer y saldría una barra de desplazamiento dentro */
+details[open]:has(.ej)::details-content { max-height: none; overflow: visible; }
+
+/* Lo oculto (el código original mientras se edita, el editor si no, la salida vacía) no se ve,
+   aunque su regla le dé otro `display` */
+.md .ej [hidden] { display: none !important; }
+
+/* El editor: con el aspecto de un listado */
+.md .ej-editor {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: .6em 1em;
+    font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace;
+    font-size: 15px;
+    line-height: 1.45;
+    tab-size: 4;
+    white-space: pre;
+    overflow-x: auto;
+    resize: vertical;
+    color: #222;
+    background-color: #fffdf3;      /* algo más cálido que el listado: se nota que se está editando */
+    border: none;
+    border-bottom: 1px solid #e3d9a8;
+    border-radius: 0;
+    outline: none;
+}
+.md .ej-editor:focus { box-shadow: inset 0 0 0 1px #9558b2; }
+
+/* Barra de botones, pegada bajo el código: «▶ Ejecutar» destaca; «Editar» es discreto;
+   «Reiniciar», que afecta a toda la página, a la derecha */
+.md .ej-barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35em;
+    padding: .3em .6em;
+    background: #f5f5f7;
+    border-top: 1px solid #e6e6ec;
+    font-size: 13.5px;
+    line-height: 1.4;
+}
+.md .ej-boton {
+    font: inherit;
+    padding: .12em .65em;
+    color: #7d4498;                 /* el morado de Julia (como !!!code) */
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.md .ej-boton:hover { background: #ece4f2; }
+.md .ej-boton:first-child { color: #fff; background: #9558b2; border-color: #9558b2; }
+.md .ej-boton:first-child:hover { background: #7d4498; }
+.md .ej-barra .ej-boton:nth-child(3) { order: 9; margin-left: auto; color: #888; }   /* ↺ Reiniciar */
+.md .ej-barra .ej-boton:nth-child(3):hover { color: #7d4498; }
+.md .ej-boton:disabled { opacity: .55; cursor: progress; }
+/* "▶ Ejecutar" convertido en "■ Detener" mientras el bloque trabaja */
+.md .ej-boton.ej-detener,
+.md .ej-boton.ej-detener:hover { color: #fff; background: #c0392b; border-color: #c0392b; }
+.md .ej-boton.ej-detener:hover { background: #a93226; }
+.md .ej-estado { margin-left: .4em; color: #888; font-style: italic; }
+.md .ej-estado.ej-ocupado { color: #9558b2; }
+.md .ej-estado a.ej-ir { color: inherit; text-decoration: underline dotted; }
+
+/* El círculo punteado que gira mientras el bloque trabaja (o espera a los anteriores) */
+.md .ej-giro {
+    display: inline-block;
+    width: .85em;
+    height: .85em;
+    margin-right: .45em;
+    vertical-align: -.1em;
+    border: 2px dotted #9558b2;
+    border-radius: 50%;
+    animation: ej-girar 1.2s linear infinite;
+}
+@keyframes ej-girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .md .ej-giro { animation-duration: 4s; } }
+.md .ej-estado.ej-bien { color: #2e7d32; font-style: normal; }
+.md .ej-estado.ej-mal  { color: #c0392b; font-style: normal; }
+
+/* Salida: al final de la celda, sobre blanco y con un pequeño rótulo, para que no se
+   confunda con el código */
+.md .ej-salida {
+    margin: 0;
+    padding: .5em 1em .6em;
+    border-top: 1px solid #e6e6ec;
+    background: #fff;
+    text-align: left;
+}
+.md .ej-salida::before {
+    content: var(--t-salida, "salida");   /* (md/idioma.js) */
+    display: block;
+    margin-bottom: .2em;
+    font-size: 11px;
+    font-variant: small-caps;
+    letter-spacing: .08em;
+    color: #aaa;
+}
+.md .ej-salida:has(.ej-entrada)::before,
+.md .ej-salida:has(> .ej-guardado:only-child)::before { content: none; }   /* solo el aviso: no hay salida */
+.md .ej-salida.ej-pendiente { opacity: .45; }
+.md .ej-salida pre {
+    margin: .2em 0;
+    padding: 0;
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: none;
+}
+.md .ej-valor { color: #333; }
+/* Modo consola (~~~~ Julia live repl): cada expresión tras "julia>", como en la consola de Julia.
+   La transcripción sustituye al bloque de código, así que lleva su mismo fondo */
+.md .ej-salida:has(.ej-entrada) { background: #f5f5f7; padding: .4em .9em; }
+.md .ej-entrada { color: #222; margin-top: .5em; }
+.md .ej-entrada:first-child { margin-top: .2em; }
+.md .ej-prompt { color: #389826; font-weight: bold; }     /* el verde de Julia */
+.md .ej-texto { color: #555; }
+.md .ej-error { color: #c0392b; }
+.md .ej-figura {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: .4em 0;
+}
+.md .ej-interactiva { width: 100%; height: auto; }   /* figura de plotly.js (bloques live interactivo) */
+.md .ej-compartido {                                  /* «⇄ comparte puntos»: lo que leen los bloques de otros lenguajes */
+    font-size: .8em;
+    color: #777;
+    margin: .3em 0;
+}
+.md .ej-lienzo {                                      /* el lienzo vivo de un bloque de JavaScript: lienzo(ancho, alto) */
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: .4em 0;
+    outline: none;
+}
+.md .ej-guardado {
+    margin-bottom: .4em;
+    font-size: 12.5px;
+    color: #999;
+    hyphens: manual;
+}
+
+/* «¿Por qué falla?»: la explicación del error con el modelo del servidor del libro (ejecutable.js + asistente.js) */
+.md .ej-explicacion {
+    margin: .4em 0;
+    padding: .5em .7em;
+    border-left: 3px solid var(--acento, #1d3a5f);
+    background: color-mix(in srgb, var(--acento, #1d3a5f) 5%, white);
+    font-size: .95em;
+}
+.md .ej-explicar {
+    font: inherit;
+    padding: .2em .7em;
+    border: 1px solid var(--acento, #1d3a5f);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--acento, #1d3a5f);
+    cursor: pointer;
+}
+.md .ej-explicar:hover { background: var(--acento, #1d3a5f); color: #fff; }
+.md .ej-explicar-nota { color: #666; font-size: .88em; }
+.md .ej-explicacion pre.asis-firma {           /* el arreglo propuesto: un bloque de código visible */
+    margin: .4em 0;
+    padding: .4em .6em;
+    background: #fff;
+    border: 1px solid #d8dee8;
+    border-radius: 4px;
+    font-size: 13px;
+    white-space: pre-wrap;
+}
+/* Los controles de un bloque de JavaScript (deslizador, boton), sobre su lienzo */
+.md .ej-controles { display: flex; flex-wrap: wrap; gap: .4em 1.4em; align-items: center; margin: .5em 0; font-size: .9em; }
+.md .ej-control { display: inline-flex; align-items: center; gap: .5em; }
+.md .ej-control input[type=range] { width: 11em; accent-color: var(--acento); }
+.md .ej-control output { min-width: 3em; font-family: monospace; color: #555; }
+.md .ej-control button { font: inherit; padding: .15em .8em; cursor: pointer; }
+.md .ej-controles .ej-error { flex-basis: 100%; margin: 0; }
+/* Lo que puede haber quedado desfasado (no hay actualización en cascada): la salida, apagada, con su aviso */
+.md .ej-viejo > :not(.ej-desfasado) { opacity: .5; }
+.md .ej-desfasado { font-size: .8em; color: #8a5a00; margin: 0 0 .4em; }
+.md .ej-siguientes { font-size: .8em; color: #666; margin: .5em 0 0; }
+.md .ej-siguientes .ej-boton { font-size: 1em; margin-left: .3em; }

@@ -1,0 +1,85 @@
+<meta charset="utf-8" lang="en"><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Running the code on the pages
+
+Some code blocks in the chapters are **executable**: below them are the buttons **▶ Run**, **✎ Edit** and **↺ Restart**. You can change the code and see right away what it does: the text output, the final value and the figures.
+
+**Julia** code is not run on the web, but **on your computer**, with your Julia installation and the codex's libraries. To do so you have to start the **codex server**, a small Julia program that waits in a window while you work.
+
+!!!note: Python and JavaScript need nothing
+   **Python** and **JavaScript** blocks (if the codex has them) run in the browser itself, with nothing to install, and also on the published website. Python, with [Pyodide](https://pyodide.org): the first time you run one, the browser downloads Python and the packages it uses (a few seconds, with an internet connection); after that they stay stored. The most common packages work (numpy, pandas, scipy, scikit-learn, statsmodels, networkx, matplotlib…), as do those on PyPI written only in Python, but not those with compiled code that has no version for the browser (PyTorch, TensorFlow…).
+
+## Starting the server
+
+You need Julia and the codex's **exercise package**: how to get and install them, step by step, is explained in [Start here](../empieza.html).
+
+On Windows, double-click `arrancar.bat`, in the package folder (the one with the codex's name); on macOS or Linux, run `sh arrancar.sh` in a terminal, inside that folder. (It is the same as running, from it, `julia Julia/Servidor/arrancar.jl`.)
+
+!!!note: The first time takes a while
+   The first time it installs what it needs (the codex's Julia packages and, just for the server, `HTTP` and `JSON`): it needs an internet connection and may take several minutes. After that, starting takes less than a minute (the slowest part is loading `Plots`).
+
+When it finishes, open the **codex's website** in the browser: while the server window is open, the executable blocks on all its pages work (the first time, the browser may ask whether you allow the page to access your local network: it is to talk to the server on your computer). If you have the full copy of the codex, with the pages, open that copy instead, served by the server itself (`http://127.0.0.1:8100`).
+
+If the exercises on your computer are older than those published on the website, the pages let you know (bottom right) so that you can download the new package.
+
+To stop it, close its window or press `Ctrl+C` in it.
+
+## How the blocks work
+
+- **One session per page.** The blocks on a page share variables and functions, like a notebook: what one block defines, the following ones use. If you run a block without having run the earlier ones, those are run first, in order.
+- **No cascade.** If you run a block again, the following ones are NOT updated on their own: they keep their output, which the page dims with a warning (“may be out of date”); below the block, **▶ Run them** runs them again in order. While you edit a block, its output warns that it belongs to the earlier code.
+- **↺ Restart** starts the page's session from scratch (everything defined is forgotten).
+- **✎ Edit** (or double-click on the code) lets you modify it; `Ctrl+Enter` runs it. **↶ Original** goes back to the page's code.
+- What the code prints (`println`...) is shown, along with the `Plots` figures, the `animar` animations, and the value of the last line (as in the REPL; if it ends in `;`, it is not).
+- `include("Libreria.jl")` files are looked up in the folder of the codex's libraries (the one given in its `libro.toml`), without writing the path. A library already loaded in the session is not loaded again, unless the file has changed.
+- **Time limit:** a run that goes over 60 seconds is cut off; Julia restarts and the session starts from scratch (it can be changed with the `CODICE_LIMITE` environment variable). So that you don't have to wait, while a block is working its **▶ Run** button becomes **■ Stop**, with the same effect.
+
+Without the server, each block shows the output saved when the page was prepared (if there is one), but it cannot be modified or run again.
+
+## Security
+
+The code really runs on your computer, so the server is careful:
+
+- it only listens on your own computer (`127.0.0.1`), not on the network;
+- it only accepts code from the pages it serves itself and from the codex's website: any other web page that tries receives a rejection;
+- it does not accept pages opened as a file from the disk (that is why, to work offline, you should open the pages from the server: `http://127.0.0.1:8100`, or the address shown in its window).
+
+Even so, only run code you understand, as you would in your own Julia.
+
+## For the teacher: adding executable blocks
+
+<details><summary>See how they are made</summary>
+
+An executable block is a code block with the word `live` after the language, fenced with `~~~~` or with backticks (it can be indented inside a `!!!`, a tab, a `<details>`...). The language is the first word: `Julia live` (on the codex server), `Python live` and `JS live` (in the browser). Each language has its own session:
+
+~~~~none
+```Julia live
+include("Ejemplo.jl")          # a library of the codex, without a path
+suma_hasta(10)
+```
+~~~~
+
+With `Julia live repl`, the block runs **as in the Julia console**: expression by expression, and the output shows each one after `julia>` with its result (unless it ends in `;`); an error is shown at its expression and does not stop the others. The same goes for `Python live repl` (after `>>>`) and `JS live repl` (after `>`). In all blocks the console's scoping rules apply (and VS Code's): a top-level loop can modify a global variable.
+
+The page states in its first line, before `tema.js`, the folder where the `include` files are looked up (the one with the codex's libraries, the one in `[codigo] librerias` in `libro.toml`; in this example, `Julia/Librerias`):
+
+```none
+<meta charset="utf-8" lang="en"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+```
+
+In Python, the codex's libraries (those in `[codigo.python] librerias`, or `Python/Librerias`) are simply imported (`import Ejemplo`) and packages load on their own when imported; matplotlib figures are shown when the block finishes. In JavaScript, libraries are loaded with `load("Ejemplo.js")` (and modules, such as three.js, with `import("…").then(…)`), and `canvas(width, height)` puts a live canvas below the block: what is drawn on it is seen right away, including animations and 3D scenes with WebGL, and it receives the mouse and the keyboard.
+
+Blocks in **different languages** don't see each other's variables, but they can pass data: `share(:name, value)` in Julia (or `share("name", value)` in Python and JavaScript) leaves the data, and the blocks that come after read it in `shared.name` (JavaScript) or `shared["name"]` (Python). Below the block, “⇄ shares name” appears. What travels is data: numbers, strings, lists and dictionaries (a matrix, as a list of rows; a `NaN`, as `null`; a `struct`, with its fields). What a Julia block shares is saved with its output, so without a server the JavaScript blocks draw with the saved data: Julia computes, JavaScript draws (explained in the system's tutorial, in its “Executable code” chapter).
+
+And the other way round, with the server running: a JavaScript block asks Julia to compute with `julia(code, variables)`, which gives a promise with the value of the code as data (`julia("lorenz(ρ = r)", {r: 20}).then(draw)`); before that, the page runs any earlier Julia blocks still pending. With `slider(name, {min, max, value, step}, onChange)` and `button(name, onClick)`, the block puts controls over its canvas: each change can call Julia again (changes that arrive while it computes are merged into one). Without a server, `julia(…)` is rejected with a warning. From Python, the same, with `await`: `t = await julia("lorenz(ρ = r)", {"r": 20})` (a Julia error, `JuliaError`).
+
+So that Julia's outputs can be seen without a server, they are saved next to the page (`index.html` → `index.salidas.js`, which is published with it):
+
+```none
+julia --project=. Julia/Servidor/guardar_resultados.jl Temas/<Chapter>/index.html
+```
+
+It has to be repeated whenever the page's blocks change (or the code of the libraries it uses): a block whose code does not match the saved one shows no output. The codex's panel warns about it and does it (“Bring up to date”).
+
+Technical details (server routes, work process, allowed origins) in `Julia/Servidor/README.md`.
+
+</details>

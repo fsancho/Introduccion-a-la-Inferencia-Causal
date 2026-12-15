@@ -1,0 +1,1248 @@
+/* =====================================================================
+   newsmag2.css — estilo de las páginas del libro (Markdeep 2)
+
+   Lo carga el tema md/tema.js (opción `stylesheets`); se aplica DESPUÉS
+   del estilo propio de Markdeep 2, así que basta con cambiar lo que difiere.
+   Deriva del antiguo newsmag.css de Markdeep 1.
+
+   Índice
+     1. Fuentes y variables (colores de los bloques, medidas de la maqueta)
+     2. Texto base
+     3. Barra superior y título de la página
+     4. Cabeceras de sección
+     5. Índice lateral
+     6. Maquetación: índice | texto | columna de notas al margen
+     7. Bloques !!! (definiciones, ejemplos, código, ejercicios...)
+     8. Notas al margen (!!!side)
+     9. Código
+    10. Tablas
+    11. Desplegables (<details>)
+    12. Pestañas (:::tabs de markdeep-plus.js)
+    13. Barra superior que se esconde al bajar (clase puesta por tema.js)
+    14. Navegación entre capítulos, pie de licencia, créditos de las imágenes y referencias
+
+   Recordatorio de Markdeep 2: la barra superior es #site_header, el
+   índice #main_nav, el texto #article; el título de la página es el h1 y
+   las secciones empiezan en h2.
+   ===================================================================== */
+
+
+/* =====================================================================
+   1. Fuentes y variables
+   ===================================================================== */
+
+/* Letra de la barra superior (el título del libro) */
+@import url('https://fonts.googleapis.com/css?family=Playfair+Display&display=swap');
+
+:root {
+    /* EL COLOR DE ACENTO DEL LIBRO (azul tinta): barra superior, títulos de sección, portada.
+       Los enlaces usan un azul de la misma familia (sección 2). */
+    --acento: #1d3a5f;
+    --acento-suave: #b9c4d2;    /* líneas finas del mismo tono */
+    --color-enlace: var(--color-enlace, #1d5a8e);    /* los enlaces del texto (sección 2) */
+
+    /* Color de la franja izquierda de cada tipo de bloque !!! */
+    --adnote:      rgba(128, 174, 253, 0.4);   /* note (azul)        */
+    --adteorema:   rgba(0, 0, 200, .5);        /* teorema            */
+    --addef:       rgba(200, 0, 0, .5);        /* def (rojo)         */
+    --adalgo:      rgba(60, 60, 60, 0.4);      /* alg                */
+    --addemo:      rgba(100, 100, 100, 0.4);   /* demo               */
+    --adcode:      #9558b2;                    /* code (morado Julia) */
+    --adside:      rgba(165, 165, 165, 0.5);   /* side               */
+    --adnoteright: rgba(120, 120, 120, 0.4);   /* note-right         */
+    --adejemplo:   rgba(0, 200, 0, 0.5);       /* ejemplo (verde)    */
+    --adatencion:  rgba(255, 145, 0, .4);      /* att y warn (naranja) */
+    --adejercicio: rgb(0, 0, 0);               /* ejercicio (negro)  */
+    --adavanzado:  rgba(0, 140, 140, 0.55);    /* avanzado (verde azulado): requiere un tema posterior */
+    /* Fondos de los bloques */
+    --adbackground:      rgba(150, 150, 150, .15);
+    --adbackgroundlight: rgba(220, 220, 220, 0.15);
+
+    /* Maquetación (ver sección 6) */
+    --nav-size: 190px;          /* ancho del índice (Markdeep 2 trae 224px) */
+    /* ancho del texto: crece con la ventana (útil al proyectar), entre 680 y 1000px;
+       es lo que queda tras el índice, la columna de notas y los márgenes */
+    --ancho-texto: clamp(680px, calc(100vw - var(--nav-size) - var(--ancho-notas) - var(--hueco-notas) - 2 * var(--article-padding) - 60px), 1000px);
+    /* ancho de las notas al margen: crece con la ventana (210px en portátil, ~290px a 1920) */
+    --ancho-notas: clamp(210px, 15vw, 300px);
+    --hueco-notas: 30px;        /* separación entre el texto y las notas */
+}
+
+
+/* =====================================================================
+   2. Texto base
+   ===================================================================== */
+
+body#md {
+    position: relative;
+    margin: 0 auto;
+    padding: 0;
+    color: #333;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 165%;
+    text-align: justify;
+    overflow-x: hidden;
+    -webkit-hyphens: auto;
+    hyphens: auto;                  /* división de palabras con guion (lang="es") */
+    hyphenate-limit-chars: 6 3 2;   /* solo palabras de 6+ letras, 3 antes y 2 después */
+}
+
+/* Tipo de letra: el serif de las páginas de Markdeep 1 */
+body.md, .md article {
+    font-family: Palatino, Georgia, "Times New Roman", serif;
+}
+
+/* Markdeep 2 pone su propia letra a enlaces y cabeceras: que hereden la del texto */
+.md a,
+.md h2, .md h3, .md h4, .md h5, .md h6 {
+    font-family: inherit;
+}
+
+/* Enlaces del texto: se reconocen por un SUBRAYADO fino y separado de las letras (que no
+   corta los rasgos que bajan, g, p, q), en un azul sobrio; así no se confunden con las
+   negritas, que se reconocen por el grosor. Al pasar el ratón, el subrayado se hace pleno.
+   Los enlaces sin clase de los párrafos, listas, tablas, citas y avisos de los bloques
+   ejecutables y bloques !!!, las referencias internas de markdeep-plus ([[#etiq]] → «Definición 3»)
+   y las direcciones escritas tal cual (markdeep las enlaza con la clase url);
+   los del índice, las tarjetas, las notas numeradas, los créditos... tienen su propio estilo. */
+.md :is(p, li, td, th, dd, blockquote, .admonition, .ej-guardado) a:is(:not([class]), .mdplus-ref, .url):not(.credito-imagen a, header a) {
+    color: var(--color-enlace, #1d5a8e);
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in srgb, var(--color-enlace, #1d5a8e) 35%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: .18em;
+    text-decoration-skip-ink: auto;
+    transition: text-decoration-color .15s, text-decoration-thickness .15s;
+}
+.md :is(p, li, td, th, dd, blockquote, .admonition, .ej-guardado) a:is(:not([class]), .mdplus-ref, .url):not(.credito-imagen a, header a):hover {
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 2px;
+}
+/* Los que salen del libro (Wikipedia, artículos...) llevan detrás una flechita ↗, sin subrayar */
+.md :is(p, li, td, th, dd, blockquote, .admonition, .ej-guardado) a:is(:not([class]), .mdplus-ref, .url):not(.credito-imagen a, header a):is([href^="http:"], [href^="https:"])::after {
+    content: "↗";
+    display: inline-block;          /* así no hereda el subrayado */
+    font-size: .7em;
+    margin-left: .12em;
+    vertical-align: .35em;
+    color: color-mix(in srgb, var(--color-enlace, #1d5a8e) 70%, transparent);
+    text-decoration: none;
+}
+
+/* Diagramas (```diagram): Markdeep 2 escribe sus textos en Helvetica (--diagram-font); aquí, con la del texto.
+   (El dibujo sigue la rejilla de caracteres del fuente: el texto con letra proporcional ocupa
+   algo menos que en el fuente, así que conviene dejar espacio alrededor de las etiquetas.) */
+.md svg.diagram {
+    --diagram-font: Palatino, Georgia, "Times New Roman", serif;
+}
+
+/* Guiones también en los elementos a los que Markdeep 2 se los quita */
+.md p, .md li, .md div, .md blockquote, .md td, .md th {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 6 3 2;
+}
+
+.md li {
+    text-align: justify;
+    width: 95%;
+}
+
+img {
+    margin: 2px 15px 0 15px;
+}
+
+/* *texto* en cursiva y **texto** en negrita, como en Markdeep 1
+   (Markdeep 2, por defecto, pone *texto* en negrita y **texto** en cursiva) */
+.md em.asterisk     { font-style: italic; font-weight: inherit; }
+.md strong.asterisk { font-style: normal; font-weight: bolder; }
+
+
+/* =====================================================================
+   3. Barra superior y título de la página
+   ===================================================================== */
+
+/* La barra con el título del libro, que enlaza a la portada: blanca, con el título en el
+   color de acento y una línea fina debajo.
+   Queda por encima de todo, también de las notas al margen (sección 13). */
+.md #site_header {
+    font-family: "Playfair Display", serif;
+    font-weight: 900;
+    font-size: 40px;
+    line-height: 1.2;
+    padding: 6px 10px;
+    color: var(--acento);
+    background-color: #fff;
+    border-bottom: 1px solid #ddd;
+    z-index: 2000;
+    transition: transform .3s ease;
+}
+.md #site_header a, .md #site_header a:visited {
+    color: var(--acento);
+    text-decoration: none;
+    font-family: "Playfair Display", serif;
+}
+/* Markdeep 2 la dibuja como un menú: una lista con un único enlace, centrado */
+.md #site_header > ul { text-align: center; }
+.md #site_header > ul > li { padding-right: 0; text-align: center; }
+
+/* Menos hueco entre la barra y el comienzo de la página */
+#main_header { padding-top: 12px; }
+
+/* Título de la página (# Título): centrado y grande */
+.md h1 {
+    margin-top: 0;
+    font-weight: bold;
+    font-size: 30px;
+    font-style: normal;
+    color: #000;
+    text-align: center;
+}
+/* Encima del título de un capítulo: «Capítulo N · Parte X» (lo pone md/cursos.js con libro.js) */
+.md .capitulo-num {
+    text-align: center;
+    font-variant: small-caps;
+    letter-spacing: .12em;
+    font-size: 15px;
+    color: var(--acento);
+    margin-bottom: -.4em;
+}
+
+
+/* =====================================================================
+   4. Cabeceras de sección (## → h2, ### → h3, #### → h4)
+   ===================================================================== */
+
+/* Sin números de sección ni subrayados */
+.md h2:before, .md h3:before, .md h4:before, .md h5:before, .md h6:before { content: none; }
+.md h2, .md h3, .md h4, .md h5, .md h6 { border: none; }
+
+.md h2 {                        /* versalitas en el color de acento, con una línea fina debajo */
+    font-size: 21px;
+    font-weight: 700;
+    font-variant: small-caps;
+    letter-spacing: .04em;
+    color: var(--acento);
+    border-bottom: 1px solid var(--acento-suave);
+    padding-bottom: 4px;
+}
+.md h3 {                        /* versalitas en el color de acento, sin línea */
+    font-size: 18px;
+    font-weight: 600;
+    font-variant: small-caps;
+    letter-spacing: .03em;
+    color: var(--acento);
+}
+.md h4 {                        /* gris en cursiva */
+    font-size: 15px;
+    font-weight: 200;
+    font-style: italic;
+    color: #999;
+}
+.md h5 {
+    font-weight: 800;
+}
+
+
+/* =====================================================================
+   5. Índice lateral (#main_nav)
+   ===================================================================== */
+
+/* La misma letra que el texto, sin justificar ni guiones, y compacto */
+.md #main_nav, .md #main_nav * {
+    font-family: Palatino, Georgia, "Times New Roman", serif;
+    text-align: left;
+    hyphens: manual;
+}
+/* Jerarquía: las secciones (##) en versalitas y en el color de acento, como los títulos
+   del texto; las subsecciones (### y ####) en gris, cada nivel más claro y pequeño. */
+.md #main_nav { --overview-mark-width: 2px; }
+.md #main_nav .longTOC a { color: #555; text-decoration: none; transition: color .15s, background-color .15s; }
+.md #main_nav .longTOC li.level2 > a {
+    color: var(--acento);
+    font-weight: 600;
+    font-variant: small-caps;
+    letter-spacing: .03em;
+    font-size: 15px;
+    line-height: 1.3;
+}
+.md #main_nav .longTOC li.level3 > a { font-size: 13.5px; line-height: 1.35; color: #444; }
+.md #main_nav .longTOC li.level4 > a { font-size: 12.5px; line-height: 1.35; color: #777; }
+.md #main_nav .longTOC a:hover { color: var(--acento); }
+/* La sección que se está leyendo (markdeep la marca con aria-current): barra fina y
+   texto en el color de acento, con un fondo muy suave */
+.md #main_nav .longTOC a[aria-current=location] {
+    border-left-color: var(--acento);
+    color: var(--acento);
+    background-color: color-mix(in srgb, var(--acento, #1d3a5f) 6%, transparent);
+}
+
+
+/* =====================================================================
+   6. Maquetación: índice | texto | columna de notas al margen (estilo Tufte)
+
+   Markdeep 2 centra el texto en el espacio que deja el índice. Aquí, a la
+   derecha del texto se reserva una columna FIJA para las notas (!!!side),
+   en lugar de márgenes en porcentaje. Las medidas están en :root (sección 1).
+   Por debajo de 1100px no hay columna de notas (ver sección 8).
+   ===================================================================== */
+
+#article {
+    margin: 0 auto;             /* centrado en el espacio que deja el índice */
+    max-width: calc(var(--ancho-texto) + var(--ancho-notas) + var(--hueco-notas) + 2 * var(--article-padding));
+    padding-right: calc(var(--ancho-notas) + var(--hueco-notas) + var(--article-padding));
+}
+
+@media (max-width: 1100px) {
+    #article {
+        max-width: calc(var(--ancho-texto) + 2 * var(--article-padding));
+        padding-right: var(--article-padding);
+    }
+}
+
+
+/* =====================================================================
+   7. Bloques !!! (admoniciones)
+
+   Todos: franja de color a la izquierda (--color-bloque) y fondo gris
+   suave. Cada tipo solo elige su color y, si acaso, su fondo.
+   ===================================================================== */
+
+.md .note, .md .warn, .md .def, .md .alg, .md .teorema, .md .lema, .md .proposicion, .md .corolario, .md .note-right,
+.md .principio, .md .observacion,
+.md .ejemplo, .md .demo, .md .att, .md .code, .md .ejercicio, .md .avanzado {
+    position: relative;
+    margin: 1rem 0;
+    padding: .4rem 0.8rem;
+    border-radius: .2rem;
+    border-left: 0.5rem solid var(--color-bloque);
+    background-color: var(--adbackground);
+    break-inside: avoid;        /* no se parten entre columnas */
+}
+
+.md .note       { --color-bloque: var(--adnote);      background-color: var(--adbackgroundlight); }
+.md .demo       { --color-bloque: var(--addemo);      background-color: var(--adbackgroundlight); }
+.md .warn       { --color-bloque: var(--adatencion);  background-color: rgba(255, 145, 0, .15); }
+.md .att        { --color-bloque: var(--adatencion); }
+.md .def        { --color-bloque: var(--addef); }
+.md .teorema, .md .lema, .md .proposicion, .md .corolario, .md .principio { --color-bloque: var(--adteorema); }
+.md .observacion { --color-bloque: var(--adnote); }
+.md .alg        { --color-bloque: var(--adalgo); }
+.md .ejemplo    { --color-bloque: var(--adejemplo); }
+.md .note-right { --color-bloque: var(--adnoteright); }
+.md .code       { --color-bloque: var(--adcode); }
+.md .ejercicio  { --color-bloque: var(--adejercicio); }
+.md .avanzado   { --color-bloque: var(--adavanzado);  background-color: rgba(0, 140, 140, .07); }
+
+/* El título del bloque, del mismo color (salvo warn, que usa el de Markdeep) */
+.md .note > .admonition-title, .md .demo > .admonition-title, .md .att > .admonition-title,
+.md .def > .admonition-title, .md .teorema > .admonition-title, .md .alg > .admonition-title,
+.md .lema > .admonition-title, .md .proposicion > .admonition-title, .md .corolario > .admonition-title,
+.md .principio > .admonition-title, .md .observacion > .admonition-title,
+.md .ejemplo > .admonition-title, .md .note-right > .admonition-title,
+.md .code > .admonition-title, .md .ejercicio > .admonition-title, .md .avanzado > .admonition-title {
+    border-color: var(--color-bloque);
+}
+
+/* ---- Enunciados formales (def, teorema, alg, ejemplo, demo): estilo de libro de texto ----
+   Sin caja ni fondo: solo una línea fina de color a la izquierda que los delimita. El
+   título, «Definición 4 (Satisfactibilidad).», en línea con el primer párrafo cuando el
+   bloque empieza con texto (si empieza con una lista, una fórmula o código, va en su
+   propia línea). markdeep-plus.js parte el título en .bloque-etiqueta y .bloque-nombre.
+   Los teoremas, en cursiva, como en los libros de matemáticas. */
+.md .def, .md .teorema, .md .lema, .md .proposicion, .md .corolario, .md .principio, .md .observacion, .md .alg, .md .ejemplo,
+.md .demo,
+.md .ejercicio:has(> .admonition-title > .bloque-etiqueta) {
+    background: none;
+    border-radius: 0;
+    border-left: 2px solid var(--color-bloque);
+    padding: .1rem 0 .1rem 1rem;
+    margin: 1.4rem 0;
+}
+.md .def       { --color-bloque: rgba(170, 40, 40, .55); }
+.md :is(.teorema, .lema, .proposicion, .corolario, .principio) { --color-bloque: rgba(40, 60, 170, .55); }
+.md .observacion { --color-bloque: rgba(2, 119, 189, .45); }
+.md .alg       { --color-bloque: rgba(60, 60, 60, .45); }
+.md .ejemplo   { --color-bloque: rgba(40, 140, 40, .5); }
+.md .demo      { --color-bloque: rgba(120, 120, 120, .35); }
+/* La demostración, un poco metida a la izquierda: se ve que depende del enunciado de antes */
+.md .demo      { margin-left: var(--sangria-demo, 1.2rem); }
+/* Los ejercicios de la hoja de ejercicios (markdeepPlusOptions.formales), como enunciados de
+   libro: sin la caja de los recuadros ni su icono; el título, en letra normal */
+.md .ejercicio:has(> .admonition-title > .bloque-etiqueta) {
+    --color-bloque: var(--acento-suave);
+    border: none;
+    border-left: 2px solid var(--color-bloque);
+    border-radius: 0;
+    padding: .1rem 0 .1rem 1rem !important;
+    margin: 1.6rem 0;
+}
+.md .ejercicio:has(> .admonition-title > .bloque-etiqueta)::before { content: none; }
+.md .ejercicio .bloque-etiqueta { color: var(--acento); }
+.md .ejercicio .bloque-nombre strong { font-weight: inherit; }
+
+.md :is(.def, .teorema, .lema, .proposicion, .corolario, .principio, .observacion, .alg, .ejemplo, .demo, .ejercicio:has(> .admonition-title > .bloque-etiqueta)) > .admonition-title {
+    border: none;
+    margin: 0 0 .3em;
+    padding: 0;
+    font-size: inherit;
+    font-weight: normal;
+    background: none;
+}
+.md :is(.def, .teorema, .lema, .proposicion, .corolario, .principio, .observacion, .alg, .ejemplo, .demo, .ejercicio:has(> .admonition-title > .bloque-etiqueta)) .bloque-etiqueta { font-weight: bold; }
+/* el punto final del título (en la demostración, «Demostración.» en negrita, como las demás etiquetas) */
+.md :is(.def, .teorema, .lema, .proposicion, .corolario, .principio, .observacion, .alg, .ejemplo, .demo, .ejercicio:has(> .admonition-title > .bloque-etiqueta)) > .admonition-title::after { content: "."; }
+/* (también si el autor escribe el título, «!!!demo: Demostración»; el :is, para igualar la especificidad de la regla
+   general de los títulos de arriba, que los pone en letra normal) */
+.md .demo:is(.demo, .ejercicio:has(> .admonition-title > .bloque-etiqueta)) > .admonition-title { font-weight: bold; }
+/* La demostración se cierra con un cuadrado (□, como \qed en LaTeX), a la derecha de su última línea (o de la siguiente,
+   si no cabe): flota a la derecha al final de su último párrafo (markdeep-plus.js lo marca, .fin-demo); el bloque
+   contiene la flotación. */
+.md .demo { display: flow-root; }
+.md .demo .fin-demo::after { content: "\25A1"; float: right; margin-left: 1em; font-style: normal; font-weight: normal; }
+.md .demo .fin-demo-solo { margin: 0; }
+
+/* El párrafo vacío que markdeep pone tras el título sobra */
+.md :is(.def, .teorema, .lema, .proposicion, .corolario, .principio, .observacion, .alg, .ejemplo, .demo, .ejercicio:has(> .admonition-title > .bloque-etiqueta)) > .admonition-title + p:empty { display: none; }
+/* Título en línea con el primer párrafo, si el bloque empieza con uno */
+.md :is(.def, .teorema, .lema, .proposicion, .corolario, .principio, .observacion, .alg, .ejemplo, .demo, .ejercicio:has(> .admonition-title > .bloque-etiqueta)):has(> .admonition-title + p:empty + p:not(:empty)) > .admonition-title {
+    display: inline;
+    margin: 0 .35em 0 0;
+}
+.md :is(.def, .teorema, .lema, .proposicion, .corolario, .principio, .observacion, .alg, .ejemplo, .demo, .ejercicio:has(> .admonition-title > .bloque-etiqueta)) > .admonition-title + p:empty + p:not(:empty) {
+    display: inline;
+}
+.md :is(.def, .teorema, .lema, .proposicion, .corolario, .principio, .observacion, .alg, .ejemplo, .demo, .ejercicio:has(> .admonition-title > .bloque-etiqueta)) > .admonition-title + p:empty + p:not(:empty) + * {
+    margin-top: .8em;
+}
+.md :is(.def, .teorema, .lema, .proposicion, .corolario, .principio, .observacion, .alg, .ejemplo, .demo, .ejercicio:has(> .admonition-title > .bloque-etiqueta)) > :last-child { margin-bottom: 0; }
+
+/* Teoremas (y lemas, proposiciones y corolarios, y principios) en cursiva (las fórmulas y el código, no) */
+.md :is(.teorema, .lema, .proposicion, .corolario, .principio) > :not(.admonition-title) { font-style: italic; }
+.md :is(.teorema, .lema, .proposicion, .corolario, .principio) :is(code, mjx-container) { font-style: normal; }
+
+/* ---- Recuadros (note, att, warn, avanzado, note-right, code, ejercicio) ----
+   Lo que acompaña al texto (notas, avisos, código, ejercicios), en recuadros suaves para
+   que no se confundan con los enunciados formales: fondo muy claro del color del tipo,
+   borde fino del mismo color y esquinas redondeadas; el título, en negrita, sin línea. */
+.md .note, .md .att, .md .warn, .md .avanzado, .md .note-right, .md .code, .md .ejercicio {
+    --tinte: 90, 90, 90;
+    background: rgba(var(--tinte), .055);
+    border: 1px solid rgba(var(--tinte), .22);
+    border-radius: 6px;
+    padding: .7rem 1.1rem;
+    margin: 1.3rem 0;
+}
+.md .note       { --tinte: 40, 100, 200; }
+.md .att        { --tinte: 215, 130, 0; }
+.md .warn       { --tinte: 200, 70, 20; }
+.md .avanzado   { --tinte: 0, 130, 130; }
+.md .note-right { --tinte: 110, 110, 110; }
+.md .code       { --tinte: 149, 88, 178; }      /* morado Julia */
+.md .ejercicio  { --tinte: 60, 60, 60; }
+
+.md :is(.note, .att, .warn, .avanzado, .note-right, .code, .ejercicio) > .admonition-title {
+    border: none;
+    margin: 0 0 .45em;
+    padding: 0;
+    background: none;
+    font-weight: bold;
+    color: color-mix(in srgb, rgb(var(--tinte)) 70%, black);   /* el color del tipo, más oscuro para leerse bien */
+}
+.md :is(.ejercicio, .note-right) > .admonition-title { color: #333; }
+.md :is(.note, .att, .warn, .avanzado, .note-right, .code, .ejercicio) > .admonition-title + p:empty { display: none; }
+.md :is(.note, .att, .warn, .avanzado, .note-right, .code, .ejercicio) > :last-child { margin-bottom: 0; }
+
+/* note-right: un recuadro pegado a la derecha, solo tan ancho como su texto */
+.md .note-right {
+    width: fit-content;
+    margin: 1em 0 1em auto;
+}
+
+/* code y ejercicio: más relleno y un icono a la izquierda del título */
+.md .code, .md .ejercicio {
+    padding: 15px 20px;
+    margin-bottom: 20px;
+}
+.md .code      { padding-bottom: 0 !important; }
+.md .ejercicio { padding-bottom: 5px !important; }
+
+.md .code > .admonition-title, .md .ejercicio > .admonition-title {
+    font-weight: bold;
+    padding-left: 3rem;         /* hueco para el icono */
+}
+.md .code::before {             /* logo de Julia */
+    content: "";
+    position: absolute;
+    margin-left: 0;
+    width: 28px;
+    height: 28px;
+    background-image: url('julia-1.svg');
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+.md .ejercicio::before {
+    content: "📑";
+    position: absolute;
+    margin-left: 0;
+}
+
+
+/* =====================================================================
+   8. Notas al margen (!!!side), estilo Tufte
+
+   Flotan a la derecha y se salen del texto hasta la columna de notas
+   (margen derecho negativo). Letra pequeña pero legible, sin línea: el
+   número de la nota, en el color de acento, es la única marca. Al pasar el
+   ratón por la llamada se resalta su nota, y al revés (markdeep-plus.js).
+   ===================================================================== */
+
+.md .side {
+    position: relative;
+    z-index: 100;
+    display: inline;
+    float: right;
+    clear: right;
+    width: var(--ancho-notas);
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-right: calc(-1 * (var(--ancho-notas) + var(--hueco-notas)));
+    padding: 2px 4px 2px 6px;
+    border-radius: 3px;
+    border-left: none;
+    background-color: white;
+    color: #555;
+    font-size: 13px;
+    line-height: 1.4;
+    /* (a la izquierda también la nota sin número, !!!side: de un solo párrafo, que markdeep no mete en un <p> y
+       heredaba la justificación del texto: con lo estrecha que es la columna, quedaban huecos enormes) */
+    text-align: left;
+    hyphens: auto;
+    vertical-align: baseline;
+    transition: background-color .2s;
+}
+.md .side > .admonition-title {
+    border-color: var(--adside);
+}
+
+
+/* Colocadas por markdeep-plus.js (colocarNotas): fuera del texto, con posición absoluta en la
+   columna de notas, a la altura de su llamada. El float de arriba solo queda para cuando no
+   hay JavaScript o mientras se dibuja la página. */
+#article { position: relative; }
+.md .capa-notas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 0;
+}
+.md .side.nota-colocada {
+    position: absolute;
+    float: none;
+    right: var(--article-padding);
+    box-sizing: border-box;     /* el ancho incluye el relleno: queda el hueco de --hueco-notas con el texto */
+    margin: 0;
+    transform-origin: right top;
+}
+/* Compactas, como en Tufte: el número delante del texto, sin línea propia ni raya
+   (también dentro del texto, en pantallas estrechas) */
+.md .side > .admonition-title {
+    float: left;
+    margin: 0 .35em 0 0;
+    padding: 0;
+    border: none;
+    font-weight: bold;
+    color: var(--acento);
+    line-height: inherit;
+}
+.md .side p { margin: 0 0 .3em 0; text-align: left; hyphens: auto; }
+.md .side p:empty { display: none; }
+.md .side.nota-resaltada, .md sup.nota-llamada.llamada-resaltada { background-color: color-mix(in srgb, var(--acento, #1d3a5f) 9%, transparent); }
+.md .nota-hueco { height: 0; }
+
+/* La llamada a una nota (la pone markdeep-plus.js en lugar de $^#$) */
+.md sup.nota-llamada {
+    font-size: 0.7em;
+    line-height: 0;
+    padding: 0 2px;
+    border-radius: 2px;
+    color: var(--acento);
+    font-weight: bold;
+    cursor: default;
+    transition: background-color .2s;
+}
+.md sup.nota-llamada:hover { background-color: color-mix(in srgb, var(--acento, #1d3a5f) 9%, transparent); }
+
+/* Pantallas estrechas: sin columna de notas; cada nota va dentro del
+   texto, como un recuadro discreto (como hace Tufte CSS en el móvil) */
+@media (max-width: 1100px) {
+    .md .side {
+        float: none;
+        display: block;
+        width: auto;
+        margin: .5em 0 .5em 1.5em;
+        padding: .2em .8em;
+        font-size: 0.8rem;
+        background-color: color-mix(in srgb, var(--acento, #1d3a5f) 4%, transparent);
+    }
+}
+
+/* Una sección AVANZADA («## Título {avanzado}»; markdeep-plus deja un <span class="nivel-avanzado"> vacío): una
+   etiqueta discreta junto al título, también en los índices que lo copian. El texto lo pone el CSS (::after), así que
+   no entra en el título que leen las anclas y el mapa. Un códice la cambia con --texto-avanzado y --color-avanzado. */
+.md .nivel-avanzado::after {
+    content: var(--texto-avanzado, var(--t-avanzado, "avanzado"));   /* (--t-…: md/idioma.js) */
+    display: inline-block;
+    margin-left: .55em;
+    padding: .08em .5em .1em;
+    border: 1px solid currentColor;
+    border-radius: 1em;
+    color: var(--color-avanzado, #8a5a12);
+    font: 600 .5em/1.3 system-ui, -apple-system, 'Segoe UI', sans-serif;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    vertical-align: .35em;
+    opacity: .85;
+}
+
+/* Una sección que el CURSO del lector quita de este capítulo (md/cursos.js, campo «sin» de curso.json): atenuada, con un
+   rótulo bajo su título, y su entrada del índice lateral, también. No se esconde: se puede leer igualmente. */
+.md .fuera-del-curso > :not(h2):not(h3):not(.aviso-fuera-del-curso) { opacity: .5; transition: opacity .2s; }
+.md .fuera-del-curso:hover > :not(h2):not(h3):not(.aviso-fuera-del-curso) { opacity: .85; }
+.md .fuera-del-curso > h2, .md .fuera-del-curso > h3 { opacity: .7; }
+.md .aviso-fuera-del-curso {
+    display: inline-block;
+    margin: -.3em 0 .6em;
+    padding: .15em .7em;
+    border-radius: 1em;
+    background: color-mix(in srgb, var(--color-avanzado, #8a5a12) 10%, transparent);
+    color: var(--color-avanzado, #8a5a12);
+    font: .78em/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.fuera-del-curso-indice { opacity: .5; }
+
+
+/* =====================================================================
+   9. Código
+   ===================================================================== */
+
+/* Bloques de código PLEGADOS (!!!code con un <details> dentro; los prepara md/plegables.js):
+   cerrados, una franja con el título y el principio de la explicación en gris, que se abre
+   pulsando en cualquier parte; abiertos, todo el contenido sin límite de altura, y se
+   cierran pulsando en la cabecera. Un ▸ a la derecha del título indica el estado. */
+.md .code.plegable > .admonition-title {
+    cursor: pointer;
+    position: relative;
+    padding-right: 2rem;
+    user-select: none;
+}
+/* la flecha es un elemento propio (el ::after del título ya lo usa la píldora «▶ live» de ejecutable.css) */
+.md .code.plegable .plegable-flecha {
+    position: absolute;
+    right: .2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(149, 88, 178, .8);
+    font-size: 1.1em;
+    line-height: 1;
+    transition: transform .2s;
+}
+.md .code.plegable.abierto .plegable-flecha { transform: translateY(-50%) rotate(90deg); }
+.md .code.plegable:not(.abierto) {
+    cursor: pointer;
+    padding-bottom: .7rem !important;
+    transition: background-color .15s, border-color .15s;
+}
+.md .code.plegable:not(.abierto):hover {
+    background-color: rgba(149, 88, 178, .1);
+    border-color: rgba(149, 88, 178, .45);
+}
+.md .code.plegable > .admonition-title { margin-bottom: .15em; }
+.md .code.plegable > p.vacio { display: none; }
+.md .code.plegable > details {
+    margin: 0;
+    border-radius: 0;
+    overflow: visible;
+}
+.md .code.plegable > details::details-content {
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+    transition: opacity .25s ease-out;
+}
+.md .code.plegable > details[open]::details-content { max-height: none; padding: .4rem 0 0; }
+.md .code.plegable summary.plegable-avance {
+    display: block;
+    list-style: none;
+    padding-left: 3rem;             /* alineado con el texto del título (tras el logo) */
+    color: #777;
+    font-style: italic;
+    font-size: .95em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+.md .code.plegable summary.plegable-avance::-webkit-details-marker { display: none; }
+.md .code.plegable summary.plegable-avance::marker { content: none; }
+.md .code.plegable.abierto summary.plegable-avance { display: none; }
+
+/* Bloques de código (~~~~Julia): fondo gris claro */
+.md pre.listing {
+    resize: none;               /* sin el tirador de redimensionar de markdeep */
+    background-color: rgba(0, 0, 0, .05);
+    padding: 0em 1em;
+    border-radius: 0.15em;
+    width: 95%;
+}
+.md pre.listing code {
+    background-color: transparent;
+    padding: 0;
+    border: none;
+}
+
+/* `código` dentro del texto: gris oscuro sobre su fondo claro (el azul queda solo para los
+   enlaces); dentro de un enlace, del color del enlace */
+code:not(pre code) {
+    color: #2e2e2e;
+}
+.md a code:not(pre code) {
+    color: inherit;
+}
+
+/* Salida de un programa (<div class="output"> dentro de un listado) */
+.md code > .output {
+    font-weight: bold;
+    border-left: 0.5rem solid rgb(0, 0, 0);
+    background: rgba(150, 150, 150, .15);
+    margin-left: -20px;
+    padding-left: 20px;
+}
+
+
+/* =====================================================================
+   9 bis. Leyendas de figuras, tablas y listados
+   ===================================================================== */
+
+/* Las figuras, como mucho del ANCHO DEL TEXTO (20-11-2026). Markdeep 2 mete las imágenes con leyenda en un
+   <center class="wide"> más ancho que el texto (100cqi, con margen negativo hacia la columna de notas): así, un
+   «width=100%» salía del cuerpo. Ahora el contenedor tiene el ancho del texto y width=100% = el ancho del texto. */
+.md center.wide { width: auto; max-width: 100%; margin-left: 0; margin-right: 0; }
+.md div.image { max-width: 100%; }
+.md div.image img { max-width: 100%; height: auto; margin-left: 0; margin-right: 0; }   /* (markdeep le pone 15 px a cada lado) */
+.md .imagecaption { max-width: 100%; box-sizing: border-box; }
+
+/* Infografías de repaso (Compl/Infografias, 20-11-2026): la galería y el enlace discreto al final de cada capítulo
+   que tiene la suya. */
+.md .infografia { margin: 1em 0 1.6em; }
+.md .infografia img { width: 100%; height: auto; display: block; margin: 0; border: 1px solid #ddd;
+    border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.md .infografia a:hover img { border-color: #999; }
+.md .infografia.pareja { display: flex; gap: 1em; }
+.md .infografia.pareja a { flex: 1; }
+@media (max-width: 600px) { .md .infografia.pareja { flex-direction: column; } }
+.md .repaso-infografia { margin-top: 2.5em; padding-top: .6em; border-top: 1px solid #ddd;
+    font-size: .9em; color: #666; }
+
+/* Como en los libros: más pequeñas que el texto, en letra normal y alineadas a la
+   izquierda (una leyenda corta queda centrada bajo la figura, porque su caja se ajusta
+   al texto); la etiqueta, «Figura 2.», en negrita (markdeep-plus.js cambia sus dos
+   puntos por un punto). */
+.md .imagecaption, .md .tablecaption, .md .listingcaption {
+    font-style: normal;
+    font-size: 15px;
+    line-height: 1.45;
+    color: #444;
+    text-align: left;
+    hyphens: auto;
+    margin: 8px 5px 16px;
+}
+.md :is(.imagecaption, .tablecaption, .listingcaption) > b:first-child {
+    color: #222;
+    font-weight: 700;
+}
+.md div.image { margin: 1.4em 0 .6em; }
+/* Varias imágenes con una leyenda (markdeep-plus.js las junta en una figura): en una fila centrada, que se parte si no
+   cabe, con la leyenda debajo (su ancho, el de la fila, lo pone markdeep-plus.js) */
+.md div.image.figura-grupo { display: block; text-align: center; }
+.md .figura-fila { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: .4em 1.2em; }
+.md .figura-fila > * { flex: 0 1 auto; min-width: 0; }
+/* una fila de imágenes sin leyenda (un párrafo con solo imágenes: markdeep-plus le pone la clase), centrada */
+.md p.fila-imagenes { text-align: center; }
+.md p.fila-imagenes img { margin: .2em .5em; vertical-align: bottom; }
+
+
+/* =====================================================================
+   10. Tablas (las de clase "table")
+   ===================================================================== */
+
+/* Markdeep 2 mete cada tabla en un div.scrollable que deja salirse a las tablas
+   anchas y ocupar todo el ancho de la ventana (width: 100cqi). Con el índice a la
+   izquierda y la columna de notas a la derecha, pisarían a los dos: la tabla se
+   queda en el ancho del texto, reparte en varias líneas el texto de sus celdas y,
+   si aun así no cabe, se desplaza en horizontal (barra de desplazamiento de markdeep). */
+.md .scrollable {
+    width: auto;
+    margin-inline: 0;
+}
+
+/* Estilo de las publicaciones académicas (el de booktabs en LaTeX): solo tres
+   líneas horizontales (gruesa arriba, fina bajo la cabecera, gruesa abajo), sin
+   líneas verticales ni fondos; las cifras, con ancho fijo para que se alineen. */
+.md table.table {
+    border-collapse: separate;   /* con «collapse», el borde superior comparte franja con la cabecera fija y asoman las filas */
+    border-spacing: 0;
+    border-top: 2px solid #333;
+    border-bottom: 2px solid #333;
+    margin: 1.2em auto;
+    font-variant-numeric: tabular-nums;
+    background: none;
+}
+.md table.table tr,
+.md table.table tr:nth-child(odd),
+.md table.table tr:nth-child(even) {
+    background: none;
+}
+/* La cabecera se queda fija arriba al desplazarse por una tabla larga (lo hace
+   markdeep): necesita el fondo de la página para tapar las filas que pasan por
+   debajo, y su línea inferior como sombra interior, porque un borde de una tabla
+   con bordes colapsados no acompaña a la celda fija. */
+.md table.table th {
+    color: inherit;
+    background: var(--page-color, #fff);
+    font-weight: 600;
+    border: none;
+    box-shadow: inset 0 -1px 0 #333;
+    position: sticky;
+    top: 0;
+    z-index: 2;                  /* por encima de las filas que pasan por debajo */
+    padding: .45em .9em .35em;
+    vertical-align: bottom;
+}
+/* Una tabla sin cabecera (markdeep la exige: `|  |  |` vacía antes de la raya; markdeep-plus.js marca la fila): no se ve,
+   y la raya gruesa de arriba queda sola */
+.md table tr.sin-cabecera { display: none; }
+.md table.table td {
+    border: none;
+    padding: .3em .9em;
+    vertical-align: top;
+}
+.md table.table tbody tr:first-child td { padding-top: .5em; }
+/* Filas de grupo (<span class="grupo-tabla">Bloque…</span> en la primera celda): como subtítulos
+   de la tabla, en versalitas y el color de acento, con una línea fina encima */
+.md table.table tr:has(.grupo-tabla) td { border-top: 1px solid var(--acento-suave); padding-top: .9em; }
+.md .grupo-tabla { font-variant: small-caps; letter-spacing: .04em; font-weight: 600; color: var(--acento); }
+/* el subtítulo ocupa todo el ancho de la fila sin ensanchar la primera columna (posición absoluta);
+   las demás celdas de la fila (paquetes, librería...) bajan para dejarle sitio */
+.md table.table tr:has(.grupo-tabla) td:first-child { position: relative; height: 1.2em; }
+.md table.table tr:has(.grupo-tabla) .grupo-tabla { position: absolute; left: .9em; top: .8em; white-space: nowrap; }
+.md table.table tr:has(.grupo-tabla) td:not(:first-child):has(*) { padding-top: 2.4em; }
+.md table.table tbody tr:last-child td { padding-bottom: .5em; }
+
+
+/* =====================================================================
+   11. Desplegables (<details>): se abren con una transición suave
+   ===================================================================== */
+
+details {
+    margin: 1rem 0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+details::details-content {
+    max-height: 0;
+    overflow: auto;
+    padding: 0 1.5rem;
+    opacity: 0;
+    transition: max-height 0.4s ease-out, padding 0.4s ease-out, opacity 0.3s ease-out;
+}
+details[open]::details-content {
+    max-height: 400px;          /* lo que pase de aquí se ve con barra de desplazamiento */
+    padding: 1rem 1rem 1rem;
+    opacity: 1;
+}
+
+/* Desplegables con título propio (<details><summary>Cómo abordarlo</summary>…: las pistas de
+   los proyectos, «Expandir» en los temas...). Cerrados, una píldora pequeña en el color de
+   acento con una flecha; abiertos, la flecha gira y el contenido aparece debajo, con una línea
+   fina a la izquierda y sin límite de altura. (Los bloques de código plegados, con su propio
+   <summary class="plegable-avance">, tienen su estilo en la sección 9.) */
+.md details:has(> summary:not(.plegable-avance)) {
+    overflow: visible;
+    border-radius: 0;
+}
+.md details > summary:not(.plegable-avance) {
+    display: inline-flex;
+    align-items: center;
+    gap: .45em;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    padding: .2em .85em;
+    font-size: .95em;
+    font-weight: 600;
+    color: var(--acento);
+    background: color-mix(in srgb, var(--acento, #1d3a5f) 4%, transparent);
+    border: 1px solid var(--acento-suave);
+    border-radius: 999px;
+    transition: background-color .15s;
+}
+.md details > summary:not(.plegable-avance)::-webkit-details-marker { display: none; }
+.md details > summary:not(.plegable-avance)::marker { content: none; }
+.md details > summary:not(.plegable-avance)::before {
+    content: "▸";
+    display: inline-block;
+    transition: transform .2s;
+}
+.md details[open] > summary:not(.plegable-avance)::before { transform: rotate(90deg); }
+.md details > summary:not(.plegable-avance):hover { background: color-mix(in srgb, var(--acento, #1d3a5f) 10%, transparent); }
+/* los párrafos vacíos que deja markdeep al principio del contenido sobran */
+.md details:has(> summary:not(.plegable-avance)) > p:empty { display: none; }
+.md details:has(> summary:not(.plegable-avance)) > :is(p, ul, ol):not(:empty):first-of-type { margin-top: 0; }
+.md details:has(> summary:not(.plegable-avance))::details-content {
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    transition: opacity .25s ease-out;
+}
+.md details[open]:has(> summary:not(.plegable-avance))::details-content {
+    padding: .1em 0 .2em 1em;
+    margin: .5em 0 0 .6em;
+    border-left: 2px solid var(--acento-suave);
+}
+
+
+/* =====================================================================
+   12. Pestañas (:::tabs / :::tab:Título, generadas por markdeep-plus.js)
+
+   Estructura: div.tabs > (input radio, label, div.tab-content) por pestaña.
+   Con flexbox las etiquetas se colocan seguidas y cada una mide lo que su
+   título; si no caben, pasan a una segunda fila. Los contenidos van
+   debajo (order: 2) y solo se ve el de la pestaña marcada.
+   ===================================================================== */
+
+.md .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    margin: 1em 0;
+}
+
+/* Los botones de radio no se ven: solo controlan qué pestaña está activa */
+.md .tabs input[type="radio"] {
+    display: none;
+}
+
+/* Estilo sobrio: los títulos como texto, la pestaña activa en el color de acento y
+   subrayada; una línea fina bajo la fila de títulos y el contenido sin marco. */
+.md .tabs label {
+    order: 1;
+    cursor: pointer;
+    margin: 0 1.4rem -1px 0;    /* -1px: el subrayado de la activa pisa la línea de la fila */
+    padding: .35rem .1rem .45rem;
+    color: #777;
+    font-weight: normal;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    position: relative;
+    z-index: 1;
+    transition: color .15s, border-color .15s;
+}
+/* markdeep-plus escribe el título entre **…**: que mande el peso de la etiqueta */
+.md .tabs label strong { font-weight: inherit; }
+.md .tabs label:hover {
+    color: var(--acento);
+    border-bottom-color: var(--acento-suave);
+}
+
+.md .tabs .tab-content {
+    order: 2;
+    width: 100%;
+    display: none;
+    padding: 1rem 0 .4rem;
+    border: none;
+    border-top: 1px solid #dcdce2;
+    background: none;
+}
+
+/* Contenido de la pestaña marcada */
+.md .tabs input[type="radio"]:checked + label + .tab-content {
+    display: block;
+}
+
+/* Etiqueta de la pestaña marcada: en el color de acento, subrayada */
+.md .tabs input[type="radio"]:checked + label {
+    color: var(--acento);
+    border-bottom-color: var(--acento);
+    font-weight: 600;
+    z-index: 2;
+}
+
+
+/* =====================================================================
+   13. Barra superior que se esconde al bajar por la página
+
+   tema.js pone la clase .cabecera-oculta en <html> al bajar y la quita
+   al subir (en <html> porque Markdeep 2 reescribe <body>).
+   ===================================================================== */
+
+html.cabecera-oculta .md #site_header {
+    transform: translateY(-100%);
+}
+/* Con la barra escondida, el índice lateral sube hasta arriba */
+html.cabecera-oculta {
+    --pane-top: 0px !important;
+}
+
+
+/* =====================================================================
+   14. Navegación entre capítulos, pie de licencia, créditos de las imágenes y referencias
+   ===================================================================== */
+
+/* Capítulo anterior y siguiente (lo añade md/cursos.js: orden del libro, o del itinerario del curso del alumno) */
+.cap-nav-arriba { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; font-size: 13px;
+    margin: 0 0 .6em; color: #999; }
+.cap-nav-arriba .ant, .cap-nav-arriba .sig { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cap-nav-arriba .sig { text-align: right; }
+.cap-nav-arriba .rot { flex: 0 0 auto; font-variant: small-caps; letter-spacing: .08em; }
+.cap-nav-arriba a { color: #8a9fb8; text-decoration: none; }
+.cap-nav-arriba a:hover { color: var(--acento); }
+.cap-nav-abajo { max-width: 900px; margin: 3em auto 0; }
+.cap-nav-abajo .rot { text-align: center; font-variant: small-caps; letter-spacing: .1em; font-size: 13px; color: #999; margin-bottom: .5em; }
+.cap-nav-abajo .tarjetas { display: flex; gap: 1em; }
+.cap-nav-abajo .ant, .cap-nav-abajo .sig { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: .15em;
+    padding: .7em 1em; border: 1px solid #e3e3e3; border-radius: 6px; text-decoration: none; color: inherit; }
+.cap-nav-abajo .sig { text-align: right; }
+.cap-nav-abajo a:hover { border-color: var(--acento); }
+.cap-nav-abajo .vacia { border: none; }
+.cap-nav-abajo .que { font-size: 12px; color: #999; }
+.cap-nav-abajo .num { font-size: 12px; font-variant: small-caps; letter-spacing: .08em; color: var(--acento); }
+.cap-nav-abajo .tit { font-weight: bold; color: var(--color-enlace, #2a5d8f); }
+@media (max-width: 600px) { .cap-nav-abajo .tarjetas { flex-direction: column; } .cap-nav-arriba .rot { display: none; } }
+@media print { .cap-nav { display: none; } }
+
+/* Pie de licencia de todas las páginas (lo añade md/cursos.js) */
+.pie-licencia { text-align: center; font-size: 12px; color: #999; margin: 2.5em auto .5em; padding-top: .8em;
+    border-top: 1px solid #e3e3e3; max-width: 900px; }
+.pie-licencia a { color: #8a9fb8; }
+.md .licencia-pagina { display: none; }     /* lo muestra md/cursos.js en el pie de la página */
+
+/* Crédito de las imágenes de terceros (lo añade md/creditos.js, desde img/creditos.json): una marca «i» en la
+   esquina inferior derecha de la imagen y, al pasar el ratón, tocarla o llegar con el tabulador, un globo con el
+   crédito (sus enlaces se pueden pulsar: el globo sigue abierto mientras el ratón está encima) */
+.md .imagen-creditada { display: inline-block; vertical-align: top; max-width: 100%; position: relative; }
+.md .credito-imagen { position: absolute; right: 5px; bottom: 5px; z-index: 5; font-style: normal; font-weight: normal;
+    text-align: left; text-indent: 0; line-height: 1.35; outline: none; }
+.md .credito-marca { display: block; width: 17px; height: 17px; border-radius: 50%; background: rgba(255, 255, 255, .85);
+    color: #44607e; border: 1px solid rgba(68, 96, 126, .45); font: italic bold 11px/16px Georgia, serif;
+    text-align: center; cursor: help; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); opacity: .75; transition: opacity .15s; }
+.md .imagen-creditada:hover .credito-marca, .md .credito-imagen:focus .credito-marca { opacity: 1; }
+.md .credito-globo { display: none; position: absolute; right: -5px; bottom: 100%; width: max-content; max-width: 280px;
+    padding: .45em .65em; margin-bottom: 6px; background: #fff; color: #555; font-size: 12px;
+    border: 1px solid #c9d3de; border-radius: 6px; box-shadow: 0 3px 10px rgba(0, 0, 0, .15); }
+.md .credito-globo::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 8px; }  /* puente al globo */
+.md .credito-imagen.hacia-la-derecha .credito-globo { right: auto; left: -5px; }
+.md .credito-imagen:hover .credito-globo, .md .credito-imagen:focus .credito-globo,
+.md .credito-imagen:focus-within .credito-globo { display: block; }
+.md .credito-globo a { color: #2d5f8f; text-decoration: none; }
+.md .credito-globo a:hover { text-decoration: underline; }
+
+/* Citas y referencias bibliográficas (las pone md/referencias.js desde Bibliografia/referencias.json):
+   citas autor-año discretas, enlazadas a la lista del capítulo; la lista, con sangría francesa */
+.md .cita a, .md .cita a:hover { color: inherit !important; text-decoration: none !important; border-bottom: 1px dotted #9fb3c8; }
+.md .cita a:hover { border-bottom-color: var(--color-enlace, #1d5a8e); background: color-mix(in srgb, var(--color-enlace, #1d5a8e) 6%, transparent); }
+.md .cita a::after { content: none !important; }
+.md .cita-error { color: #c0392b; font-weight: bold; }
+.md .referencias { margin-top: .5em; }
+.md .referencias .ref-grupo { font-variant: small-caps; letter-spacing: .04em; color: var(--acento, #1d3a5f); font-size: 1.02em;
+    margin: 1.1em 0 .4em; border-bottom: 1px solid #d5dbe3; padding-bottom: 2px; }
+.md .referencias .ref-lista { list-style: none; padding-left: 0; margin: 0; }
+.md .referencias .ref-lista li { padding-left: 1.6em; text-indent: -1.6em; margin: 0 0 .55em; font-size: .93em; line-height: 1.45;
+    text-align: left; hyphens: none; }
+.md .referencias .ref-lista li:target { background: #fdf6dd; transition: background 1s; }
+.md .referencias .ref-nota { text-indent: 0; color: #777; font-size: .92em; font-style: italic; margin-top: .1em; }
+.md .referencias .ref-abierta { font-size: .78em; color: #2e7d32; border: 1px solid #a5d6a7; border-radius: 8px; padding: 0 .4em;
+    white-space: nowrap; text-indent: 0; }
+.md .referencias .ref-vacia { color: #999; font-style: italic; }
+.md .imagen-creditada img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.md .imagen-creditada.a-la-derecha { float: right; margin: 0 0 .6em 1em; }
+.md .imagen-creditada.a-la-izquierda { float: left; margin: 0 1em .6em 0; }
+
+
+/* =====================================================================
+   15. Pasos de una guía (<div class="pasos"> con <a class="paso">: «Empieza aquí»)
+   ===================================================================== */
+
+/* Una fila de círculos numerados unidos por una línea, cada uno con su título corto y
+   enlazado a su sección: el recorrido entero de un vistazo */
+.md .pasos {
+    display: flex;
+    justify-content: space-between;
+    margin: 1.6em 0 1.8em;
+    position: relative;
+}
+.md .pasos::before {                 /* la línea que une los círculos */
+    content: "";
+    position: absolute;
+    left: 10%; right: 10%; top: 1.05em;
+    border-top: 2px solid var(--acento-suave);
+}
+.md .paso {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .35em;
+    text-decoration: none !important;
+    color: #444 !important;
+    position: relative;
+}
+.md .paso-num {
+    width: 2.1em; height: 2.1em;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid var(--acento);
+    color: var(--acento);
+    font-weight: 700;
+    transition: background-color .15s, color .15s;
+}
+.md .paso-tit { font-size: .85em; text-align: center; line-height: 1.25; max-width: 9em; hyphens: manual; }
+.md .paso:hover .paso-num { background: var(--acento); color: #fff; }
+.md .paso:hover .paso-tit { color: var(--acento); }
+@media (max-width: 600px) { .md .paso-tit { font-size: .75em; } }
+
+
+/* =====================================================================
+   15b. Incrustados (<div class="incrustado" data-src="…">, md/incrustados.js): una página
+        que se carga al pulsar; antes, un cartel (su imagen, con data-sobre-imagen) con un botón
+   ===================================================================== */
+.md .incrustado { display: block; width: 100%; max-width: 100%; margin: 0 auto; }
+.md .incrustado-cartel { position: relative; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    min-height: 5em; border: 1px dashed var(--acento-suave); border-radius: 4px; background: rgba(0, 0, 0, .02); }
+.md .incrustado-cartel.con-imagen { display: block; border: none; background: none; }
+.md .incrustado-cartel.con-imagen img { display: block; margin: 0 auto; transition: filter .2s; }
+.md .incrustado-cartel.con-imagen:hover img { filter: brightness(.85); }
+.md .incrustado-boton { font: inherit; font-size: 15px; padding: .55em 1.2em; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--acento); background: var(--acento); color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+    transition: transform .12s; }
+.md .incrustado-cartel.con-imagen .incrustado-boton { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.md .incrustado-cartel:hover .incrustado-boton { transform: scale(1.04); }
+.md .incrustado-cartel.con-imagen:hover .incrustado-boton { transform: translate(-50%, -50%) scale(1.04); }
+.md .incrustado iframe { display: block; width: 100%; border: 1px solid var(--acento-suave); border-radius: 4px; background: #fff; }
+.md .incrustado-pie { text-align: right; font-size: 12px; color: #777; font-style: italic; margin-top: 3px; }
+@media print { .md .incrustado-boton { display: none; } }
+
+
+/* =====================================================================
+   16. Móvil (pantallas estrechas)
+   ===================================================================== */
+
+@media (max-width: 700px) {
+    /* Lo que no cabe (fórmulas en bloque, tablas) se desplaza dentro de su caja, sin
+       ensanchar la página */
+    .md mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+    /* las fórmulas EN LÍNEA no se pueden partir (MathJax 3): las largas, desplazables en su hueco */
+    .md mjx-container:not([display="true"]) { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden;
+        vertical-align: middle; }
+    /* la copia OCULTA de cada fórmula para los lectores de pantalla (MathJax la pone, invisible, encima) contaba como
+       contenido que se sale y ponía una barrita de desplazamiento bajo muchas fórmulas cortas (303 de 809 en un capítulo
+       de FYPI a 600 px; con esto, solo las de verdad largas) */
+    .md mjx-container mjx-assistive-mml { max-width: 100%; }
+    .md .scrollable { overflow-x: auto; }
+    /* las figuras, dentro del ancho (la imagen se reduce; la leyenda no se sale) */
+    .md div.image { max-width: 100%; overflow: hidden; }
+    .md center.wide { width: auto; max-width: 100%; margin-left: 0; margin-right: 0; }   /* markdeep ensancha las figuras */
+    /* Menos sangrado acumulado (caja + desplegable + lista): el texto conserva su ancho */
+    .md :is(.note, .att, .warn, .avanzado, .code, .ejercicio):not(:has(> .admonition-title > .bloque-etiqueta)) { padding: .6rem .75rem !important; }
+    .md details[open]:has(> summary:not(.plegable-avance))::details-content { margin-left: .25em; padding-left: .7em; }
+    .md ul, .md ol { padding-left: 1.3em; }
+    .md div.image img { max-width: 100%; height: auto; }
+    .md .imagecaption { max-width: 100%; box-sizing: border-box; }
+    /* Texto alineado a la izquierda: justificado en una columna tan estrecha deja huecos */
+    .md p, .md li, .md td, .md .admonition { text-align: left; }
+    /* La barra con el título del libro, en una línea */
+    .md #site_header { font-size: 22px; padding: 6px 8px; }
+    .md h1 { font-size: 24px; }
+}
+
+/* El índice en pantallas estrechas (md/movil.js): un botón flotante abajo a la izquierda que
+   abre un panel lateral con el índice de la página */
+.indice-boton {
+    position: fixed; left: 12px; bottom: 12px; z-index: 1500;
+    font: 600 14px Palatino, Georgia, serif; color: #fff; background: var(--acento);
+    border: none; border-radius: 999px; padding: .5em 1.1em; cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .25);
+}
+.indice-boton[hidden] { display: none; }
+.indice-fondo { display: none; position: fixed; inset: 0; z-index: 1600; background: rgba(0, 0, 0, .3); }
+.indice-panel {
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 1700; width: min(85vw, 340px);
+    overflow-y: auto; background: #fff; box-shadow: 4px 0 18px rgba(0, 0, 0, .2);
+    padding: 0 1.1em 2em; transform: translateX(-105%); transition: transform .25s ease;
+    font-family: Palatino, Georgia, serif;
+}
+html.indice-abierto .indice-panel { transform: none; }
+html.indice-abierto .indice-fondo { display: block; }
+.indice-cabecera {
+    position: sticky; top: 0; background: #fff; display: flex; justify-content: space-between; align-items: center;
+    padding: .8em 0 .5em; border-bottom: 1px solid var(--acento-suave); margin-bottom: .4em;
+    color: var(--acento); font-variant: small-caps; letter-spacing: .04em; font-weight: 600; font-size: 1.1em;
+}
+.indice-cerrar { border: none; background: none; font-size: 1.1em; color: #888; cursor: pointer; }
+.indice-lista ol { list-style: none; margin: 0; padding: 0; }
+.indice-lista a { display: block; padding: .3em 0; color: #444; text-decoration: none; line-height: 1.3; }
+.indice-lista li.level2 > a { color: var(--acento); font-variant: small-caps; letter-spacing: .03em; font-weight: 600; margin-top: .5em; }
+.indice-lista li.level3 > a { padding-left: 1em; font-size: .95em; }
+.indice-lista li.level4 > a { padding-left: 2em; font-size: .9em; color: #777; }
+
+
+/* =====================================================================
+   17. Impresión (y «Guardar como PDF»)
+   ===================================================================== */
+
+@page { size: A4; margin: 18mm 17mm 20mm; }
+
+@media print {
+    /* El crédito de las imágenes, debajo de ellas como texto */
+    .md .credito-imagen { position: static; display: block; }
+    .md .credito-marca { display: none; }
+    .md .credito-globo { display: block !important; position: static; max-width: none; width: auto; margin: .2em 0 0; padding: 0;
+        border: 0; box-shadow: none; background: none; font-size: 9px; color: #777; text-align: center; }
+    html, body, .md { background: #fff !important; }
+    body.md, .md article { font-size: 10.5pt; line-height: 1.45; }
+    /* Lo que solo sirve en la pantalla */
+    .md #site_header, .md #main_nav, .indice-boton, .indice-panel, .indice-fondo,
+    .ej-aviso, .md .ej-barra, .md .ej-guardado, .md .ej-editor, .ayuda-pop, .md .markdeepFooter { display: none !important; }
+    .md .ayuda-nombre { text-decoration: none !important; border: none !important; }
+    .md .admonition:has(.ej) > .admonition-title::after, .md .plegable-flecha { display: none !important; }   /* «▶ live», ▸ */
+    /* El texto ocupa la página entera (sin la rejilla índice | texto | notas de la pantalla) */
+    .md { display: block !important; --ancho-texto: 100%; overflow: visible !important; }
+    .md #article { width: auto !important; max-width: none !important; padding: 0 !important; margin: 0 !important; }
+    .md h1 { font-size: 20pt; margin-top: 0; }
+    .md h2 { font-size: 14pt; }
+    .md h3 { font-size: 12pt; }
+    /* Figuras más contenidas: ninguna pasa de unos 8 cm de alto */
+    .md img, .md .ej-figura { max-height: 8cm; width: auto !important; max-width: 100%; height: auto; }
+    /* Nada se parte entre dos páginas; un título no se queda solo al final de una */
+    .md :is(div.image, table, pre, .admonition, .ej, .side, mjx-container[display="true"], details) { break-inside: avoid; }
+    .md :is(h1, h2, h3, h4, .admonition-title) { break-after: avoid; }
+    .md p { orphans: 3; widows: 3; }
+    /* Código y notas, algo más pequeños */
+    .md pre, .md pre code, .md .ej-salida pre { font-size: 8.5pt; }
+    /* Las notas al margen, como recuadros dentro del texto junto a su llamada (en el papel no hay
+       columna de notas; markdeep-plus.js las devuelve al texto al imprimir) */
+    .md .side, .md .side.nota-colocada {
+        float: none !important; position: static !important; display: block; width: auto !important;
+        margin: .4em 0 .6em 1.5em !important; padding: .25em .7em; transform: none !important;
+        font-size: 8.5pt; background-color: color-mix(in srgb, var(--acento, #1d3a5f) 4%, transparent);
+    }
+    /* Las pestañas: todas, una tras otra, cada una con su título */
+    .md .tabs { display: block; }
+    .md .tabs .tab-content { display: block !important; border: none; padding-top: .3em; }
+    .md .tabs label { display: block; border: none; color: var(--acento) !important; font-weight: 600; margin-top: .8em; padding: 0; }
+    /* Los colores de fondo (código, recuadros) también en el papel */
+    .md, .md * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
