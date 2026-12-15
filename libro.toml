@@ -11,7 +11,7 @@
 [libro]
 titulo = "Introducción a la Inferencia Causal"
 # (se muestra bajo el título de la portada; puede llevar HTML sencillo)
-subtitulo = ""
+subtitulo = "Modelos causales basados en grafos"
 autor = "Juan Baeza Ruiz-Henestrosa"
 autor_url = ""
 # (el año del © en el pie de las páginas)

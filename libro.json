@@ -1,7 +1,7 @@
 {
  "titulo": "Introducción a la Inferencia Causal",
  "autor": "Juan Baeza Ruiz-Henestrosa",
- "descripcion": "",
+ "descripcion": "Modelos causales basados en grafos",
  "licencia": {
   "textos": "CC BY-NC-SA 4.0",
   "codigo": "MIT",
