@@ -761,7 +761,7 @@
 "Mañana te tocan {n}.": {"one": "Tomorrow you have {n}.", "other": "Tomorrow you have {n}."},
 "Mañana no te toca ninguna.": "Nothing for tomorrow.",
 "Volver": "Back",
-"<strong>Mi avance</strong> colorea lo que ya dominas (una pregunta suya acertada, o su tarjeta del repaso recordada) y lo que has leído; la ficha de cada concepto dice lo que te falta para entenderlo.": "<strong>My progress</strong> colours what you already master (one of its questions answered correctly, or its review card remembered) and what you have read; each concept’s card says what you still need to understand it.",
+"<strong>Mi avance</strong> colorea lo que ya dominas (una pregunta suya acertada, su tarjeta del repaso recordada o un ejercicio resuelto en su sección) y lo que has leído; la ficha de cada concepto dice lo que te falta para entenderlo.": "<strong>My progress</strong> colours what you already master (one of its questions answered correctly, its review card remembered or an exercise solved in its section) and what you have read; each concept’s card says what you still need to understand it.",
 "Mi avance": "My progress",
 "Colorear lo que ya sé": "Colour what I already know",
 "lo dominas": "mastered",

@@ -1144,7 +1144,7 @@
 
     // ------------------------------------------------------------------ tu avance
     // Con md/avance.js (lo carga Mapa/index.html con el almacén del lector): cada concepto, dominado (una pregunta suya
-    // acertada o su tarjeta del repaso recordada), leído (la sección que lo explica) o sin leer. «Mi avance» lo colorea
+    // acertada, su tarjeta del repaso recordada o un ejercicio resuelto en su sección), leído (la sección que lo explica) o sin leer. «Mi avance» lo colorea
     // (solo, si ya hay algo leído) y la ficha de un concepto dice lo que le FALTA: sus requisitos necesarios, directos
     // e indirectos, que aún no se dominan.
     let avance = null;

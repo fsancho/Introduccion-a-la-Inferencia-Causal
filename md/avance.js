@@ -8,7 +8,8 @@
    visitado. En «📓 Mi cuaderno», el resumen y su descarga en Markdown.
 
    En el MAPA (Mapa/mapa.js), window.libroAvance.dominio() dice de cada concepto si se DOMINA (2: una pregunta suya
-   acertada, en «¿Lo has entendido?» o en el repaso, o su tarjeta del repaso recordada al menos dos veces seguidas),
+   acertada, en «¿Lo has entendido?» o en el repaso, su tarjeta del repaso recordada al menos dos veces seguidas, o
+   un ejercicio resuelto en su sección: md/ejercicios.js),
    se ha LEÍDO (1: la sección que lo explica) o no (0).
 
    Lo guarda el almacén del lector (md/almacen.js), módulo 'avance':
@@ -168,11 +169,22 @@
                     });
                 });
             });
+            // (los ejercicios resueltos, md/ejercicios.js: {carpeta: {"ancla#n": {ok}}}; uno resuelto en la sección de un
+            //  concepto, o en una de sus subsecciones, lo da por dominado)
+            var ej = A.leer('ejercicios', {}) || {}, resueltos = {};
+            Object.keys(ej).forEach(function (c) {
+                Object.keys(ej[c] || {}).forEach(function (id) {
+                    if (ej[c][id] && ej[c][id].ok) { (resueltos[c] = resueltos[c] || []).push(id.replace(/#\d+$/, '')); }
+                });
+            });
+            function ejercicioResuelto(carpeta, ancla) {
+                return (resueltos[carpeta] || []).some(function (a) { return a === ancla || (ancla && a.indexOf(ancla + '/') === 0); });
+            }
             var r = {};
             (M.conceptos || []).forEach(function (c) {
                 var d = c.definido_en || {}, carpeta = carpetaDe[d.unidad || c.unidad];
                 var tarjeta = rep['c:' + c.id];
-                if (practicado[c.id] || (tarjeta && tarjeta.caja >= 2)) { r[c.id] = 2; return; }
+                if (practicado[c.id] || (tarjeta && tarjeta.caja >= 2) || (carpeta && ejercicioResuelto(carpeta, d.ancla || ''))) { r[c.id] = 2; return; }
                 var ls = carpeta ? leidas(carpeta, o) : {};
                 r[c.id] = (d.ancla || '') in ls ? 1 : 0;
             });
