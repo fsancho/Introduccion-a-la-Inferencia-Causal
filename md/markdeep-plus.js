@@ -249,6 +249,181 @@ function procesar() {
         });
     }
 
+    // ---------- Pasada T: TRAER un trozo de un capítulo, sin copiarlo (PLAN.md §10.8) ----------
+    // Una línea sola con [[> #etiqueta]] se cambia por el bloque !!! (o la figura, la tabla, el listado) que lleva esa
+    // etiqueta en el capítulo de la página (el index.html de su carpeta: lo natural en una presentación,
+    // Temas/<Capítulo>/presentacion.html); [[> Otro_Capitulo#etiqueta]], de otro capítulo. Se lee su fuente al dibujar
+    // la página, así que si el capítulo cambia, cambia lo traído. Conserva el NÚMERO que tiene en su capítulo
+    // («Definición 4»), sin contar en los de esta página; las citas que lleva a otras etiquetas de su capítulo (y las
+    // de esta página a una etiqueta que no está en ella) enlazan al capítulo. Con la sangría de la línea, cabe dentro
+    // de una pestaña. Una etiqueta que no está sale en rojo. Un bloque ejecutable llega sin «live» (se ve, no se ejecuta).
+    // (La fuente se lee con una petición SÍNCRONA, la única forma de tenerla antes de que markdeep lea la página; solo
+    // en las páginas que traen algo o citan una etiqueta que no tienen.)
+    var fijos = {};      // etiqueta traída → su número en su capítulo
+    var origen = {};     // etiqueta citada en lo traído → el capítulo de donde viene ('' = el de la página)
+    var fuentes = {};    // capítulo → {lineas, etiquetas} (o null, si no se ha podido leer)
+    var RE_TRAER = new RegExp('^([ \\t]*)\\[\\[>[ \\t]*([^#\\]\\s]*)#(' + ETIQ + ')[ \\t]*\\]\\][ \\t]*$');
+    var RE_SOLO_VALLA = /^[ \t]*(~{3,}|`{3,})[ \t]*$/;
+    function rutaDe(cap) { return cap ? '../' + cap + '/index.html' : 'index.html'; }
+    function fuente(cap) {
+        if (fuentes.hasOwnProperty(cap)) { return fuentes[cap]; }
+        var r = null;
+        try {
+            var x = new XMLHttpRequest();
+            x.open('GET', rutaDe(cap), false);
+            x.overrideMimeType('text/plain; charset=utf-8');
+            x.send();
+            if ((x.status === 200 || x.status === 0) && x.responseText) {
+                var s = x.responseText.replace(/\r\n?/g, '\n');
+                var k = s.indexOf('<plaintext>');
+                var lineas = (k >= 0 ? s.slice(k + 11) : s).split('\n');
+                r = {lineas: lineas, etiquetas: etiquetasDe(lineas)};
+            }
+        } catch (e) { console.warn('markdeep-plus: no se ha podido leer ' + rutaDe(cap) + ': ' + e); }
+        return (fuentes[cap] = r);
+    }
+    // Las etiquetas de un capítulo, con su número, contado como lo cuenta la pasada 1 en su página (los bloques !!!
+    // con #, cada tipo con su contador, fuera de las vallas de código y de otros bloques; las leyendas nativas)
+    function sangriaDe(l) { return /^[ \t]*/.exec(l)[0].replace(/\t/g, '    ').length; }
+    function etiquetasDe(lineas) {
+        var cont = {}, nat = {}, r = {}, valla = null, pestanas = -1;
+        lineas.forEach(function (l, i) {
+            var m = RE_VALLA.exec(l);
+            if (m) {
+                if (valla === null) { valla = m[1]; }
+                else if (m[1].charAt(0) === valla.charAt(0) && RE_SOLO_VALLA.test(l)) { valla = null; }
+                return;
+            }
+            if (valla !== null || !l.trim()) { return; }
+            var s = sangriaDe(l);
+            if (/^[ \t]*:::tabs\b/.test(l)) { pestanas = s; return; }
+            if (pestanas >= 0 && s <= pestanas && !/^[ \t]*:::tab\b/.test(l)) { pestanas = -1; }
+            var b = (s === 0 || pestanas >= 0) ? RE_BLOQUE.exec(l.replace(/^[ \t]+/, '')) : null;
+            if (b) {
+                var tipo = b[1].toLowerCase();
+                tipo = ALIAS_BLOQUES[tipo] || tipo;
+                cont[tipo] = (cont[tipo] || 0) + 1;
+                if (b[2]) { r[b[2]] = {tipo: tipo, numero: String(cont[tipo]), linea: i}; }
+                return;
+            }
+            fueraDeCodigo(l, function (x) {
+                x.replace(RE_NATIVA, function (todo, previo, tipoNat, et) {
+                    var tp = tipoNat.toLowerCase();
+                    nat[tp] = (nat[tp] || 0) + 1;
+                    r[et] = {tipo: tp, palabra: tipoNat, numero: String(nat[tp]), nativa: true, linea: i,
+                             ancla: tp + '_' + anclaMarkdeep(et)};
+                    return todo;
+                });
+                return x;
+            });
+        });
+        return r;
+    }
+    // Las líneas del trozo: el bloque con su cuerpo sangrado; la figura (su línea); la tabla con sus filas; el
+    // listado o el diagrama con su valla de código
+    function trozoDe(f, e) {
+        var L = f.lineas, i = e.linea, fin, k;
+        if (!e.nativa) {
+            var s0 = sangriaDe(L[i]);
+            fin = i + 1;
+            while (fin < L.length && (!L[fin].trim() || sangriaDe(L[fin]) > s0)) { fin++; }
+            while (fin > i + 1 && !L[fin - 1].trim()) { fin--; }
+            return L.slice(i, fin);
+        }
+        if (/^(figura|figure)$/.test(e.tipo)) { return [L[i]]; }
+        if (/^(tabla|table)$/.test(e.tipo)) {
+            var ini = i;
+            while (ini > 0 && /^[ \t]*\|/.test(L[ini - 1])) { ini--; }
+            fin = i + 1;
+            while (fin < L.length && /^[ \t]*\|/.test(L[fin])) { fin++; }
+            return L.slice(ini, fin);
+        }
+        var j = i + 1;
+        while (j < L.length && !L[j].trim()) { j++; }
+        var m = RE_VALLA.exec(L[j] || '');
+        if (m) {
+            for (k = j + 1; k < L.length; k++) {
+                if (RE_SOLO_VALLA.test(L[k]) && L[k].trim().charAt(0) === m[1].charAt(0)) { break; }
+            }
+            return L.slice(i, k + 1);
+        }
+        j = i - 1;
+        while (j >= 0 && !L[j].trim()) { j--; }
+        if (j > 0 && RE_SOLO_VALLA.test(L[j])) {
+            for (k = j - 1; k >= 0 && !RE_VALLA.test(L[k]); k--) { /* hasta la valla que abre */ }
+            if (k >= 0) { return L.slice(k, i + 1); }
+        }
+        return [L[i]];
+    }
+    // Las rutas relativas de lo traído de otro capítulo, desde esta página (las imágenes, los enlaces, las anclas)
+    function rutasDesde(linea, cap) {
+        var base = cap ? '../' + cap + '/' : '';
+        return fueraDeCodigo(linea, function (x) {          // (no en el `código`: ahí son ejemplos)
+            return x
+                .replace(/\]\(#/g, '](' + rutaDe(cap) + '#')
+                .replace(/(\]\(|\b(?:src|data-src|href)=")(?!#|[a-z][a-z0-9+.-]*:|\/|\.\.\/)/gi, function (todo, antes) {
+                    return antes + base;
+                });
+        });
+    }
+    function traer(sangria, cap, etiqueta) {
+        var f = fuente(cap), e = f && f.etiquetas[etiqueta];
+        if (!e) {
+            console.warn('markdeep-plus: no encuentro #' + etiqueta + ' en ' + rutaDe(cap));
+            return sangria + '<span class="mdplus-error" style="color:#d00;font-weight:bold">??' +
+                   escapar((cap ? cap : '') + '#' + etiqueta) + '</span>';
+        }
+        var lineas = trozoDe(f, e);
+        var quitar = sangriaDe(lineas[0]);
+        lineas = lineas.map(function (l) {
+            var x = l.replace(/\t/g, '    ');
+            x = x.slice(Math.min(quitar, sangriaDe(x)));
+            // (un bloque ejecutable llega sin «live», coloreado: sus resultados guardados van por su orden en la página
+            // que se escribe —guardar_resultados.jl no ve lo traído— y uno de más los descolocaría)
+            x = x.replace(/^((?:~{3,}|`{3,})[ \t]*[^ \t]+)[ \t]+live\b.*$/i, '$1');
+            // (las citas a otras etiquetas, al capítulo de donde viene, si en esta página no están)
+            x.replace(RE_REF, function (todo, al, et) { if (!origen.hasOwnProperty(et)) { origen[et] = cap; } return todo; });
+            return (x ? sangria + rutasDesde(x, cap) : x);
+        });
+        if (e.nativa) {
+            // (la leyenda, con su número del capítulo y sin etiqueta: markdeep no la numera de nuevo)
+            var re = new RegExp('(' + e.palabra + ')\\s+\\[' + etiqueta.replace(/[-]/g, '\\-') + '\\]:\\s*');
+            lineas = lineas.map(function (l) { return l.replace(re, '**$1 ' + e.numero + '.** '); });
+        } else {
+            fijos[etiqueta] = e.numero;
+        }
+        return lineas.join('\n');
+    }
+    (function traerTrozos() {
+        nodos.forEach(function (nodo) {
+            var texto = nodo.nodeValue;
+            if (texto.indexOf('[[>') < 0) { return; }
+            var lineas = texto.split('\n'), valla = null, cambio = false;
+            for (var i = 0; i < lineas.length; i++) {
+                var v = RE_VALLA.exec(lineas[i]);
+                if (v) {
+                    if (valla === null) { valla = v[1]; }
+                    else if (v[1].charAt(0) === valla.charAt(0) && RE_SOLO_VALLA.test(lineas[i])) { valla = null; }
+                    continue;
+                }
+                var m = valla === null && RE_TRAER.exec(lineas[i]);
+                if (m) { lineas[i] = traer(m[1], m[2], m[3]); cambio = true; }
+            }
+            if (cambio) { nodo.nodeValue = lineas.join('\n'); }
+        });
+    })();
+    // La cita a una etiqueta que no está en esta página: la de su capítulo, con un enlace a ella (o null)
+    function citaDeFuera(etiqueta, almohadillas) {
+        var cap = origen.hasOwnProperty(etiqueta) ? origen[etiqueta] : '';
+        if (!cap && /(^|\/)index\.html?$/.test(location.pathname.replace(/\/$/, '/index.html'))) { return null; }  // (es la propia página)
+        var f = fuente(cap), e = f && f.etiquetas[etiqueta];
+        if (!e) { return null; }
+        var nombre = e.nativa ? e.palabra.charAt(0).toUpperCase() + e.palabra.slice(1) : nombreDe(e.tipo);
+        var texto = almohadillas === '##' ? e.numero : nombre + ' ' + e.numero;
+        return '<a class="mdplus-ref mdplus-ref-fuera" href="' + escapar(rutaDe(cap) + '#' + (e.nativa ? e.ancla : 'mdp-' + etiqueta)) +
+               '">' + texto + '</a>';
+    }
+
     // ---------- Pasada A: los tipos de bloque en inglés, al de siempre ----------
     recorrer(function (linea, alInicio) {
         return !alInicio ? linea : linea.replace(/^([ \t]*!!![ \t]*)([A-Za-z][\w-]*)/, function (todo, antes, tipo) {
@@ -625,8 +800,10 @@ function procesar() {
             if (b) {
                 var tipoOriginal = b[1], tipo = tipoOriginal.toLowerCase();
                 var etiqueta = b[2], resto = b[3];
-                contadores[tipo] = (contadores[tipo] || 0) + 1;
-                var numero = textoNumero(contadores[tipo]);
+                // (un bloque TRAÍDO de su capítulo, [[> #etiqueta]], lleva su número de allí y no cuenta aquí)
+                var fijo = etiqueta && fijos.hasOwnProperty(etiqueta);
+                if (!fijo) { contadores[tipo] = (contadores[tipo] || 0) + 1; }
+                var numero = fijo ? fijos[etiqueta] : textoNumero(contadores[tipo]);
                 var ancla = '';
                 var id = null;
                 if (tipo === 'side') { id = ++idNota; }
@@ -721,7 +898,7 @@ function procesar() {
             });
             return s.replace(RE_REF, function (todo, almohadillas, etiqueta) {
                 var e = etiquetas[etiqueta];
-                if (!e) { return error(etiqueta); }
+                if (!e) { return citaDeFuera(etiqueta, almohadillas) || error(etiqueta); }
                 if (e.nativa) {
                     // [[#x]]: se deja a markdeep ("Listado [x]" → "Listado 3", con enlace)
                     if (almohadillas === '#') {
