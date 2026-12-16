@@ -71,7 +71,15 @@ document.write('<script src="' +
 // </script> antes de este fichero): sin «Pregunta al libro» ni la autoevaluación, que buscan en ESTE libro y no tienen
 // que ver con ella; y, si la sirve el panel (/libro/…), la barra de arriba lleva de vuelta a él (CABECERA, abajo).
 var PAGINA_DEL_SISTEMA = !!window.paginaDelSistema;
-if (!PAGINA_DEL_SISTEMA) {
+// UNA PRESENTACIÓN (<script>presentacion = true;</script> antes de este fichero; PLAN.md §10.8): la página se parte en
+// diapositivas (md/presentacion.js), sin las herramientas del lector (el asistente, las notas, el avance…), que son
+// para leer un capítulo, no para proyectarlo
+var PRESENTACION = !!window.presentacion;
+if (PRESENTACION) {
+    document.write('<script src="' +
+        document.currentScript.src.replace(/[^/]*$/, 'presentacion.js') + '"><\/script>');
+}
+if (!PAGINA_DEL_SISTEMA && !PRESENTACION) {
     // asistente.js: «Pregunta al libro» (botón abajo a la derecha, o Ctrl+K): busca en el índice del libro
     // (md/asistente_indice.js, de herramientas/asistente/indice.jl; se descarga al abrirlo). PLAN_ASISTENTE.md, fase 1
     document.write('<script src="' +

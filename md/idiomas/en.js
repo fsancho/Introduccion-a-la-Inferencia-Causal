@@ -819,5 +819,16 @@
 "No se ha podido pedir la pista: {error}": "Could not get the hint: {error}",
 "💡 Ver una solución": "💡 See a solution",
 "Antes, inténtalo: equivocarse también enseña": "Try it first: getting it wrong also teaches",
-"Una solución (puede haber otras):": "A solution (there may be others):"
+"Una solución (puede haber otras):": "A solution (there may be others):",
+"Presentación": "Presentation",
+"Ponente": "Presenter",
+"Sin notas": "No notes",
+"Diapositiva anterior (←)": "Previous slide (←)",
+"Diapositiva siguiente (→)": "Next slide (→)",
+"Vista general (O)": "Overview (O)",
+"Pantalla completa (F)": "Full screen (F)",
+"Vista del ponente, en otra ventana (P)": "Presenter view, in another window (P)",
+"Reiniciar el reloj": "Reset the timer",
+"Siguiente": "Next",
+"Notas": "Notes"
 };

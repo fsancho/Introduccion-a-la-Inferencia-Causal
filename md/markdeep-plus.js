@@ -685,6 +685,9 @@ function procesar() {
     if (notasPendientes.length && nodos.length) {
         nodos[nodos.length - 1].nodeValue += '\n\n' + soltarNotas() + '\n';
     }
+    // Una línea en blanco al final: markdeep hace flotar a la derecha una imagen que acaba la página sin ella detrás
+    // (la última figura de un capítulo, la de la última diapositiva de una presentación)
+    if (nodos.length) { nodos[nodos.length - 1].nodeValue += '\n\n'; }
 
     // Pasada 2
     function error(etiqueta) {
