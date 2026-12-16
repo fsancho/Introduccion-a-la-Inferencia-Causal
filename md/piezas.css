@@ -20,9 +20,17 @@
                        border-radius: 2px; }
 .md .pieza-aviso { border-left: 3px solid #c0392b; background: #fdf2f1; color: #7b241c; padding: .4em .8em;
                    font-size: .9em; margin: .5em 0; }
+/* (la tabla que se ordena: sus encabezados se pulsan; la caja de buscar, encima) */
+.md .pieza-tabla .pieza-tabla-ordenable { cursor: pointer; user-select: none; }
+.md .pieza-tabla .pieza-tabla-ordenable:hover, .md .pieza-tabla .pieza-tabla-ordenable:focus-visible { color: var(--acento); }
+.md .pieza-tabla-flecha { font-size: .8em; color: var(--acento); }
+.md .pieza-tabla-buscar { display: flex; align-items: center; justify-content: center; gap: 1em; margin: .3em 0; font-size: .9em; }
+.md .pieza-tabla-buscar input { flex: 0 1 18em; font: inherit; padding: .2em .6em; border: 1px solid #c9ccd2; border-radius: 1em; }
+.md .pieza-tabla-cuenta { color: #777; }
+.md .pieza[data-pieza="tabla"], .md .pieza[data-pieza="table"] { max-width: none; margin: .3em 0; }
 /* (en una diapositiva, algo más compacta) */
 .pres-diapositiva .pieza { margin: .3em auto; max-width: 34em; }
 @media print {
-    .md .pieza-controles input[type=range], .md .pieza-boton { display: none; }
+    .md .pieza-controles input[type=range], .md .pieza-boton, .md .pieza-tabla-buscar, .md .pieza-tabla-flecha { display: none; }
     .md .pieza-lectura { display: none; }
 }

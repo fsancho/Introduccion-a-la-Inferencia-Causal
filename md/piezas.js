@@ -10,6 +10,7 @@
        :::pieza parametrica x="cos(3t)" y="sin(2t)" t=0..2pi      (o :::pieza polar r="1 + cos(t)")
        :::pieza pendientes f="x - y" x=-3..3 y=-3..3 h=0.1..1      (y′ = f(x, y), su solución y Euler)
        :::pieza geometria A=(0,0) B=(4,0) C=(1,3) poligonos="ABC" medidas="angulo(ABC)"   (puntos que se arrastran)
+       :::pieza tabla                       (justo antes de una tabla: se ordena y se busca en ella; o datos="x.csv")
 
    (en UNA línea; en un códice en inglés, también :::widget). markdeep-plus la cambia por
    <div class="pieza" data-pieza="funcion" data-p="…"> (los parámetros, en base64: markdeep no los toca) y este
@@ -39,8 +40,8 @@
         return d ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in d ? d[k] : m; }) : s; };
     var BASE = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, '') : '';
     // Las piezas del sistema (cada una, su fichero en md/piezas/, que se descarga al usarla)
-    var CATALOGO = {funcion: 'funcion.js', sucesion: 'sucesion.js', tangente: 'tangente.js', parametrica: 'parametrica.js', pendientes: 'pendientes.js', geometria: 'geometria.js'};
-    var ALIAS = {'function': 'funcion', sequence: 'sucesion', tangent: 'tangente', parametric: 'parametrica', polar: 'parametrica', slopefield: 'pendientes', slopes: 'pendientes', geometry: 'geometria'};
+    var CATALOGO = {funcion: 'funcion.js', sucesion: 'sucesion.js', tangente: 'tangente.js', parametrica: 'parametrica.js', pendientes: 'pendientes.js', geometria: 'geometria.js', tabla: 'tabla.js'};
+    var ALIAS = {'function': 'funcion', sequence: 'sucesion', tangent: 'tangente', parametric: 'parametrica', polar: 'parametrica', slopefield: 'pendientes', slopes: 'pendientes', geometry: 'geometria', table: 'tabla'};
     var registradas = {}, esperando = {};
 
     // ── Los parámetros ──────────────────────────────────────────────────────────────────────────────────────────────
