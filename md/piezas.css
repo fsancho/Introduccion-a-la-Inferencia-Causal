@@ -1,0 +1,25 @@
+/* piezas.css — el aspecto de las piezas interactivas (md/piezas.js; PLAN.md §10.9). Los colores, del acento del códice */
+.md .pieza { margin: 1em auto; max-width: 46em; }
+.md .pieza-grafica { position: relative; width: 100%; }
+.md .pieza-grafica canvas { display: block; width: 100%; height: auto; cursor: crosshair; touch-action: pan-y; }
+.md .pieza-lectura { position: absolute; top: .3em; right: 1.2em; font: .8em/1.3 monospace; color: #555;
+                     background: rgba(255, 255, 255, .85); padding: 0 .3em; pointer-events: none; }
+.md .pieza-lectura:empty { display: none; }
+.md .pieza-controles { display: flex; flex-wrap: wrap; gap: .4em 1.4em; align-items: center; justify-content: center;
+                       margin: .4em 0; font-size: .9em; }
+.md .pieza-control { display: inline-flex; align-items: center; gap: .5em; }
+.md .pieza-nombre { font-style: italic; font-family: Georgia, serif; }
+.md .pieza-control input[type=range] { width: 11em; accent-color: var(--acento); }
+.md .pieza-control output { min-width: 3em; font-family: monospace; color: #555; }
+.md .pieza-leyenda { display: flex; flex-wrap: wrap; justify-content: center; gap: .2em 1.2em; font-size: .85em;
+                     color: #444; margin: .3em 0; }
+.md .pieza-leyenda .pieza-muestra { display: inline-block; width: 1.4em; height: 3px; margin-right: .4em; vertical-align: middle;
+                       border-radius: 2px; }
+.md .pieza-aviso { border-left: 3px solid #c0392b; background: #fdf2f1; color: #7b241c; padding: .4em .8em;
+                   font-size: .9em; margin: .5em 0; }
+/* (en una diapositiva, algo más compacta) */
+.pres-diapositiva .pieza { margin: .3em auto; max-width: 34em; }
+@media print {
+    .md .pieza-controles input[type=range] { display: none; }
+    .md .pieza-lectura { display: none; }
+}

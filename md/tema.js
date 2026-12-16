@@ -71,6 +71,10 @@ document.write('<script src="' +
 // </script> antes de este fichero): sin «Pregunta al libro» ni la autoevaluación, que buscan en ESTE libro y no tienen
 // que ver con ella; y, si la sirve el panel (/libro/…), la barra de arriba lleva de vuelta a él (CABECERA, abajo).
 var PAGINA_DEL_SISTEMA = !!window.paginaDelSistema;
+// piezas.js: las piezas interactivas (`:::pieza funcion f="sin(a*x)" a=1..3`: una figura con sus deslizadores), en los
+// capítulos y en las presentaciones; cada pieza se descarga solo si la página la usa (md/piezas/). PLAN.md §10.9
+document.write('<script src="' +
+    document.currentScript.src.replace(/[^/]*$/, 'piezas.js') + '"><\/script>');
 // UNA PRESENTACIÓN (<script>presentacion = true;</script> antes de este fichero; PLAN.md §10.8): la página se parte en
 // diapositivas (md/presentacion.js), sin las herramientas del lector (el asistente, las notas, el avance…), que son
 // para leer un capítulo, no para proyectarlo

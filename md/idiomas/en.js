@@ -834,5 +834,14 @@
 "▶ Ver la presentación": "▶ See the presentation",
 "Presentación: {titulo}": "Presentation: {titulo}",
 "Volver al capítulo": "Back to the chapter",
-"▶ Presentación": "▶ Presentation"
+"▶ Presentación": "▶ Presentation",
+"En la fórmula {formula} falta «{falta}»": "In the formula {formula}, «{falta}» is missing",
+"En la fórmula {formula}, «{nombre}» no es una variable ni una función conocida": "In the formula {formula}, «{nombre}» is neither a variable nor a known function",
+"La fórmula {formula} está incompleta": "The formula {formula} is incomplete",
+"La pieza «{pieza}» necesita al menos una función entre comillas, como {ejemplo}": "The widget «{pieza}» needs at least one function in quotes, such as {ejemplo}",
+"La pieza «{pieza}» necesita al menos una sucesión entre comillas, como {ejemplo}": "The widget «{pieza}» needs at least one sequence in quotes, such as {ejemplo}",
+"No entiendo «{trozo}» en la fórmula {formula}": "I do not understand «{trozo}» in the formula {formula}",
+"No hay ninguna pieza «{nombre}». Las del sistema: {lista}.": "There is no widget «{nombre}». The system ones: {lista}.",
+"No se ha podido cargar la pieza «{nombre}».": "The widget «{nombre}» could not be loaded.",
+"límite": "limit"
 };

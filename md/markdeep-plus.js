@@ -432,6 +432,39 @@ function procesar() {
         });
     });
 
+    // ---------- Pasada P: las PIEZAS INTERACTIVAS (PLAN.md §10.9; md/piezas.js) ----------
+    // Una línea sola `:::pieza nombre k=v …` (en inglés, `:::widget`) pasa a ser, con su misma sangría (vale dentro de
+    // un bloque !!! o de una pestaña), <div class="pieza" data-pieza="nombre" data-p="…">: los parámetros, en base64,
+    // para que markdeep no toque sus fórmulas (`*`, `^`, `_`). Las monta md/piezas.js tras dibujar la página.
+    (function piezas() {
+        var RE_PIEZA = /^([ \t]*):::(?:pieza|widget)[ \t]+([A-Za-z_À-ɏ][\wÀ-ɏ-]*)(.*)$/;
+        var valla = null, inicioDeLinea = true;
+        nodos.forEach(function (nodo) {
+            var texto = nodo.nodeValue;
+            if (texto.indexOf(':::') < 0 && texto.indexOf('~') < 0 && texto.indexOf('`') < 0) {
+                if (texto.length) { inicioDeLinea = texto.charAt(texto.length - 1) === '\n'; }
+                return;
+            }
+            var lineas = texto.split('\n');
+            for (var i = 0; i < lineas.length; i++) {
+                var linea = lineas[i];
+                if (!((i > 0) || inicioDeLinea)) { continue; }
+                var m = RE_VALLA.exec(linea);
+                if (m) {
+                    if (valla === null) { valla = m[1]; }
+                    else if (m[1].charAt(0) === valla.charAt(0) &&
+                             /^[ \t]*(~{3,}|`{3,})[ \t]*$/.test(linea)) { valla = null; }
+                } else if (valla === null && (m = RE_PIEZA.exec(linea))) {
+                    var p = btoa(unescape(encodeURIComponent(m[3].trim())));
+                    lineas[i] = m[1] + '<div class="pieza" data-pieza="' + escapar(m[2]) + '" data-p="' + p + '"></div>';
+                }
+            }
+            var nuevo = lineas.join('\n');
+            if (nuevo !== texto) { nodo.nodeValue = nuevo; }
+            if (texto.length) { inicioDeLinea = texto.charAt(texto.length - 1) === '\n'; }
+        });
+    })();
+
     // ---------- Pasada 0: entorno de pestañas ----------
     //   :::tabs
     //      :::tab:Título 1
