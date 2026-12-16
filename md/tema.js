@@ -87,6 +87,9 @@ if (!PAGINA_DEL_SISTEMA && !PRESENTACION) {
     // citar.js: «❝ Cómo citar» en el pie (la cita del códice y la del capítulo, en texto y en BibTeX). PLAN.md §10.10
     document.write('<script src="' +
         document.currentScript.src.replace(/[^/]*$/, 'citar.js') + '"><\/script>');
+    // descargas.js: el PDF y el EPUB del códice en la portada ([web] edicion) y «🖨 Imprimir» al pie de un capítulo. §10.11
+    document.write('<script src="' +
+        document.currentScript.src.replace(/[^/]*$/, 'descargas.js') + '"><\/script>');
     // asistente.js: «Pregunta al libro» (botón abajo a la derecha, o Ctrl+K): busca en el índice del libro
     // (md/asistente_indice.js, de herramientas/asistente/indice.jl; se descarga al abrirlo). PLAN_ASISTENTE.md, fase 1
     document.write('<script src="' +

@@ -1042,7 +1042,7 @@ html.cabecera-oculta {
 .pie-licencia { text-align: center; font-size: 12px; color: #999; margin: 2.5em auto .5em; padding-top: .8em;
     border-top: 1px solid #e3e3e3; max-width: 900px; }
 .pie-licencia a { color: #8a9fb8; }
-.pie-licencia .pie-citar { white-space: nowrap; }       /* (md/citar.js) */
+.pie-licencia .pie-citar, .pie-licencia .pie-imprimir { white-space: nowrap; }       /* (md/citar.js, md/descargas.js) */
 .md .licencia-pagina { display: none; }     /* lo muestra md/cursos.js en el pie de la página */
 
 /* Crédito de las imágenes de terceros (lo añade md/creditos.js, desde img/creditos.json): una marca «i» en la
