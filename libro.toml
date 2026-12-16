@@ -28,6 +28,8 @@ edicion = "2026"
 [web]
 # dónde se publica el libro (el paquete de prácticas abre esta web al arrancar el servidor)
 url = "https://fsancho.github.io/Introduccion-a-la-Inferencia-Causal/"
+# el códice entero en PDF y en EPUB, en descargas/, que la portada ofrece (herramientas/edicion/edicion.jl)
+edicion = ["pdf", "epub"]
 # GitHub Pages en OTRO repositorio, público y solo para la web (si el del libro es privado): p. ej.
 # "https://github.com/usuario/mi-libro-web". Vacío = en el propio repositorio del libro (página «Publicar»)
 publicar_en = "https://github.com/fsancho/Introduccion-a-la-Inferencia-Causal"
