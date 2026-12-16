@@ -214,6 +214,12 @@ img {
     color: var(--acento); text-decoration: none; background: #fff; }
 .md .cap-presentaciones a:hover { background: var(--acento); color: #fff; border-color: var(--acento); }
 @media print { .md .cap-presentaciones { display: none; } }
+/* …y en su tarjeta de la portada (o de la página de un curso) */
+.tarjeta .tarjeta-pres { grid-column: 2; display: flex; flex-wrap: wrap; gap: .35em; margin-top: .35em; }
+.tarjeta .tarjeta-pres-boton { font-size: .75em; line-height: 1.5; padding: 0 .7em; border: 1px solid var(--acento-suave);
+    border-radius: 999px; color: var(--acento); background: #fff; cursor: pointer; }
+.tarjeta .tarjeta-pres-boton:hover, .tarjeta .tarjeta-pres-boton:focus-visible { background: var(--acento); color: #fff;
+    border-color: var(--acento); outline: none; }
 
 
 /* =====================================================================

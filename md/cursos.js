@@ -277,6 +277,9 @@
     function empezar() {
         pieLicencia();
         rotuloCapitulo();
+        if (document.documentElement.classList.contains('portada')) {
+            cargarScript(RAIZ + 'libro.js').then(function () { presentacionesEnTarjetas(window.LIBRO_MANIFIESTO); }).catch(function () {});
+        }
         var registro = document.querySelector('.cursos-registro');
         var enlaces = document.querySelector('.cursos-enlaces');
         if (registro || enlaces) {
@@ -289,9 +292,47 @@
         if (itinerario) {
             var id = itinerario.dataset.curso;
             Promise.all([cargarScript(RAIZ + 'libro.js'), cargarScript(RAIZ + 'Cursos/' + id + '/curso.js')])
-                .then(function () { dibujarItinerario(itinerario, window.LIBRO_MANIFIESTO, window.LIBRO_CURSO); })
+                .then(function () {
+                    dibujarItinerario(itinerario, window.LIBRO_MANIFIESTO, window.LIBRO_CURSO);
+                    presentacionesEnTarjetas(window.LIBRO_MANIFIESTO);
+                })
                 .catch(function () { itinerario.textContent = t('(No se ha podido leer el itinerario del curso.)'); });
         }
+    }
+
+    /** En la PORTADA y en la página de un CURSO: en la tarjeta de cada capítulo que tiene presentaciones (el manifiesto,
+        libro.js; PLAN.md §10.8), «▶ Presentación» (o una por título, si tiene varias), que lleva a ella. La tarjeta es un
+        enlace al capítulo: la píldora va dentro y, al pulsarla, lleva a la presentación en vez de al capítulo. */
+    function presentacionesEnTarjetas(L) {
+        if (!L || !L.unidades) { return; }
+        var porCarpeta = {};
+        L.unidades.forEach(function (u) {
+            var m = /^Temas\/([^/]+)\//.exec(u.pagina || '');
+            if (m && u.presentaciones && u.presentaciones.length) { porCarpeta[m[1]] = u.presentaciones; }
+        });
+        if (!Object.keys(porCarpeta).length) { return; }
+        var raiz = new URL(RAIZ, location.href).href;
+        Array.prototype.forEach.call(document.querySelectorAll('a.tarjeta'), function (a) {
+            if (a.querySelector('.tarjeta-pres') || a.href.indexOf(raiz) !== 0) { return; }
+            var m = /^Temas\/([^/]+)\/(index\.html)?$/.exec(decodeURIComponent(a.href.split(/[?#]/)[0].slice(raiz.length)));
+            var lista = m && porCarpeta[m[1]];
+            if (!lista) { return; }
+            var caja = document.createElement('span');
+            caja.className = 'tarjeta-pres';
+            lista.forEach(function (p) {
+                var b = document.createElement('span');
+                b.className = 'tarjeta-pres-boton';
+                b.setAttribute('role', 'link');
+                b.tabIndex = 0;
+                b.textContent = lista.length === 1 ? t('▶ Presentación') : '▶ ' + p.titulo;
+                b.title = t('Presentación: {titulo}', {titulo: p.titulo});
+                var ir = function (e) { e.preventDefault(); e.stopPropagation(); location.href = RAIZ + p.pagina; };
+                b.addEventListener('click', ir);
+                b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { ir(e); } });
+                caja.append(b);
+            });
+            a.append(caja);
+        });
     }
 
     /** El registro: una tarjeta por curso que usa el libro. */

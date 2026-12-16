@@ -833,5 +833,6 @@
 "Notas": "Notes",
 "▶ Ver la presentación": "▶ See the presentation",
 "Presentación: {titulo}": "Presentation: {titulo}",
-"Volver al capítulo": "Back to the chapter"
+"Volver al capítulo": "Back to the chapter",
+"▶ Presentación": "▶ Presentation"
 };
