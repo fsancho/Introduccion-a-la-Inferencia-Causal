@@ -122,7 +122,25 @@
                 titulo.before(div);
             }
             navegacion(L, u);
+            presentacionesDe(u, titulo);
         }).catch(function () {});
+    }
+
+    /** Bajo el título del capítulo, sus PRESENTACIONES (las que apunta el manifiesto: herramientas/cursos/actualizar_cursos.jl;
+        PLAN.md §10.8): «▶ Ver la presentación», o una por título si tiene varias. */
+    function presentacionesDe(u, titulo) {
+        var lista = u.presentaciones || [];
+        if (!lista.length || document.querySelector('.cap-presentaciones')) { return; }
+        var div = document.createElement('div');
+        div.className = 'cap-presentaciones';
+        lista.forEach(function (p) {
+            var a = document.createElement('a');
+            a.href = RAIZ + p.pagina;
+            a.textContent = lista.length === 1 ? t('▶ Ver la presentación') : '▶ ' + p.titulo;
+            a.title = t('Presentación: {titulo}', {titulo: p.titulo});
+            div.append(a);
+        });
+        titulo.after(div);
     }
 
     /** El curso en el que está el alumno (lo apunta la página del curso en sessionStorage), o null. */

@@ -236,6 +236,10 @@
             boton('⛶', t('Pantalla completa (F)'), pantallaCompleta)
         ]);
         if (!PONENTE) { b.append(boton('🗒', t('Vista del ponente, en otra ventana (P)'), abrirPonente)); }
+        // (la presentación de un capítulo, junto a él: Temas/<Capítulo>/presentacion*.html, la vuelta a su página)
+        if (!PONENTE && /\/Temas\/[^/]+\/presentacion[^/]*\.html$/.test(location.pathname)) {
+            b.append(boton('↩', t('Volver al capítulo'), function () { location.href = 'index.html'; }));
+        }
         return b;
     }
     function vistaPonente() {

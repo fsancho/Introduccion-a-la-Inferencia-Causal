@@ -830,5 +830,8 @@
 "Vista del ponente, en otra ventana (P)": "Presenter view, in another window (P)",
 "Reiniciar el reloj": "Reset the timer",
 "Siguiente": "Next",
-"Notas": "Notes"
+"Notas": "Notes",
+"▶ Ver la presentación": "▶ See the presentation",
+"Presentación: {titulo}": "Presentation: {titulo}",
+"Volver al capítulo": "Back to the chapter"
 };

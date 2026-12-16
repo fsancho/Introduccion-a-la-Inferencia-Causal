@@ -208,6 +208,12 @@ img {
     color: var(--acento);
     margin-bottom: -.4em;
 }
+/* Bajo el título, las presentaciones del capítulo (md/cursos.js; PLAN.md §10.8) */
+.md .cap-presentaciones { text-align: center; margin: -.2em 0 1.2em; display: flex; justify-content: center; flex-wrap: wrap; gap: .5em; }
+.md .cap-presentaciones a { font-size: 14px; padding: .2em .9em; border: 1px solid var(--acento-suave); border-radius: 999px;
+    color: var(--acento); text-decoration: none; background: #fff; }
+.md .cap-presentaciones a:hover { background: var(--acento); color: #fff; border-color: var(--acento); }
+@media print { .md .cap-presentaciones { display: none; } }
 
 
 /* =====================================================================
