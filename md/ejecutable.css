@@ -256,3 +256,35 @@ details[open]:has(.ej)::details-content { max-height: none; overflow: visible; }
 .md .ej-desfasado { font-size: .8em; color: #8a5a00; margin: 0 0 .4em; }
 .md .ej-siguientes { font-size: .8em; color: #666; margin: .5em 0 0; }
 .md .ej-siguientes .ej-boton { font-size: 1em; margin-left: .3em; }
+
+/* ── Los ejercicios que se corrigen solos (md/ejercicios.js) ─────────────────────────────────── */
+.md .ej.ej-ejercicio { border-color: #b9d7bb; }
+.md .ej-barra .ej-comprobar { order: -1; color: #fff; background: #2e7d32; border-color: #2e7d32; }
+.md .ej-barra .ej-comprobar:hover { background: #1b5e20; }
+.md .ej-tuya { padding: .25em .9em; font-size: 12.5px; color: #777; background: #f5f5f7; border-bottom: 1px solid #ececf0; }
+.md .ej-pruebas { padding: .5em .9em .6em; border-top: 1px solid #ececf0; font-size: .95em; }
+.md .ej-pruebas.ej-comprobando { color: #9558b2; font-style: italic; }
+.md .ej-pruebas-titulo { margin: .1em 0 .3em; font-weight: 600; }
+.md .ej-pruebas-bien { background: #f1f8f1; }
+.md .ej-pruebas-bien .ej-pruebas-titulo { color: #2e7d32; }
+.md .ej-pruebas-mal .ej-pruebas-titulo { color: #b03a2e; }
+.md .ej-pruebas-lista { list-style: none; margin: .2em 0 .4em; padding: 0; }
+.md .ej-pruebas-lista li { margin: .15em 0; }
+.md .ej-pruebas-lista code { white-space: pre-wrap; font-size: 13px; }
+.md .ej-prueba-marca { display: inline-block; width: 1.1em; font-weight: bold; }
+.md .ej-prueba-bien .ej-prueba-marca { color: #2e7d32; }
+.md .ej-prueba-mal .ej-prueba-marca { color: #c0392b; }
+.md .ej-prueba-nombre { color: #777; }
+.md .ej-prueba-detalle { margin-left: 1.5em; color: #8a3a2e; font-family: monospace; font-size: 12.5px; white-space: pre-wrap; word-break: break-word; }
+.md .ej-pista { margin-top: .5em; }
+.md .ej-explicacion .asis-copiar button { font: inherit; padding: .2em .7em; border: 1px solid #c9c9d2; border-radius: 4px; background: #fff; cursor: pointer; }
+.md .ej-solucion-zona { margin-top: .4em; }
+.md .ej-solucion { padding: .4em .9em .6em; border-top: 1px dashed #c9b3d6; background: #fbf9fc; }
+.md .ej-solucion-titulo { margin: .1em 0 .3em; color: #7d4498; font-size: .9em; }
+.md .ej-solucion pre.listing { background: #fff; border: 1px solid #ececf0; }
+.md .admonition-title .ej-resuelto {
+    display: inline-block; margin-left: .4em; padding: 0 .55em; font-size: 12px; font-weight: normal; font-style: normal;
+    line-height: 1.6; color: #fff; background: #2e7d32; border-radius: 10px; vertical-align: middle;
+}
+.md .ej-solucion-zona .ej-boton:first-child { color: #7d4498; background: #fff; border-color: #c9b3d6; }
+.md .ej-solucion-zona .ej-boton:first-child:hover { background: #f5eff8; }

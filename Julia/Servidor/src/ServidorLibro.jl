@@ -26,12 +26,16 @@ Rutas:
   POST /api/preguntar {pregunta, pagina, fragmentos} → {respuesta, modelo, segundos, tokens_entrada, tokens_salida}
                                   (el asistente del lector: responde con el modelo del llm.toml citando los fragmentos)
   POST /api/explicar {codigo, error, pagina, fragmentos} → lo mismo: explica el error de un bloque ejecutable
+  POST /api/pista {mensaje} → lo mismo: «¿Por qué no pasa?», una pista para un ejercicio que no pasa sus pruebas (el
+                                  mensaje lo prepara la página, md/ejercicios.js: el mismo que copia para un chat)
   POST /api/explicar-seleccion {seleccion, ruta, entorno, bloque, codigo, orden, pregunta, seguimiento, anterior,
        fragmentos} → lo mismo: «Explícame esto», un trozo seleccionado con su contexto (Asistente.explicar_seleccion)
                                   («¿Por qué falla?»; fragmentos = la ayuda de las funciones de las librerías que usa)
   POST /api/sesion   {pagina}  → {sesion}           (identificador de la sesión de la página)
   POST /api/ejecutar {pagina, carpeta, codigo, consola, interactivo, lenguaje, datos?, variables?} → {salida, valor, figuras, error, segundos, sesion, compartido?, datos?}
                                (con consola = true, además "consola": una entrada por expresión)
+  POST /api/pruebas {pagina, carpeta, pruebas} → lo mismo que /api/ejecutar y, además, "pruebas": cómo ha ido cada una
+                               (las de un ejercicio que se corrige solo, en la sesión de la página: src/ejercicios.jl)
   POST /api/reiniciar {pagina} → {sesion}
   POST /api/detener            → {detenido}         (corta la ejecución en curso: se reinicia Julia)
   GET  /configurar-modelo      → la página para configurar el modelo de lenguaje del lector (paginas/modelo.html)
@@ -56,6 +60,8 @@ const CONFIGURACION = configuracion_libro(RAIZ)
 include("idioma.jl")                       # los mensajes al lector, en el idioma del códice (t, tn)
 using .Idioma
 Idioma.cargar!(RAIZ)
+include("ejercicios.jl")                   # módulo Ejercicios: las pruebas de los ejercicios (/api/pruebas)
+using .Ejercicios
 include("asistente.jl")                    # módulo Asistente: /api/preguntar (PLAN_ASISTENTE.md, fase 2)
 include("modelo_lector.jl")                # módulo ModeloLector: /configurar-modelo y /api/modelo/... (el llm.toml del lector)
 include("cuaderno.jl")                     # módulo Cuaderno: /api/cuaderno (la copia de lo del lector, PLAN.md §10.0)
@@ -257,6 +263,9 @@ function api(req, ruta)
     if ruta == "/api/explicar-seleccion"            # «Explícame esto»: un trozo seleccionado, con su contexto
         return respuesta_json(Asistente.explicar_seleccion(datos))
     end
+    if ruta == "/api/pista"                         # «¿Por qué no pasa?» de un ejercicio (tampoco usa el trabajador)
+        return respuesta_json(Asistente.pista_ejercicio(String(get(datos, "mensaje", ""))))
+    end
     if ruta == "/api/explicar"                      # «¿Por qué falla?» de un bloque ejecutable (tampoco usa el trabajador)
         frag = [Dict(String(k) => string(v) for (k, v) in f) for f in get(datos, "fragmentos", []) if f isa AbstractDict]
         return respuesta_json(Asistente.explicar_error(String(get(datos, "codigo", "")), String(get(datos, "error", "")),
@@ -268,6 +277,15 @@ function api(req, ruta)
         return respuesta_json(Dict("sesion" => en_el_trabajador(:(Ejecutor.id_sesion($pagina)))))
     elseif ruta == "/api/reiniciar"
         return respuesta_json(Dict("sesion" => en_el_trabajador(:(Ejecutor.reiniciar($pagina)))))
+    elseif ruta == "/api/pruebas"                   # las pruebas de un ejercicio de Julia, tras ejecutar el ejercicio
+        carpeta = carpeta_de(get(datos, "carpeta", dato(CONFIGURACION, "codigo", "librerias", CONFIGURACION_POR_DEFECTO["codigo"]["librerias"])))
+        pruebas = String(get(datos, "pruebas", ""))
+        programa = programa_pruebas(pruebas)
+        r = en_el_trabajador(:(Ejecutor.ejecutar($pagina, $programa, $carpeta)))
+        lista, resto = resultados_pruebas(pruebas, something(get(r, "salida", ""), ""))
+        r["pruebas"] = lista
+        r["salida"] = resto
+        return respuesta_json(r)
     elseif ruta == "/api/ejecutar"
         # (sin `lenguaje`, Julia: las páginas de antes no lo mandan)
         lenguaje = lowercase(string(get(datos, "lenguaje", "julia")))

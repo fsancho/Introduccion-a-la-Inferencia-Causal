@@ -464,10 +464,10 @@
         }
         return {
             sesion: function () { return cargar().then(function (e) { return e.sesion(); }); },
-            ejecutar: function (b) {
+            ejecutar: function (b, codigo) {      // (`codigo`: otro que el del bloque, en su sesión: las pruebas de un ejercicio)
                 return Promise.all([cargar(), guardadosListos]).then(function (listos) {
                     var e = listos[0];
-                    return e.ejecutar(codigoDe(b), {consola: b.consola, base: new URL('../' + carpetaDe(l) + '/', AQUI).href, bloque: b.indice,
+                    return e.ejecutar(codigo !== undefined ? codigo : codigoDe(b), {consola: b.consola, base: new URL('../' + carpetaDe(l) + '/', AQUI).href, bloque: b.indice,
                                                     compartido: compartido,
                                                     julia: function (codigo, variables) { return llamarJulia(b, codigo, variables); },
                                                     progreso: function (tx) { ponerEstado(b, tx, 'ej-ocupado'); }});
@@ -704,9 +704,13 @@
     }
 
     // ── Editar ───────────────────────────────────────────────────────────────────
-    function ajustarAltura(ta) { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 4) + 'px'; }
+    function ajustarAltura(ta) {
+        // (si no se ve —en una pestaña cerrada, un plegable—, no se puede medir: sus líneas)
+        if (!ta.offsetParent) { ta.rows = Math.max(3, ta.value.split('\n').length + 1); return; }
+        ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 4) + 'px';
+    }
 
-    function editar(b) {
+    function editar(b, sinFoco) {
         if (!b.editando) {
             b.editando = true;
             b.editor.value = b.original;
@@ -714,7 +718,7 @@
             b.pre.hidden = true;
             b.editor.hidden = false;
             ajustarAltura(b.editor);
-            b.editor.focus();
+            if (!sinFoco) { b.editor.focus(); }
             b.botonEditar.textContent = t('↶ Original');
             b.botonEditar.title = t('Volver al código original');
         } else {
@@ -746,12 +750,14 @@
         return b;
     }
 
-    function montar(div, indice, activo) {
+    function montar(div, indice, activo, partes) {
         var pre = div.closest('pre');
         var lenguaje = lenguajeDe(div);
         activo = ejecutable(lenguaje, activo);
         var b = {indice: indice, pre: pre, original: normalizar(div.textContent), editando: false,
                  lenguaje: lenguaje, ejecutable: activo,
+                 // ~~~~ Julia live ejercicio: un ejercicio que se corrige solo, con sus pruebas y su solución (md/ejercicios.js)
+                 ejercicio: div.classList.contains('ejercicio') || div.classList.contains('exercise'), partes: partes || null,
                  consola: div.classList.contains('repl'),       // ~~~~ Julia live repl: modo consola (cualquier lenguaje)
                  interactivo: div.classList.contains('interactivo') ||   // ~~~~ Julia live interactivo: figuras con plotly.js
                               div.classList.contains('interactive')};   // (en inglés, live interactive)
@@ -786,6 +792,38 @@
         return b;
     }
 
+    // ── Los ejercicios que se corrigen solos: md/ejercicios.js, solo si la página tiene alguno ──
+    function montarEjercicios() {
+        var lista = bloques.filter(function (b) { return b.ejercicio; });
+        if (!lista.length) { return; }
+        // (lo que ejecutan, en la cola de la página, como todo lo demás)
+        function enCola(f) { var hecho = cola.then(f); cola = hecho.catch(function () {}); return hecho; }
+        var api = {
+            ejecutarBloque: function (b) { return ejecutar(b.indice).then(function () { return ejecutados.has(b.indice); }); },
+            ejecutarCodigo: function (b, codigo) { return enCola(function () { return ejecutorDe(b.lenguaje).ejecutar(b, codigo); }); },
+            pruebasEnServidor: function (b, pruebas) {
+                return enCola(function () {
+                    return peticion('/api/pruebas', {pagina: PAGINA, carpeta: carpetaDe(b.lenguaje), pruebas: pruebas});
+                });
+            },
+            enServidor: function (b) { return EJECUTORES[b.lenguaje] === 'servidor'; },
+            conAsistente: function () { return conAsistente; },
+            pista: function (mensaje) { return peticion('/api/pista', {mensaje: mensaje}); },
+            codigoDe: codigoDe,
+            ponerCodigo: function (b, codigo) {
+                if (!b.editor) { return; }
+                if (!b.editando) { editar(b, true); }
+                b.editor.value = codigo;
+                ajustarAltura(b.editor);
+                revisarEdicion(b);
+            },
+            notaSinServidor: notaSinServidor
+        };
+        cargarScript(AQUI + 'ejercicios.js').then(function () {
+            window.LibroEjercicios.montar(lista, api);
+        }).catch(function (e) { console.error(e); });
+    }
+
     function cargarEstilo() {
         document.head.append(el('link', {rel: 'stylesheet', href: AQUI + 'ejecutable.css'}));
     }
@@ -803,13 +841,24 @@
         var divs = Array.prototype.slice.call(document.querySelectorAll('pre code div.live'));
         if (!divs.length) { return; }
         cargarEstilo();
+        // Las pruebas y la solución de cada ejercicio: los bloques marcados que lo siguen (md/markdeep-plus.js)
+        var partes = new Map(), ultimo = null;
+        document.querySelectorAll('pre code div.live, pre code div.ejercicio-pruebas, pre code div.ejercicio-solucion').forEach(function (d) {
+            if (d.classList.contains('live')) { ultimo = d; return; }
+            if (!ultimo) { return; }
+            var p = partes.get(ultimo) || {};
+            if (d.classList.contains('ejercicio-pruebas')) { if (p.pruebas === undefined) { p.pruebas = normalizar(d.textContent); } }
+            else if (!p.solucion) { p.solucion = d.closest('pre'); }
+            partes.set(ultimo, p);
+        });
         var cargaGuardados = cargarGuardados();          // (a la vez que se busca el servidor)
         servidorActivo().then(function (salud) {
             var activo = salud !== null;
             conServidor = activo;
             conAsistente = activo && salud.asistente === true;
             if (activo && Array.isArray(salud.lenguajes)) { lenguajesDelServidor = salud.lenguajes; }
-            divs.forEach(function (d, i) { montar(d, i, activo); });
+            divs.forEach(function (d, i) { montar(d, i, activo, partes.get(d)); });
+            montarEjercicios();
             // Lo compartido en los resultados guardados (de los bloques cuyo código no ha cambiado), en orden: lo
             // que ya se haya compartido al ejecutar, manda
             guardadosListos = cargaGuardados.then(function (guardados) {

@@ -916,6 +916,19 @@
     function paraChat(I, clave, mensaje) {
         return rellenar(I[clave]) + '\n\n' + rellenar(I.chat) + '\n\n----------\n\n' + mensaje;
     }
+    // Para otros scripts (md/ejercicios.js): el botón «📋 Copiar para un chat» de una petición con las instrucciones
+    // `clave` y el mensaje que devuelve `obtener` (o su promesa)
+    nucleo.botonCopiarParaChat = function (clave, obtener) {
+        return botonCopiar(function () {
+            return Promise.all([cargarInstrucciones(), obtener()]).then(function (x) { return paraChat(x[0], clave, x[1]); });
+        });
+    };
+    // Lo mismo, como texto (para quien lo quiera en otro sitio)
+    nucleo.textoParaChat = function (clave, mensaje) {
+        return cargarInstrucciones().then(function (I) { return paraChat(I, clave, mensaje); });
+    };
+    // El enlace a una página del códice como lo ven los fragmentos (a la web publicada, si la hay)
+    nucleo.enlaceWeb = function (u) { return enlaceWeb(u); };
     // Copia un texto (con el portapapeles del navegador o, si no se deja, seleccionándolo para Ctrl+C)
     function copiarTexto(texto) {
         if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(texto);

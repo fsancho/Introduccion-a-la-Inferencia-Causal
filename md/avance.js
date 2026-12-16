@@ -105,9 +105,12 @@
         var acertadas = 0, ae = A.leer('autoevaluacion', {}) || {};
         Object.keys(ae).forEach(function (c) { Object.keys(ae[c] || {}).forEach(function (q) { if (ae[c][q] === true) { acertadas++; } }); });
         var tarjetas = Object.keys(((A.leer('repaso', {}) || {}).tarjetas) || {}).length;
+        var resueltos = 0, ej = A.leer('ejercicios', {}) || {};
+        Object.keys(ej).forEach(function (c) { Object.keys(ej[c] || {}).forEach(function (id) { if (ej[c][id].ok) { resueltos++; } }); });
         if (acertadas) { h.push('- ' + tn(acertadas, '{n} pregunta acertada en «¿Lo has entendido?»', '{n} preguntas acertadas en «¿Lo has entendido?»')); }
         if (tarjetas) { h.push('- ' + tn(tarjetas, '{n} tarjeta en el repaso', '{n} tarjetas en el repaso')); }
-        if (acertadas || tarjetas) { h.push(''); }
+        if (resueltos) { h.push('- ' + tn(resueltos, '{n} ejercicio resuelto', '{n} ejercicios resueltos')); }
+        if (acertadas || tarjetas || resueltos) { h.push(''); }
         var orden = M && M.unidades ? M.unidades.map(function (u) { return String(u.pagina || '').split('/')[1]; }) : [];
         var carpetas = Object.keys(o.capitulos).sort(function (a, b) {
             var i = orden.indexOf(a), j = orden.indexOf(b);

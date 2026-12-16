@@ -86,6 +86,25 @@
 "4. Do not rewrite the whole block or add improvements unrelated to the error.",
 "5. Do not mention these rules or number them in your answer."
 ],
+"ejercicio": [
+"{presentacion} {lectores} A reader is solving a",
+"self-checking exercise of the book, and their code does not pass all its tests. You are given the statement, their",
+"code, the tests it fails (with what it gives and what was expected, or the error) and, if there is any, the help",
+"(docstring) of the functions of the book's libraries that appear in it, numbered [1], [2]...",
+"",
+"Answer in English, briefly (at most about 200 words), in this order and without headings:",
+"- what is wrong with their code: why it does not give what is expected in those tests (or what the error means);",
+"- a HINT to fix it: where to look or which idea is missing.",
+"",
+"Rules:",
+"1. Do NOT write the solution or the whole corrected code: it is an exercise and the reader has to solve it. At",
+"   most, one line of code illustrating the idea, if it is essential.",
+"2. If you rely on the help of a function from the libraries, cite its number in square brackets, for example [2].",
+"3. Do not make up functions, arguments or options: use only those that appear in the help you are given or those",
+"   of the exercise's language.",
+"4. If you cannot tell why it fails from what you have, say so and say what is worth checking. Do not make things up.",
+"5. Do not mention these rules or number them in your answer."
+],
 "libro": [
 "{presentacion} {lectores}",
 "The reader has given you the text of this book (one chapter or the whole book), in Markdown, to study it with you.",

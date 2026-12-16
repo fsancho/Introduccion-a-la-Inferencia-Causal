@@ -12,6 +12,11 @@ servidor arrancado verá esas salidas bajo cada bloque (md/ejecutable.js las car
 
 Vuelve a ejecutarlo cuando cambies los bloques de la página: un bloque cuyo código
 ya no coincide con el guardado no muestra resultado (para no enseñar uno falso).
+
+De paso, los EJERCICIOS de Julia (`~~~~ Julia live ejercicio`, con sus pruebas y su solución: src/ejercicios.jl):
+en otra sesión, ejecuta la página con la SOLUCIÓN en el sitio de cada ejercicio y, tras él, sus pruebas, y avisa si
+la solución no las pasa (unas pruebas mal escritas no deben llegar al lector). Las pruebas y la solución de cada
+ejercicio se guardan con su bloque: así el panel sabe que hay que volver a comprobarlo si cambian.
 =#
 
 include(joinpath(@__DIR__, "src", "ejecutor.jl"))
@@ -24,6 +29,8 @@ include(joinpath(@__DIR__, "src", "configuracion.jl"))   # libro.toml: la carpet
 # panel, en el mismo orden). Este servidor ejecuta los de Julia; los demás se guardan sin resultado
 include(joinpath(@__DIR__, "src", "bloques.jl"))
 using .Bloques
+include(joinpath(@__DIR__, "src", "ejercicios.jl"))
+using .Ejercicios
 const EJECUTA = ("julia",)
 # (los que se ejecutan EN EL NAVEGADOR del lector, también sin servidor: no necesitan resultado guardado)
 const EN_EL_NAVEGADOR = ("javascript", "python")
@@ -78,11 +85,13 @@ function guardar(pagina)
     Ejecutor.reiniciar(id)
     resultados = Dict{String, Any}[]
     sin_ejecutor = String[]
-    for (k, (; codigo, lenguaje, consola, interactivo)) in enumerate(codigos)
+    for (k, (; codigo, lenguaje, consola, interactivo, ejercicio, pruebas, solucion)) in enumerate(codigos)
+        # (un ejercicio guarda sus pruebas y su solución: si cambian, el panel pide volver a comprobarlo)
+        extra = ejercicio ? Dict{String, Any}("ejercicio" => Dict("pruebas" => pruebas, "solucion" => solucion)) : Dict{String, Any}()
         # (un bloque de otro lenguaje se apunta con su código y sin resultado: así la página y el panel emparejan cada
         #  bloque con el suyo por su posición, y la página lo muestra sin salida)
         if !(lenguaje in EJECUTA)
-            push!(resultados, Dict{String, Any}("codigo" => codigo, "lenguaje" => lenguaje, "resultado" => nothing))
+            push!(resultados, merge(Dict{String, Any}("codigo" => codigo, "lenguaje" => lenguaje, "resultado" => nothing), extra))
             if lenguaje in EN_EL_NAVEGADOR
                 println("  bloque $k ($lenguaje): se ejecuta en el navegador del lector, sin resultado guardado")
             else
@@ -93,7 +102,7 @@ function guardar(pagina)
         end
         r = Ejecutor.ejecutar(id, codigo, carpeta; consola, interactivo)
         delete!(r, "sesion")
-        push!(resultados, Dict{String, Any}("codigo" => codigo, "resultado" => r))
+        push!(resultados, merge(Dict{String, Any}("codigo" => codigo, "resultado" => r), extra))
         estado = r["error"] === nothing ? "bien" : "ERROR: " * first(split(r["error"], '\n'))
         if consola          # en modo consola, los errores van en cada expresión
             errores = [first(split(e["error"], '\n')) for e in r["consola"] if e["error"] !== nothing]
@@ -113,6 +122,56 @@ function guardar(pagina)
     println(pagina, " → ", salida, " (", length(codigos), " bloques, ",
             round(filesize(salida) / 1024, digits = 1), " KB)")
     isempty(sin_ejecutor) || println("  (sin ejecutor en este códice: ", join(sin_ejecutor, ", "), ")")
+    comprobar_ejercicios(pagina, codigos, carpeta)
+end
+
+"""
+Los ejercicios de la página: los de Julia con pruebas y solución se comprueban (la página entera, en una sesión nueva,
+con la solución en el sitio de cada ejercicio y sus pruebas detrás); de los demás, se dice por qué no.
+"""
+function comprobar_ejercicios(pagina, codigos, carpeta)
+    any(b -> b.ejercicio, codigos) || return
+    println("  Ejercicios:")
+    hay = any(b -> b.ejercicio && b.lenguaje in EJECUTA && !isempty(b.pruebas) && !isempty(b.solucion), codigos)
+    id = "ejercicios:" * abspath(pagina)
+    hay && Ejecutor.reiniciar(id)
+    for (k, b) in enumerate(codigos)
+        if !b.ejercicio
+            hay && b.lenguaje in EJECUTA && Ejecutor.ejecutar(id, b.codigo, carpeta; consola = b.consola, interactivo = b.interactivo)
+            continue
+        end
+        nombre = "    bloque $k (línea $(b.linea), $(b.lenguaje))"
+        if isempty(b.pruebas)
+            println(nombre, ": AVISO: ejercicio sin bloque de pruebas (`~~~~ ", b.lenguaje, " pruebas`, justo detrás)")
+            hay && b.lenguaje in EJECUTA && Ejecutor.ejecutar(id, b.codigo, carpeta)
+        elseif !(b.lenguaje in EJECUTA)
+            println(nombre, ": se comprueba en el navegador del lector (su solución no se comprueba aquí)")
+        elseif isempty(b.solucion)
+            println(nombre, ": sin solución (`~~~~ Julia solucion`): no se comprueba que sus pruebas sean correctas")
+            Ejecutor.ejecutar(id, b.codigo, carpeta)
+        else
+            r = Ejecutor.ejecutar(id, b.solucion, carpeta)
+            if r["error"] !== nothing
+                println(nombre, ": AVISO: la solución da un error: ", first(split(r["error"], '\n')))
+                continue
+            end
+            r = Ejecutor.ejecutar(id, programa_pruebas(b.pruebas), carpeta)
+            lista, _ = resultados_pruebas(b.pruebas, something(r["salida"], ""))
+            malas = filter(p -> !p["ok"], lista)
+            if r["error"] !== nothing
+                println(nombre, ": AVISO: las pruebas dan un error: ", first(split(r["error"], '\n')))
+            elseif isempty(malas)
+                println(nombre, ": la solución pasa sus ", length(lista), " pruebas")
+            else
+                println(nombre, ": AVISO: la solución NO pasa ", length(malas), " de sus ", length(lista), " pruebas:")
+                for p in malas
+                    println("      ", replace(p["codigo"], '\n' => " "), haskey(p, "error") ? "  → " * p["error"] :
+                            haskey(p, "obtenido") ? "  → da " * p["obtenido"] * (haskey(p, "esperado") ? "; se esperaba " * p["esperado"] : "") :
+                            "  → no se ha evaluado")
+                end
+            end
+        end
+    end
 end
 
 isempty(ARGS) && println("Uso: julia --project=. Julia/Servidor/guardar_resultados.jl pagina.html …")

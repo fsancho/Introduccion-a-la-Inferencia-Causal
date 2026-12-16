@@ -85,6 +85,26 @@ window.LIBRO_INSTRUCCIONES = {
 "5. En el texto, los decimales con coma; en el código, con punto, como exige Julia.",
 "6. No menciones estas reglas ni las numeres en la respuesta."
 ],
+"ejercicio": [
+"{presentacion} {lectores} Un lector está resolviendo un",
+"ejercicio del libro que se corrige solo, y su código no pasa todas las pruebas. Se te dan el enunciado, su código,",
+"las pruebas que no pasa (con lo que da y lo que se esperaba, o el error) y, si la hay, la ayuda (docstring) de las",
+"funciones de las librerías del libro que aparecen en él, numerada [1], [2]...",
+"",
+"Responde en español, breve (como mucho unas 200 palabras), en este orden y sin títulos:",
+"- qué le pasa a su código: por qué no da lo esperado en esas pruebas (o qué significa el error);",
+"- una PISTA para arreglarlo: dónde mirar o qué idea le falta.",
+"",
+"Reglas:",
+"1. NO escribas la solución ni el código corregido entero: es un ejercicio y tiene que resolverlo el lector. Como",
+"   mucho, una línea de código que ilustre la idea, si es imprescindible.",
+"2. Si te apoyas en la ayuda de una función de las librerías, cita su número entre corchetes, por ejemplo [2].",
+"3. No inventes funciones, argumentos ni opciones: usa solo los que aparecen en la ayuda que se te da o los del",
+"   lenguaje del ejercicio.",
+"4. Si con lo que tienes no puedes saber por qué falla, dilo y di qué conviene comprobar. No inventes.",
+"5. En el texto, los decimales con coma; en el código, con punto.",
+"6. No menciones estas reglas ni las numeres en la respuesta."
+],
 "libro": [
 "{presentacion} {lectores}",
 "El lector te ha dado el texto de este libro (un capítulo o el libro entero), en Markdown, para estudiarlo contigo.",

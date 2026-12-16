@@ -37,18 +37,26 @@ end
 # La valla que ABRE un bloque ejecutable: lenguaje, palabras (live entre ellas)
 const RE_LIVE = r"^([ \t]*)(~{3,}|`{3,})[ \t]*([A-Za-z][\w+#.-]*)((?:[ \t]+[\w-]+)*)[ \t]*$"
 const RE_VALLA = r"^[ \t]*(~{3,}|`{3,})(.*)$"
+# Las palabras de un ejercicio (`~~~~ Julia live ejercicio`) y de los bloques que lo siguen (en español y en inglés)
+const EJERCICIO = ("ejercicio", "exercise")
+const PRUEBAS = ("pruebas", "tests")
+const SOLUCION = ("solucion", "solution")
 
 """
     bloques_de_pagina(texto) -> Vector{NamedTuple}
 
-Los bloques ejecutables de una página, en orden: `(codigo, lenguaje, consola, interactivo, linea)`, con el código sin
-la sangría de su valla, `consola` en los `live repl`, `interactivo` en los `live interactivo` y `linea` la de su valla.
+Los bloques ejecutables de una página, en orden: `(codigo, lenguaje, consola, interactivo, linea, ejercicio, pruebas,
+solucion)`, con el código sin la sangría de su valla, `consola` en los `live repl`, `interactivo` en los
+`live interactivo`, `linea` la de su valla y, en un EJERCICIO (`live ejercicio`, src/ejercicios.jl), el código de los
+bloques de pruebas y de solución que lo siguen (`~~~~ Julia pruebas`, `~~~~ Julia solucion`; vacíos si no los hay).
 Las vallas que van DENTRO de otro bloque (un `~~~~none` que muestra cómo se escribe un bloque ejecutable) no cuentan:
 como en markdeep, un bloque se cierra con una valla del mismo carácter, igual o más larga, sin nada detrás.
 """
 function bloques_de_pagina(texto)
     lineas = split(replace(texto, "\r\n" => "\n"), '\n')
-    bloques = NamedTuple{(:codigo, :lenguaje, :consola, :interactivo, :linea), Tuple{String, String, Bool, Bool, Int}}[]
+    bloques = NamedTuple{(:codigo, :lenguaje, :consola, :interactivo, :linea, :ejercicio, :pruebas, :solucion),
+                         Tuple{String, String, Bool, Bool, Int, Bool, String, String}}[]
+    tras_ejercicio = false               # (los bloques de pruebas y solución van justo detrás de su ejercicio)
     i = 1
     while i <= length(lineas)
         m = match(RE_VALLA, lineas[i])
@@ -68,12 +76,23 @@ function bloques_de_pagina(texto)
             i += 1
         end
         i += 1
-        "live" in palabras || continue
-        sangria = length(b.captures[1])
+        sangria = b === nothing ? 0 : length(b.captures[1])
         # (quitar la sangría de la valla, si la línea la tiene)
-        codigo = [length(l) >= sangria && all(isspace, l[1:sangria]) ? l[sangria+1:end] : lstrip(l) for l in cuerpo]
-        push!(bloques, (codigo = join(rstrip.(codigo), '\n'), lenguaje = lenguaje_normalizado(b.captures[3]),
-                        consola = "repl" in palabras, interactivo = "interactivo" in palabras || "interactive" in palabras, linea = inicio))
+        codigo = join(rstrip.([length(l) >= sangria && all(isspace, l[1:sangria]) ? l[sangria+1:end] : lstrip(l) for l in cuerpo]), '\n')
+        if !("live" in palabras)
+            parte = any(in(PRUEBAS), palabras) ? :pruebas : any(in(SOLUCION), palabras) ? :solucion : nothing
+            if tras_ejercicio && parte !== nothing && isempty(getfield(bloques[end], parte))
+                bloques[end] = merge(bloques[end], NamedTuple{(parte,)}((codigo,)))
+            else
+                tras_ejercicio = false
+            end
+            continue
+        end
+        ejercicio = any(in(EJERCICIO), palabras)
+        tras_ejercicio = ejercicio
+        push!(bloques, (codigo = codigo, lenguaje = lenguaje_normalizado(b.captures[3]),
+                        consola = "repl" in palabras, interactivo = "interactivo" in palabras || "interactive" in palabras, linea = inicio,
+                        ejercicio = ejercicio, pruebas = "", solucion = ""))
     end
     return bloques
 end

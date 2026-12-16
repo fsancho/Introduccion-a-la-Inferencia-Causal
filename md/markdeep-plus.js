@@ -422,9 +422,12 @@ function procesar() {
     // descarta: el bloque queda como <div class="live"> sea del lenguaje que sea. Se añade a la
     // valla una clase más con el lenguaje, `lenguaje-python`, que lee md/ejecutable.js. Solo en las
     // vallas que abren un bloque (no en las que se MUESTRAN dentro de otro, como un ~~~~none).
+    // Tras un EJERCICIO (`~~~~ Julia live ejercicio`), sus bloques de pruebas y de solución (`~~~~ Julia pruebas`,
+    // `~~~~ Julia solucion`; en inglés, exercise, tests y solution) llevan la clase `ejercicio-pruebas` o
+    // `ejercicio-solucion`: no se ven (md/newsmag2.css) y los usa md/ejercicios.js (como Julia/Servidor/src/bloques.jl).
     (function lenguajeDeLosBloques() {
         var RE_LIVE = /^([ \t]*(?:~{3,}|`{3,})[ \t]*)([A-Za-z][\w+#.-]*)((?:[ \t]+[\w-]+)*)[ \t]*$/;
-        var valla = null, inicioDeLinea = true;
+        var valla = null, inicioDeLinea = true, trasEjercicio = false;
         nodos.forEach(function (nodo) {
             var texto = nodo.nodeValue, lineas = texto.split('\n');
             for (var i = 0; i < lineas.length; i++) {
@@ -435,9 +438,16 @@ function procesar() {
                 if (valla === null) {
                     valla = m[1];
                     var b = RE_LIVE.exec(linea);
-                    if (b && /(^|[ \t])live([ \t]|$)/i.test(b[3]) && !/(^|[ \t])lenguaje-/.test(b[3])) {
+                    var vivo = b && /(^|[ \t])live([ \t]|$)/i.test(b[3]);
+                    if (vivo && !/(^|[ \t])lenguaje-/.test(b[3])) {
                         lineas[i] = b[1] + b[2] + b[3] + ' lenguaje-' + b[2].toLowerCase().replace(/[^a-z0-9]/g, '');
                     }
+                    var parte = !b || vivo ? null : /(^|[ \t])(pruebas|tests)([ \t]|$)/i.test(b[3]) ? 'pruebas'
+                              : /(^|[ \t])(solucion|solution)([ \t]|$)/i.test(b[3]) ? 'solucion' : null;
+                    if (parte && trasEjercicio && !/(^|[ \t])ejercicio-/.test(b[3])) {
+                        lineas[i] = b[1] + b[2] + b[3] + ' ejercicio-' + parte;
+                    }
+                    trasEjercicio = vivo ? /(^|[ \t])(ejercicio|exercise)([ \t]|$)/i.test(b[3]) : !!(parte && trasEjercicio);
                 } else if (m[1].charAt(0) === valla.charAt(0) && /^[ \t]*(~{3,}|`{3,})[ \t]*$/.test(linea)) {
                     valla = null;
                 }

@@ -700,6 +700,9 @@ img {
     padding: 0;
     border: none;
 }
+/* Las pruebas y la solución de un ejercicio (~~~~ Julia pruebas, ~~~~ Julia solucion, tras un `live ejercicio`): no se
+   ven; las usa md/ejercicios.js (la solución, cuando el lector la pide) */
+.md pre.listing:has(.ejercicio-pruebas), .md pre.listing:has(.ejercicio-solucion) { display: none; }
 
 /* `código` dentro del texto: gris oscuro sobre su fondo claro (el azul queda solo para los
    enlaces); dentro de un enlace, del color del enlace */

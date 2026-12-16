@@ -49,7 +49,9 @@ function leer_instrucciones()
     lectores = strip(string(dato(CONFIGURACION, "asistente", "lectores")))
     texto(v) = strip(replace(join(v, "\n"), " {lectores}" => isempty(lectores) ? "" : " " * lectores,
                                             "{presentacion}" => PRESENTACION))
+    # (las de los ejercicios, si el fichero de un idioma aún no las tiene, las de un error)
     return (pregunta = texto(d["pregunta"]), seleccion = texto(d["seleccion"]), error = texto(d["error"]),
+            ejercicio = texto(get(d, "ejercicio", d["error"])),
             seguimientos = Dict(String(k) => texto(v) for (k, v) in d["seguimientos"]))
 end
 const TEXTOS = leer_instrucciones()
@@ -154,6 +156,23 @@ function explicar_error(codigo, error, pagina, fragmentos)
               (isempty(ayuda) ? t("(No hay ayuda de funciones de las librerías del libro para este código.)") :
                                 t("Ayuda de las funciones de las librerías que aparecen en el código:") * "\n\n" * ayuda)
     return pedir(INSTRUCCIONES_ERROR, usuario)
+end
+
+# ------------------------------------------------------------------ «¿Por qué no pasa?» (los ejercicios)
+const MAX_MENSAJE_EJERCICIO = 9000
+
+"""
+    pista_ejercicio(mensaje) -> Dict
+
+Una pista para un ejercicio que no pasa sus pruebas (md/ejercicios.js). El `mensaje` lo prepara la página (el
+enunciado, el código, las pruebas que no pasa y la ayuda de las librerías): el MISMO que copia para un chat con
+«📋 Copiar para un chat». Devuelve lo mismo que `preguntar`.
+"""
+function pista_ejercicio(mensaje)
+    mensaje = recortar(mensaje, MAX_MENSAJE_EJERCICIO)
+    isempty(mensaje) && error("falta el ejercicio")
+    cargar!()
+    return pedir(TEXTOS.ejercicio, mensaje)
 end
 
 # ------------------------------------------------------------------ «Explícame esto» (un trozo seleccionado)
