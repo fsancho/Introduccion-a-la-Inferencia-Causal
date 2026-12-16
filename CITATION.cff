@@ -1,0 +1,32 @@
+# CITATION.cff — cómo citar este códice. Lo escribe «Aplicar la configuración del códice»
+# (herramientas/configuracion/aplicar.jl) desde libro.toml: no se edita a mano.
+cff-version: 1.2.0
+message: "Si usas este códice, cítalo así."
+type: software
+title: "Introducción a la Inferencia Causal"
+authors:
+  - family-names: "Baeza Ruiz-Henestrosa"
+    given-names: "Juan"
+version: "2026"
+url: "https://fsancho.github.io/Introduccion-a-la-Inferencia-Causal/"
+license:
+  - "CC-BY-NC-SA-4.0"
+  - "MIT"
+keywords:
+  - "Causalidad"
+  - "Inferencia causal"
+  - "Modelos causales estructurales"
+  - "Descubrimiento causal"
+  - "Contrafactuales"
+abstract: "Modelos causales basados en grafos"
+preferred-citation:
+  type: book
+  title: "Introducción a la Inferencia Causal"
+  authors:
+    - family-names: "Baeza Ruiz-Henestrosa"
+      given-names: "Juan"
+  year: 2026
+  edition: "2026"
+  url: "https://fsancho.github.io/Introduccion-a-la-Inferencia-Causal/"
+  languages:
+    - "es"

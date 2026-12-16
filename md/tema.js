@@ -84,6 +84,9 @@ if (PRESENTACION) {
         document.currentScript.src.replace(/[^/]*$/, 'presentacion.js') + '"><\/script>');
 }
 if (!PAGINA_DEL_SISTEMA && !PRESENTACION) {
+    // citar.js: «❝ Cómo citar» en el pie (la cita del códice y la del capítulo, en texto y en BibTeX). PLAN.md §10.10
+    document.write('<script src="' +
+        document.currentScript.src.replace(/[^/]*$/, 'citar.js') + '"><\/script>');
     // asistente.js: «Pregunta al libro» (botón abajo a la derecha, o Ctrl+K): busca en el índice del libro
     // (md/asistente_indice.js, de herramientas/asistente/indice.jl; se descarga al abrirlo). PLAN_ASISTENTE.md, fase 1
     document.write('<script src="' +
@@ -120,7 +123,7 @@ if (!PAGINA_DEL_SISTEMA && !PRESENTACION) {
 
 // EL LIBRO: título, carpeta de las librerías, nombre del paquete, autor y licencias. NO se cambia aquí: lo escribe, desde libro.toml, la tarea
 // «Aplicar la configuración del libro» (herramientas/configuracion/aplicar.jl).
-var LIBRO = {titulo: 'Introducción a la Inferencia Causal', librerias: 'Julia/Librerias', clave: 'InferenciaCausal', idioma: 'es', autor: 'Juan Baeza Ruiz-Henestrosa', anio: '2026', licencia_textos: 'CC BY-NC-SA 4.0', licencia_textos_url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es', licencia_codigo: 'MIT', web: 'https://fsancho.github.io/Introduccion-a-la-Inferencia-Causal/', asistente: 'un códice introductorio a la inferencia causal (modelos basados en grafos, supuestos, aprendizaje de modelos causales y variables no observadas), con ejemplos en Python y en Julia', lectores: 'Sus lectores conocen la estadística básica, pero no el razonamiento causal formal.', lenguajes: {julia: 'Julia/Librerias', python: 'Python/Librerias'}};
+var LIBRO = {titulo: 'Introducción a la Inferencia Causal', librerias: 'Julia/Librerias', clave: 'InferenciaCausal', idioma: 'es', autor: 'Juan Baeza Ruiz-Henestrosa', anio: '2026', licencia_textos: 'CC BY-NC-SA 4.0', licencia_textos_url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es', licencia_codigo: 'MIT', web: 'https://fsancho.github.io/Introduccion-a-la-Inferencia-Causal/', asistente: 'un códice introductorio a la inferencia causal (modelos basados en grafos, supuestos, aprendizaje de modelos causales y variables no observadas), con ejemplos en Python y en Julia', lectores: 'Sus lectores conocen la estadística básica, pero no el razonamiento causal formal.', cita_autor: 'Baeza Ruiz-Henestrosa, Juan', edicion: '2026', lenguajes: {julia: 'Julia/Librerias', python: 'Python/Librerias'}};
 window.LIBRO = LIBRO;
 // LENGUAJES DE CÓDIGO propios de un libro (los bloques «~~~~ milenguaje» con color): un script propio (abajo) añade
 //     (window.lenguajesCodigo ||= []).push({nombre: 'milenguaje', definicion: function (hljs) { return {…}; }});
