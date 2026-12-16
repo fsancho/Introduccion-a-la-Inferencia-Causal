@@ -91,11 +91,11 @@
   "texto": "Llamamos inferencia causal al razonamiento basado en identificar y analizar las relaciones de causa y efecto entre las variables de un sistema: deducir que el suelo está húmedo porque ha llovido, o estimar que por el otro camino habríamos llegado antes. Aborda dos cuestiones: qué evidencia empírica se requiere para inferir relaciones de causa y efecto válidas y, si ya se dispone de información causal sobre un fenómeno, qué inferencias permite y cómo realizarlas. Aparece en la economía, la medicina, la ecología o la ingeniería, donde hay que predecir el efecto de intervenciones, evaluar escenarios hipotéticos o explicar relaciones entre variables. Para tratarla con rigor se emplea el marco de los modelos causales basados en grafos, que representa las relaciones causales con grafos acíclicos dirigidos (DAGs) y describe el proceso generador de los datos con un modelo causal estructural."
  },
  "modelos_causales_basados_en_grafos.ajuste_lineal_gaussiano": {
-  "fecha": "2026-12-08 14:36",
-  "huella": "23370edc581b",
+  "fecha": "2026-12-16 08:03",
+  "huella": "90c1ffefde2e",
   "modelo": "claude-opus-5-5",
   "revisado": true,
-  "texto": "Para variables continuas, el efecto de $X$ sobre $Y$ se resume con $\\frac{\\partial}{\\partial x}\\,\\mathbb{E}^{\\mathcal{C};\\,do(X:=x)}[Y]$, una generalización del efecto causal medio que en general depende de $x$. En un sistema lineal gaussiano es constante: si $\\mathbf{Z}$ es un conjunto de ajuste válido para $(X,Y)$, entonces $\\mathbb{E}[Y \\mid X=x, \\mathbf{Z}=\\mathbf{z}] = a x + \\mathbf{b}^\\top \\mathbf{z}$ y la derivada vale $a$. Ese valor se obtiene con los coeficientes de camino (el producto de los coeficientes de las aristas del único camino dirigido de $X$ a $Y$; $0$ si no hay ninguno; la fórmula de Wright si hay varios) o, con una muestra, como el coeficiente de $X$ en la regresión lineal de $Y$ sobre $X$ y $\\mathbf{Z}$."
+  "texto": "Con $X$ e $Y$ continuas, el efecto de $X$ sobre $Y$ puede resumirse con $\\frac{\\partial}{\\partial x}\\,\\mathbb{E}^{\\mathcal{C};\\,do(X:=x)}[Y]$, una generalización del efecto causal medio. En general depende de $x$, pero en un sistema lineal gaussiano es una constante: si $\\mathbf{Z}$ es un conjunto de ajuste válido para $(X, Y)$ y $\\mathbb{E}[Y \\mid X=x, \\mathbf{Z}=\\mathbf{z}] = a x + \\mathbf{b}^\\top \\mathbf{z}$, la derivada vale $a$. Ese coeficiente puede calcularse de dos maneras: con los coeficientes de camino (el producto de los coeficientes de las aristas del único camino dirigido de $X$ a $Y$; $a = 0$ si no hay ninguno, y la fórmula de Wright si hay varios) o, con una muestra, ajustando una regresión lineal de $Y$ sobre $X$ y $\\mathbf{Z}$ y leyendo el coeficiente de $X$."
  },
  "modelos_causales_basados_en_grafos.cadenas_bifurcaciones_colisionadores": {
   "fecha": "2026-12-08 16:19",
@@ -126,11 +126,11 @@
   "texto": "Si en un SCM $\\mathcal{C}$ hay un camino dirigido de $X$ a $Y$, el efecto causal de $X$ sobre $Y$ está confundido si $p^{\\mathcal{C}, \\mathrm{do}(X:=x)}(y) \\neq p^{\\mathcal{C}}(y \\mid x)$ para algún $y$ del soporte de $Y$: la distribución de $Y$ al intervenir $X$ no coincide con la de $Y$ condicionada a observar $X = x$. Si coinciden, el efecto no está confundido. Es lo que ocurre con las ventas de helado y los hurtos: la asociación observada no mide el efecto de intervenir las ventas, porque la temperatura influye en ambas. La aleatorización de un ensayo controlado elimina la confusión al romper la dependencia del tratamiento de sus causas."
  },
  "modelos_causales_basados_en_grafos.conjunto_de_ajuste": {
-  "fecha": "2026-12-08 14:36",
-  "huella": "23370edc581b",
+  "fecha": "2026-12-16 08:03",
+  "huella": "90c1ffefde2e",
   "modelo": "claude-opus-5-5",
   "revisado": true,
-  "texto": "Un conjunto $\\mathbf{Z} \\subseteq \\mathbf{V} \\setminus \\{X, Y\\}$ es un conjunto de ajuste válido para el par $(X, Y)$, con $Y \\notin \\mathbf{PA}_X$, si la distribución intervencional se obtiene con la fórmula de ajuste: $p^{\\mathcal{C}; \\mathrm{do}(X := x)}(y) = \\sum_{\\mathbf{z}} p^{\\mathcal{C}}(y \\mid x, \\mathbf{z}) \\, p^{\\mathcal{C}}(\\mathbf{z})$, con una integral si $\\mathbf{Z}$ es continua. Así se identifica el efecto a partir de la distribución observacional. Los padres de $X$ siempre son un conjunto de ajuste válido (ajuste por padres), y los criterios *back-door* y *toward necessity* dan otros; el segundo los caracteriza todos. Hacen falta cuando los padres de $X$ son muchos o no son observables."
+  "texto": "Dados un SCM $\\mathcal{C}$ sobre $\\mathbf{V}$ y $X, Y \\in \\mathbf{V}$ con $Y \\notin \\mathbf{PA}_X$, un conjunto $\\mathbf{Z} \\subseteq \\mathbf{V} \\setminus \\{X, Y\\}$ es un conjunto de ajuste válido para el par ordenado $(X, Y)$ cuando la distribución intervencional puede calcularse con la **fórmula de ajuste**: $$ p^{\\mathcal{C}; \\mathrm{do}(X := x)}(y) = \\sum_{\\mathbf{z}} p^{\\mathcal{C}}(y \\mid x, \\mathbf{z}) \\, p^{\\mathcal{C}}(\\mathbf{z}), $$ donde el sumatorio (una integral, si $\\mathbf{Z}$ es continua) recorre el soporte de $\\mathbf{Z}$. Así, la distribución intervencional queda escrita en términos de la observacional. Los padres de $X$, $\\mathbf{Z} = \\mathbf{PA}_X$, siempre forman un conjunto de ajuste válido: es el *ajuste por padres*."
  },
  "modelos_causales_basados_en_grafos.contrafactual": {
   "fecha": "2026-12-08 16:19",
@@ -140,11 +140,11 @@
   "texto": "Una pregunta contrafactual se refiere a un escenario no observado, distinto de lo que efectivamente ocurrió: ¿se habría curado este paciente con otro tratamiento? No se responde solo con observaciones ni con experimentos aleatorizados. Combina observación e intervención: dado un SCM $\\mathcal{C} = (\\mathbf{X}, \\mathbf{N}, \\mathbf{f})$ y unas observaciones $\\mathbf{X} = \\mathbf{x}$, el SCM contrafactual $\\mathcal{C}_{\\mathbf{X}=\\mathbf{x}} := (\\mathbf{X}, \\mathbf{N}_{\\mid \\mathbf{X}=\\mathbf{x}}, \\mathbf{f})$ sustituye la distribución de los ruidos por la condicionada a lo observado (ya no tienen que ser independientes). Interviniendo en él con $\\mathrm{do}(Y := y)$ se obtiene la distribución contrafactual de una variable $Z$, $P_Z^{\\mathcal{C}|\\mathbf{X}=\\mathbf{x};do(Y:=y)}$. Sirve para la atribución individual, la evaluación de explicaciones causales y las decisiones personalizadas."
  },
  "modelos_causales_basados_en_grafos.criterio_backdoor": {
-  "fecha": "2026-12-08 14:36",
-  "huella": "23370edc581b",
+  "fecha": "2026-12-16 08:03",
+  "huella": "90c1ffefde2e",
   "modelo": "claude-opus-5-5",
   "revisado": true,
-  "texto": "Un conjunto $\\mathbf{Z} \\subseteq \\mathbf{V} \\setminus \\{X, Y\\}$ cumple el criterio *back-door* para $(X, Y)$ si no contiene descendientes de $X$ y bloquea todos los caminos entre $X$ e $Y$ que entran en $X$ (los de la forma $X \\leftarrow \\ldots$). Todo conjunto así es un conjunto de ajuste válido, de modo que $p^{\\mathcal{C}; \\mathrm{do}(X := x)}(y) = \\sum_{\\mathbf{z}} p^{\\mathcal{C}}(y \\mid x, \\mathbf{z}) \\, p^{\\mathcal{C}}(\\mathbf{z})$. Permite identificar el efecto de $X$ sobre $Y$ a partir de datos observacionales cuando no se observan todos los padres de $X$. El criterio *toward necessity* lo generaliza: no contener descendientes de los nodos de un camino dirigido de $X$ a $Y$ (salvo los de $X$ fuera de él) y bloquear todos los caminos no dirigidos entre $X$ e $Y$."
+  "texto": "Permite reconocer un conjunto de ajuste válido mirando solo el grafo: todo conjunto $\\mathbf{Z} \\subseteq \\mathbf{V} \\setminus \\{X, Y\\}$ que no contiene descendientes de $X$ y bloquea todos los caminos entre $X$ e $Y$ que entran en $X$ (los caminos *back-door*, de la forma $X \\leftarrow \\dots$) es un conjunto de ajuste válido para el par $(X, Y)$, con $X \\neq Y$ e $Y \\notin \\mathbf{PA}_X$. Con él, la distribución intervencional se obtiene de la observacional mediante la fórmula de ajuste, $p^{\\mathcal{C}; \\mathrm{do}(X := x)}(y) = \\sum_{\\mathbf{z}} p^{\\mathcal{C}}(y \\mid x, \\mathbf{z}) \\, p^{\\mathcal{C}}(\\mathbf{z})$. Un criterio más general, el *toward necessity*, caracteriza todos los conjuntos de ajuste válidos."
  },
  "modelos_causales_basados_en_grafos.d_separacion": {
   "fecha": "2026-12-08 16:19",
@@ -203,11 +203,11 @@
   "texto": "Un grafo es un par $G = (\\mathbf{V}, \\mathbf{E})$ con un conjunto finito de nodos $\\mathbf{V}$ (las variables) y aristas $\\mathbf{E} \\subseteq \\mathbf{V} \\times \\mathbf{V}$ sin lazos. Una arista $(i,j)$ es no dirigida si también está $(j,i)$; si no, es dirigida y se escribe $i \\rightarrow j$, y el grafo es dirigido si todas lo son. Entonces $i$ es padre de $j$ y $j$ hijo de $i$; los padres de $j$ forman $\\mathbf{PA}^G_j$ y sus hijos $\\mathbf{CH}^G_j$. Un nodo sin padres es una fuente y uno sin hijos, un sumidero. Dos nodos son adyacentes si hay arista entre ellos en algún sentido. $G_1 \\le G$ indica que $G_1$ es un subgrafo de $G$, y el esqueleto de $G$ es el grafo no dirigido con sus mismas adyacencias."
  },
  "modelos_causales_basados_en_grafos.identificabilidad": {
-  "fecha": "2026-12-08 14:36",
-  "huella": "23370edc581b",
+  "fecha": "2026-12-16 08:03",
+  "huella": "90c1ffefde2e",
   "modelo": "claude-opus-5-5",
   "revisado": true,
-  "texto": "Una consulta causal $\\mathcal{Q} = P^{\\mathcal{C}; \\mathrm{do}(X := x)}(Y)$ es identificable a partir de $(G, P^{\\mathcal{C}}_{\\mathbf{X}})$ si existe una expresión funcional $\\Phi$ tal que $\\mathcal{Q} = \\Phi(P^{\\mathcal{C}}_{\\mathbf{X}})$ para toda distribución $P^{\\mathcal{C}}_{\\mathbf{X}}$ compatible con el grafo $G$. Es decir, la distribución intervencional puede calcularse a partir de la distribución observacional y de la información estructural del grafo causal, sin intervenir. Hace falta porque en la práctica no se dispone de todas las condicionales del SCM. El ejemplo más sencillo es el ajuste por padres: si los padres de $X$ son observables, la distribución de $Y$ bajo $\\mathrm{do}(X := x)$ se obtiene de la observacional."
+  "texto": "Una consulta causal $\\mathcal{Q} = P^{\\mathcal{C}; \\mathrm{do}(X := x)}(Y)$ es **identificable** a partir de $(G, P^{\\mathcal{C}}_{\\mathbf{X}})$ si existe una expresión funcional $\\Phi$ tal que $\\mathcal{Q} = \\Phi\\big(P^{\\mathcal{C}}_{\\mathbf{X}}\\big)$ para toda distribución $P^{\\mathcal{C}}_{\\mathbf{X}}$ compatible con el grafo $G$. Es lo que permite calcular una distribución intervencional sin disponer de todas las condicionales del SCM: basta la distribución observacional y la estructura del grafo. Por ejemplo, si los padres de $X$ son observables, la consulta es identificable mediante el ajuste por padres, $P^{\\mathcal{C}; \\mathrm{do}(X := x)}(Y = y) = \\sum_{\\mathbf{z}} P^{\\mathcal{C}}(Y = y \\mid X = x, \\mathbf{Z} = \\mathbf{z}) \\, P^{\\mathcal{C}}(\\mathbf{Z} = \\mathbf{z})$, con $\\mathbf{Z} = \\mathbf{PA}_X$."
  },
  "modelos_causales_basados_en_grafos.inmoralidad": {
   "fecha": "2026-12-06 19:15",
@@ -301,18 +301,18 @@
   "texto": "Un modelo causal es refutable si existen métodos para someterlo a prueba y, potencialmente, demostrar su falsedad; un modelo que no puede ponerse a prueba carece de sustento empírico y su utilidad para la inferencia causal queda limitada. En el enfoque de Pearl, una red bayesiana causal se evalúa por su consistencia con los datos observacionales y experimentales, en términos de predicciones intervencionales. En el de Peters et al., el adoptado aquí, el modelo causal estructural se interpreta como el proceso generador de los datos; aunque no exige referirse a experimentos, hay que verificar que sus predicciones sobre los datos observacionales y sobre experimentos controlados potenciales sean consistentes y que sus supuestos estructurales sean razonables."
  },
  "variables_no_observadas.mag": {
-  "fecha": "2026-12-08 14:36",
-  "huella": "363307f96f54",
+  "fecha": "2026-12-16 08:03",
+  "huella": "5a169769578c",
   "modelo": "claude-opus-5-5",
   "revisado": true,
-  "texto": "Cuando no se cumple la suficiencia causal, un DAG sobre las variables observadas puede confundir dependencias debidas a variables ocultas con relaciones directas, y además la clase de los DAGs no es cerrada bajo marginalización: al eliminar variables pueden aparecer independencias que ningún DAG sobre las observadas captura. Los grafos ancestrales maximales (MAGs), de Richardson y Spirtes, sí lo son: admiten aristas dirigidas ($\\rightarrow$), bidirigidas ($\\leftrightarrow$), que codifican posibles causas comunes no observadas, y no dirigidas ($-$), que reflejan efectos de selección. La d-separación se generaliza a la m-separación, y todo DAG con variables ocultas tiene un único MAG sobre las observadas, su proyección latente, con las mismas independencias, como $A\\rightarrow B\\leftrightarrow D \\leftarrow C$. Un mismo MAG puede corresponder a infinitos DAGs."
+  "texto": "Los *maximal ancestral graphs* (MAGs) extienden los DAGs para cuando no se puede suponer suficiencia causal: son cerrados bajo marginalización de variables latentes y permiten modelar sesgos por selección. Admiten aristas dirigidas ($\\rightarrow$); bidirigidas ($\\leftrightarrow$), que codifican la posible presencia de causas comunes no observadas; y no dirigidas ($-$), que reflejan efectos de selección. La *d*-separación se generaliza en ellos a la *m*-separación: para todo DAG con variables ocultas existe un único MAG sobre las variables observadas, su *proyección latente*, que induce exactamente las mismas independencias condicionales entre ellas. El recíproco no se cumple en general: un mismo MAG puede corresponder a infinitos DAGs con distintos conjuntos de variables ocultas."
  },
  "variables_no_observadas.pag": {
-  "fecha": "2026-12-08 14:36",
-  "huella": "363307f96f54",
+  "fecha": "2026-12-16 08:03",
+  "huella": "5a169769578c",
   "modelo": "claude-opus-5-5",
   "revisado": true,
-  "texto": "Como ocurre con los DAGs, varios MAGs pueden implicar las mismas independencias condicionales, ahora en términos de m-separación. La clase de equivalencia de Markov de un MAG se representa con un grafo parcialmente ancestral (*partially ancestral graph*, PAG). En un PAG, los extremos de las aristas pueden terminar en un círculo, que indica indeterminación: en unos grafos de la clase ese extremo es una cola y en otros, una punta de flecha. El PAG es así, para los MAGs, el análogo del CPDAG para los DAGs. Es la salida del algoritmo FCI, el adecuado cuando hay variables ocultas: un PAG coherente con el DAG real, mientras que PC, que supone suficiencia causal, puede devolver aristas sin interpretación causal."
+  "texto": "Igual que la clase de equivalencia de un DAG se representa con un CPDAG, la de un MAG bajo la propiedad de Markov (expresada con *m*-separaciones) se representa con un *partially ancestral graph* (PAG). En un PAG, un extremo de arista puede terminar en un círculo, que indica indeterminación: en los grafos de la clase, ese extremo es unas veces cola y otras punta de flecha. Un PAG es la salida del algoritmo FCI, el adecuado para el descubrimiento causal cuando hay variables ocultas, a diferencia de PC, que asume suficiencia causal."
  },
  "variables_no_observadas.suficiencia_causal": {
   "fecha": "2026-12-08 16:19",
