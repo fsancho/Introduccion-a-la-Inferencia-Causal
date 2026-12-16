@@ -151,6 +151,7 @@ function procesar() {
     var RE_DEMO      = /^([ \t]*)!!![ \t]*(demo)[ \t]*:?[ \t]*$/i;
     var RE_TITULO    = /^(#{1,6})[ \t]+\S/;
     var RE_AVANZADO  = /[ \t]*\{(?:avanzad[oa]|advanced)\}[ \t]*$/i;     // la marca de nivel al final de un título
+    var RE_PASOS     = /[ \t]*\{(?:pasos|steps)\}[ \t]*$/i;               // una diapositiva paso a paso (md/presentacion.js)
     var RE_VALLA     = /^[ \t]*(~{3,}|`{3,})/;
     // (con los espacios de delante: la llamada va pegada a la palabra)
     var RE_NOTA_ULT  = /[ \t]*\$\^\{?#\}?\$/g;
@@ -432,7 +433,7 @@ function procesar() {
         });
     });
 
-    // ---------- Pasada P: las PIEZAS INTERACTIVAS (PLAN.md §10.9; md/piezas.js) ----------
+    // ---------- Pasada P: las PIEZAS INTERACTIVAS (PLAN.md §10.9; md/piezas.js) y las pausas de una presentación ----------
     // Una línea sola `:::pieza nombre k=v …` (en inglés, `:::widget`) pasa a ser, con su misma sangría (vale dentro de
     // un bloque !!! o de una pestaña), <div class="pieza" data-pieza="nombre" data-p="…">: los parámetros, en base64,
     // para que markdeep no toque sus fórmulas (`*`, `^`, `_`). Las monta md/piezas.js tras dibujar la página.
@@ -441,7 +442,7 @@ function procesar() {
         var valla = null, inicioDeLinea = true;
         nodos.forEach(function (nodo) {
             var texto = nodo.nodeValue;
-            if (texto.indexOf(':::') < 0 && texto.indexOf('~') < 0 && texto.indexOf('`') < 0) {
+            if (texto.indexOf(':::') < 0 && texto.indexOf('. . .') < 0 && texto.indexOf('~') < 0 && texto.indexOf('`') < 0) {
                 if (texto.length) { inicioDeLinea = texto.charAt(texto.length - 1) === '\n'; }
                 return;
             }
@@ -457,6 +458,10 @@ function procesar() {
                 } else if (valla === null && (m = RE_PIEZA.exec(linea))) {
                     var p = btoa(unescape(encodeURIComponent(m[3].trim())));
                     lineas[i] = m[1] + '<div class="pieza" data-pieza="' + escapar(m[2]) + '" data-p="' + p + '"></div>';
+                } else if (valla === null && /^[ \t]*\. \. \.[ \t]*$/.test(linea)) {
+                    // (una PAUSA de una presentación, «. . .» —como en pandoc—: lo que sigue aparece al avanzar;
+                    //  md/presentacion.js. En un capítulo no se ve)
+                    lineas[i] = linea.replace(/\. \. \./, '<div class="pres-pausa"></div>');
                 }
             }
             var nuevo = lineas.join('\n');
@@ -809,6 +814,10 @@ function procesar() {
                 // (una sección AVANZADA, «## Título {avanzado}» —PLAN.md §4—: la marca sale del texto y queda un <span>
                 // VACÍO, que no cambia el ancla —como la llamada de una nota—; la etiqueta la pone el CSS, con ::after,
                 // así que tampoco entra en el texto que leen el índice, las anclas o el mapa)
+                // (una diapositiva PASO A PASO, «## Título {pasos}»: igual, un <span> vacío que lee md/presentacion.js)
+                if (RE_PASOS.test(linea)) {
+                    linea = linea.replace(RE_PASOS, '') + ' <span class="pres-pasos"></span>';
+                }
                 if (RE_AVANZADO.test(linea)) {
                     linea = linea.replace(RE_AVANZADO, '') +
                             ' <span class="nivel-avanzado" title="' + escapar(t('Sección avanzada: se puede dejar para una segunda lectura')) + '"></span>';

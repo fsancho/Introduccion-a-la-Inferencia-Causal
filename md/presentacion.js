@@ -16,6 +16,11 @@
            …
        ---                                 ← una raya (con una línea en blanco antes) empieza otra diapositiva sin título
 
+   PASO A PASO: una línea sola «. . .» (entre líneas en blanco) es una PAUSA: lo que la sigue en la diapositiva aparece
+   al avanzar; y con «## Título {pasos}», cada elemento de la diapositiva (y cada punto de sus listas) aparece de uno
+   en uno. Lo que falta por aparecer ocupa ya su sitio (la diapositiva no salta ni se encoge al avanzar); la vista
+   del ponente lo muestra tenue, y la vista general y el PDF, todo.
+
    Las subsecciones (###) quedan dentro de su diapositiva. Si lo que lleva una diapositiva no cabe, se encoge lo
    necesario (hasta un límite; a partir de ahí, se desplaza por dentro): el autor no tiene que medir nada.
 
@@ -52,7 +57,7 @@
     document.documentElement.style.setProperty('--pres-margen', MARGEN_Y + 'px ' + MARGEN_X + 'px');
     document.write('<style>@media print { @page { size: ' + ANCHO + 'px ' + ALTO + 'px; margin: 0; } }<\/style>');
 
-    var diapos = [];          // {marco, hoja, contenido, notas (HTML), titulo}
+    var diapos = [];          // {marco, hoja, contenido, notas (HTML), titulo, pasos: [[elementos], …], paso}
     var actual = 0;
     var raiz, contador, panelNotas, reloj, inicioReloj = Date.now();
     var canal = null;
@@ -97,6 +102,42 @@
         return lista.filter(function (x) { return x.nodos.length; });
     }
 
+    // Los PASOS de una diapositiva: grupos de elementos que aparecen al avanzar, en orden. Con {pasos} en el título,
+    // cada elemento tras él (y cada punto de una lista); si no, lo que sigue a cada pausa (. . .), hasta la siguiente
+    function pasosDe(c) {
+        var hijos = Array.prototype.slice.call(c.children);
+        var pausa = function (n) {
+            return n.classList.contains('pres-pausa') ||
+                   (n.tagName === 'P' && n.querySelector('.pres-pausa') && !n.textContent.trim());
+        };
+        var pasos = [];
+        if (c.querySelector('.pres-pasos')) {
+            var tras = false;
+            hijos.forEach(function (n) {
+                if (/^H[1-6]$/.test(n.tagName) && n.querySelector('.pres-pasos')) { tras = true; return; }
+                if (!tras || pausa(n)) { return; }
+                if (n.tagName === 'UL' || n.tagName === 'OL') {
+                    Array.prototype.forEach.call(n.children, function (li) { if (li.tagName === 'LI') { pasos.push([li]); } });
+                } else {
+                    pasos.push([n]);
+                }
+            });
+            return pasos;
+        }
+        var grupo = null;
+        hijos.forEach(function (n) {
+            if (pausa(n)) { grupo = []; pasos.push(grupo); return; }
+            if (grupo) { grupo.push(n); }
+        });
+        return pasos.filter(function (g) { return g.length; });
+    }
+    // Lo que se ve de una diapositiva: sus primeros `paso` grupos
+    function mostrarPasos(d) {
+        d.pasos.forEach(function (g, i) {
+            g.forEach(function (n) { n.classList.toggle('pres-oculto', i >= d.paso); });
+        });
+    }
+
     function montar() {
         var seccion = document.querySelector('.md section.h1-section');
         if (!seccion) { return; }
@@ -114,9 +155,10 @@
             var marco = el('div', {class: 'pres-marco', 'data-n': String(i + 1)}, [hoja]);
             var tit = contenido.querySelector('h1, h2, h3');
             var d = {marco: marco, hoja: hoja, contenido: contenido, notas: notas.join(''),
-                     titulo: tit ? tit.textContent.trim() : ''};
+                     titulo: tit ? tit.textContent.trim() : '', pasos: pasosDe(contenido), paso: 0};
+            if (d.pasos.length) { marco.classList.add('con-pasos'); }
             marco.addEventListener('click', function () {
-                if (raiz.classList.contains('general')) { general(false); ir(i); }
+                if (raiz.classList.contains('general')) { general(false); ir(i, false, -1); }
             });
             diapos.push(d);
             raiz.append(marco);
@@ -138,42 +180,66 @@
 
         try {
             canal = new BroadcastChannel(CANAL);
-            canal.onmessage = function (e) { if (e.data && typeof e.data.n === 'number') { ir(e.data.n, true); } };
+            canal.onmessage = function (e) { if (e.data && typeof e.data.n === 'number') { ir(e.data.n, true, e.data.paso || 0); } };
         } catch (e) { canal = null; }
 
         document.addEventListener('keydown', teclado);
         window.addEventListener('resize', colocar);
-        window.addEventListener('hashchange', function () { var n = deDireccion(); if (n !== null && n !== actual) { ir(n, true); } });
+        window.addEventListener('hashchange', function () {
+            var n = deDireccion();
+            if (n !== null && (n.n !== actual || n.paso !== diapos[actual].paso)) { ir(n.n, true, n.paso); }
+        });
         tactil();
         window.addEventListener('beforeprint', antesDeImprimir);
         window.addEventListener('afterprint', despuesDeImprimir);
-        ir(deDireccion() || 0, true);
+        var desde = deDireccion();
+        ir(desde ? desde.n : 0, true, desde ? desde.paso : 0);
         // (las letras y las fórmulas llegan después: se vuelve a ajustar la que se ve)
         if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { colocar(); }); }
         setTimeout(colocar, 1500);
     }
 
     // ── Moverse ───────────────────────────────────────────────────────────────────────────────────────────────────
+    // (la dirección: #/3, la diapositiva 3; #/3/2, con sus dos primeros pasos)
     function deDireccion() {
-        var m = /^#\/(\d+)$/.exec(location.hash);
-        return m ? Math.max(0, Math.min(diapos.length - 1, parseInt(m[1], 10) - 1)) : null;
+        var m = /^#\/(\d+)(?:\/(\d+))?$/.exec(location.hash);
+        return m ? {n: Math.max(0, Math.min(diapos.length - 1, parseInt(m[1], 10) - 1)), paso: m[2] ? parseInt(m[2], 10) : 0} : null;
     }
-    function ir(n, sinAvisar) {
+    // Ir a la diapositiva n con sus `paso` primeros pasos a la vista (si no se dice, ninguno; -1, todos)
+    function ir(n, sinAvisar, paso) {
         n = Math.max(0, Math.min(diapos.length - 1, n));
         actual = n;
+        var d = diapos[n];
+        d.paso = paso === -1 || paso > d.pasos.length ? d.pasos.length : Math.max(0, paso || 0);
+        mostrarPasos(d);
+        if (diapos[n + 1]) { diapos[n + 1].paso = 0; mostrarPasos(diapos[n + 1]); }
         diapos.forEach(function (d, i) {
             d.marco.classList.toggle('actual', i === n);
             d.marco.classList.toggle('siguiente', i === n + 1);
         });
-        var h = '#/' + (n + 1);
+        var h = '#/' + (n + 1) + (d.paso ? '/' + d.paso : '');
         if (location.hash !== h) { try { history.replaceState(null, '', h); } catch (e) { location.hash = h; } }
-        if (contador) { contador.textContent = (n + 1) + ' / ' + diapos.length; }
+        if (contador) {
+            contador.textContent = (n + 1) + ' / ' + diapos.length;
+            contador.title = d.pasos.length ? t('Paso {paso} de {pasos}', {paso: d.paso, pasos: d.pasos.length}) : '';
+            contador.classList.toggle('faltan-pasos', d.paso < d.pasos.length);
+        }
         if (panelNotas) {
             panelNotas.innerHTML = diapos[n].notas || '<p class="pres-sin-notas">' + t('Sin notas') + '</p>';
             if (window.MathJax && MathJax.typesetPromise) { MathJax.typesetPromise([panelNotas]).catch(function () {}); }
         }
         colocar();
-        if (!sinAvisar && canal) { canal.postMessage({n: n}); }
+        if (!sinAvisar && canal) { canal.postMessage({n: n, paso: d.paso}); }
+    }
+    // Avanzar: el paso siguiente de la diapositiva, o la diapositiva siguiente; retroceder, al revés (a la anterior,
+    // con todo a la vista)
+    function avanzar() {
+        var d = diapos[actual];
+        if (d.paso < d.pasos.length) { ir(actual, false, d.paso + 1); } else { ir(actual + 1); }
+    }
+    function retroceder() {
+        var d = diapos[actual];
+        if (d.paso > 0) { ir(actual, false, d.paso - 1); } else if (actual > 0) { ir(actual - 1, false, -1); }
     }
     function teclado(e) {
         if (e.ctrlKey || e.metaKey || e.altKey) { return; }
@@ -185,10 +251,10 @@
             if (k === 'Escape' || k === 'o' || k === 'O') { general(false); e.preventDefault(); }
             return;
         }
-        if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ') { ir(actual + 1); }
-        else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') { ir(actual - 1); }
+        if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ') { avanzar(); }
+        else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') { retroceder(); }
         else if (k === 'Home') { ir(0); }
-        else if (k === 'End') { ir(diapos.length - 1); }
+        else if (k === 'End') { ir(diapos.length - 1, false, -1); }
         else if (k === 'f' || k === 'F') { pantallaCompleta(); }
         else if (k === 'o' || k === 'O' || (k === 'Escape' && !document.fullscreenElement)) { general(true); }
         else if ((k === 'p' || k === 'P') && !PONENTE) { abrirPonente(); }
@@ -204,7 +270,7 @@
             if (x0 === null || raiz.classList.contains('general')) { return; }
             var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
             x0 = null;
-            if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) { ir(actual + (dx < 0 ? 1 : -1)); }
+            if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) { if (dx < 0) { avanzar(); } else { retroceder(); } }
         }, {passive: true});
     }
     function pantallaCompleta() {
@@ -229,9 +295,9 @@
     function barra() {
         contador = el('span', {class: 'pres-contador'});
         var b = el('div', {class: 'pres-barra'}, [
-            boton('‹', t('Diapositiva anterior (←)'), function () { ir(actual - 1); }),
+            boton('‹', t('Diapositiva anterior (←)'), retroceder),
             contador,
-            boton('›', t('Diapositiva siguiente (→)'), function () { ir(actual + 1); }),
+            boton('›', t('Diapositiva siguiente (→)'), avanzar),
             boton('▦', t('Vista general (O)'), function () { general(!raiz.classList.contains('general')); }),
             boton('⛶', t('Pantalla completa (F)'), pantallaCompleta)
         ]);
@@ -333,6 +399,7 @@
         colocar();
     }
 
-    window.libroPresentacion = {ir: function (n) { ir(n - 1); }, total: function () { return diapos.length; },
-                                actual: function () { return actual + 1; }};
+    window.libroPresentacion = {ir: function (n, paso) { ir(n - 1, false, paso); }, total: function () { return diapos.length; },
+                                actual: function () { return actual + 1; }, paso: function () { return diapos[actual].paso; },
+                                avanzar: avanzar, retroceder: retroceder};
 })();

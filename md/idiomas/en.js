@@ -843,5 +843,6 @@
 "No entiendo «{trozo}» en la fórmula {formula}": "I do not understand «{trozo}» in the formula {formula}",
 "No hay ninguna pieza «{nombre}». Las del sistema: {lista}.": "There is no widget «{nombre}». The system ones: {lista}.",
 "No se ha podido cargar la pieza «{nombre}».": "The widget «{nombre}» could not be loaded.",
-"límite": "limit"
+"límite": "limit",
+"Paso {paso} de {pasos}": "Step {paso} of {pasos}"
 };

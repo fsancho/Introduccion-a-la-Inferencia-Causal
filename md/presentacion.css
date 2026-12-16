@@ -90,3 +90,15 @@ html.ponente .presentacion .pres-marco.siguiente { display: block; opacity: .9; 
 }
 .presentacion.imprimiendo .pres-marco { display: block; position: relative; width: var(--pres-ancho); height: var(--pres-alto); }
 .presentacion.imprimiendo .pres-diapositiva { transform: none; }
+
+/* ── Paso a paso (. . . y {pasos}): lo que falta por aparecer ya ocupa su sitio ─────────────────────────────────── */
+.presentacion .pres-oculto { opacity: 0; visibility: hidden; }
+.presentacion .pres-marco.actual .pres-contenido > *, .presentacion .pres-marco.actual li {
+    transition: opacity .35s ease, visibility .35s; }
+/* (la vista general, la siguiente del ponente y el PDF, con todo; el ponente ve tenue lo que falta) */
+.presentacion.general .pres-oculto, .presentacion.imprimiendo .pres-oculto,
+html.ponente .presentacion .pres-marco.siguiente .pres-oculto { opacity: 1; visibility: visible; }
+html.ponente .presentacion .pres-marco.actual .pres-oculto { opacity: .28; visibility: visible; }
+.presentacion .pres-contador.faltan-pasos::after { content: ' •'; color: #f5b041; }
+@media print { .presentacion .pres-oculto { opacity: 1 !important; visibility: visible !important; } }
+.md .pres-pausa, .md .pres-pasos { display: none; }
