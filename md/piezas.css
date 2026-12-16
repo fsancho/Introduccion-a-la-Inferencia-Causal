@@ -11,6 +11,9 @@
 .md .pieza-nombre { font-style: italic; font-family: Georgia, serif; }
 .md .pieza-control input[type=range] { width: 11em; accent-color: var(--acento); }
 .md .pieza-control output { min-width: 3em; font-family: monospace; color: #555; }
+.md .pieza-boton { font: inherit; font-size: .9em; padding: .15em .8em; border: 1px solid #c9ccd2; border-radius: 1em;
+                   background: #fff; color: var(--acento); cursor: pointer; }
+.md .pieza-boton:hover { border-color: var(--acento); }
 .md .pieza-leyenda { display: flex; flex-wrap: wrap; justify-content: center; gap: .2em 1.2em; font-size: .85em;
                      color: #444; margin: .3em 0; }
 .md .pieza-leyenda .pieza-muestra { display: inline-block; width: 1.4em; height: 3px; margin-right: .4em; vertical-align: middle;
@@ -20,6 +23,6 @@
 /* (en una diapositiva, algo más compacta) */
 .pres-diapositiva .pieza { margin: .3em auto; max-width: 34em; }
 @media print {
-    .md .pieza-controles input[type=range] { display: none; }
+    .md .pieza-controles input[type=range], .md .pieza-boton { display: none; }
     .md .pieza-lectura { display: none; }
 }

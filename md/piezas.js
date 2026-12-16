@@ -7,6 +7,7 @@
        :::pieza funcion f="sin(a*x)" x=-5..5 a=1..3
        :::pieza sucesion a="(1 + 1/n)^n" n=1..40 y=0..3 limite=e
        :::pieza tangente f="x^3 - 3x" x=-3..3 a=-2..2@1 h=0.01..2
+       :::pieza parametrica x="cos(3t)" y="sin(2t)" t=0..2pi      (o :::pieza polar r="1 + cos(t)")
 
    (en UNA línea; en un códice en inglés, también :::widget). markdeep-plus la cambia por
    <div class="pieza" data-pieza="funcion" data-p="…"> (los parámetros, en base64: markdeep no los toca) y este
@@ -36,8 +37,8 @@
         return d ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in d ? d[k] : m; }) : s; };
     var BASE = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, '') : '';
     // Las piezas del sistema (cada una, su fichero en md/piezas/, que se descarga al usarla)
-    var CATALOGO = {funcion: 'funcion.js', sucesion: 'sucesion.js', tangente: 'tangente.js'};
-    var ALIAS = {'function': 'funcion', sequence: 'sucesion', tangent: 'tangente'};
+    var CATALOGO = {funcion: 'funcion.js', sucesion: 'sucesion.js', tangente: 'tangente.js', parametrica: 'parametrica.js'};
+    var ALIAS = {'function': 'funcion', sequence: 'sucesion', tangent: 'tangente', parametric: 'parametrica', polar: 'parametrica'};
     var registradas = {}, esperando = {};
 
     // ── Los parámetros ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -151,6 +152,7 @@
     function formato(v, paso) {
         var d = Math.max(0, Math.min(6, -Math.floor(Math.log10(paso || 1))));
         var s = Number(v).toFixed(d);
+        if (/^-0(\.0*)?$/.test(s)) { s = s.slice(1); }      // (nunca «-0,000»)
         return I18N && I18N.codigo !== 'en' ? s.replace('.', ',') : s;      // (la coma decimal, salvo en inglés)
     }
     // Un deslizador por cada nombre (con su rango); devuelve los valores (que cambia al moverlos) y llama a alCambiar
