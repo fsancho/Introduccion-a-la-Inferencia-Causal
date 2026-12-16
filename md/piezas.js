@@ -6,6 +6,7 @@
 
        :::pieza funcion f="sin(a*x)" x=-5..5 a=1..3
        :::pieza sucesion a="(1 + 1/n)^n" n=1..40 y=0..3 limite=e
+       :::pieza tangente f="x^3 - 3x" x=-3..3 a=-2..2@1 h=0.01..2
 
    (en UNA línea; en un códice en inglés, también :::widget). markdeep-plus la cambia por
    <div class="pieza" data-pieza="funcion" data-p="…"> (los parámetros, en base64: markdeep no los toca) y este
@@ -35,8 +36,8 @@
         return d ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in d ? d[k] : m; }) : s; };
     var BASE = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, '') : '';
     // Las piezas del sistema (cada una, su fichero en md/piezas/, que se descarga al usarla)
-    var CATALOGO = {funcion: 'funcion.js', sucesion: 'sucesion.js'};
-    var ALIAS = {'function': 'funcion', sequence: 'sucesion'};
+    var CATALOGO = {funcion: 'funcion.js', sucesion: 'sucesion.js', tangente: 'tangente.js'};
+    var ALIAS = {'function': 'funcion', sequence: 'sucesion', tangent: 'tangente'};
     var registradas = {}, esperando = {};
 
     // ── Los parámetros ──────────────────────────────────────────────────────────────────────────────────────────────
