@@ -16,7 +16,8 @@
      un concepto, su itinerario sale destacado arriba.
    · Al SELECCIONAR un trozo del texto aparece «Pregunta sobre esto»: el panel se abre con el fragmento (y su
      sección, que pesa más en la búsqueda); la duda es opcional. Con modelo, también «Explícame esto», que lo explica
-     con lo que lo rodea, su forma original y el orden de lectura (explicarSeleccion), y deja seguir con «Más
+     con lo que lo rodea, su forma original y el orden de lectura (el de su CURSO, si llegó desde la página de uno:
+     cuál es, y qué capítulos no lleva) (explicarSeleccion), y deja seguir con «Más
      sencillo», «Con un ejemplo» y «¿Qué necesito saber antes?».
    · Con modelo («✍ Redactar una respuesta», fase 2), de los conceptos que NOMBRA la pregunta se mandan, delante de los
      demás fragmentos, su ficha, la sección donde se explica y sus requisitos según el MAPA DE CONCEPTOS, con el porqué
@@ -723,26 +724,67 @@
         return c;
     }
 
-    // El orden de lectura (Temas/indice.json): el capítulo de esta página, los de antes y los de después
+    // El orden de lectura (Temas/indice.json): el capítulo de esta página, los de antes y los de después. Si el lector
+    // sigue un CURSO (lo apunta su página, md/cursos.js, en sessionStorage), el orden es el del curso: los capítulos de
+    // su itinerario, en su orden, y aparte los del libro que el curso no lleva (`fuera`); y va el curso, para el modelo
     var orden = null;
+    function cursoDelLector() {
+        var c = null;
+        try { c = JSON.parse(sessionStorage.getItem('libro-curso') || 'null'); } catch (e) { /* sin almacenamiento */ }
+        if (!c || !c.id) return Promise.resolve(null);
+        var leer = function (global, ruta) {
+            return window[global] ? Promise.resolve(window[global])
+                : cargarScriptInstr(RAIZ + ruta).then(function () { return window[global]; }, function () { return null; });
+        };
+        var curso = window.LIBRO_CURSO && window.LIBRO_CURSO.id === c.id ? Promise.resolve(window.LIBRO_CURSO)
+            : cargarScriptInstr(RAIZ + 'Cursos/' + encodeURIComponent(c.id) + '/curso.js').then(function () { return window.LIBRO_CURSO; },
+                                                                                               function () { return null; });
+        return Promise.all([curso, leer('LIBRO_MANIFIESTO', 'libro.js')]).then(function (r) {
+            var C = r[0], M = r[1];
+            if (!C || C.id !== c.id || !M) return null;
+            var carpetaDe = {};
+            (M.unidades || []).forEach(function (u) { carpetaDe[u.id] = String(u.pagina || '').split('/')[1]; });
+            var carpetas = [];
+            (C.itinerario || []).forEach(function (g) {
+                (g.unidades || []).forEach(function (id) {
+                    var k = carpetaDe[id];
+                    if (k && carpetas.indexOf(k) < 0) carpetas.push(k);
+                });
+            });
+            return carpetas.length ? {titulo: C.titulo || C.id, titulacion: C.titulacion || '', institucion: C.institucion || '',
+                                      carpetas: carpetas} : null;
+        }).catch(function () { return null; });
+    }
     function ordenLectura() {
         if (orden) return orden;
-        orden = fetch(RAIZ + 'Temas/indice.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-            var caps = [];
+        var indice = fetch(RAIZ + 'Temas/indice.json').then(function (r) { return r.ok ? r.json() : null; });
+        orden = Promise.all([indice, cursoDelLector()]).then(function (r) {
+            var j = r[0], curso = r[1], caps = [];
             ((j && j.partes) || []).forEach(function (p) { (p.capitulos || []).forEach(function (c) { caps.push(c); }); });
-            var m = /^Temas\/([^\/]+)\//.exec(pagina), pos = {}, k = -1;
-            caps.forEach(function (c, i) { pos[c.carpeta] = i; if (m && c.carpeta === m[1]) k = i; });
-            if (k < 0) return null;
             var titulo = function (c) { return String(c.titulo || c.carpeta).replace(/<[^>]*>/g, ''); };
-            return {capitulo: titulo(caps[k]), anteriores: caps.slice(0, k).map(titulo),
-                    posteriores: caps.slice(k + 1).map(titulo), pos: pos, k: k};
+            var m = /^Temas\/([^\/]+)\//.exec(pagina), porCarpeta = {};
+            caps.forEach(function (c) { porCarpeta[c.carpeta] = c; });
+            if (!m || !porCarpeta[m[1]]) return null;
+            // (con curso, si esta página está en él: su orden; si no está, el del libro, diciendo que el curso no la lleva)
+            var enCurso = curso && curso.carpetas.indexOf(m[1]) >= 0;
+            var lista = enCurso ? curso.carpetas.filter(function (k) { return porCarpeta[k]; }).map(function (k) { return porCarpeta[k]; }) : caps;
+            var pos = {}, k = -1, fuera = {};
+            lista.forEach(function (c, i) { pos[c.carpeta] = i; if (c.carpeta === m[1]) k = i; });
+            if (enCurso) caps.forEach(function (c) { if (!(c.carpeta in pos)) fuera[c.carpeta] = true; });
+            return {capitulo: titulo(lista[k]), anteriores: lista.slice(0, k).map(titulo), posteriores: lista.slice(k + 1).map(titulo),
+                    fuera: caps.filter(function (c) { return fuera[c.carpeta]; }).map(titulo),
+                    curso: curso ? {titulo: curso.titulo, titulacion: curso.titulacion, institucion: curso.institucion,
+                                    esta: enCurso ? 'sí' : ''} : null,
+                    pos: pos, k: k, carpetasFuera: fuera};
         }).catch(function () { return null; });
         return orden;
     }
     function marcarPosteriores(frag, o) {
         frag.forEach(function (f) {
             var m = /^Temas\/([^\/#]+)\//.exec(f.u || '');
-            if (o && m && o.pos[m[1]] > o.k) f.posterior = 'sí';
+            if (!o || !m) return;
+            if (o.carpetasFuera[m[1]]) f.fuera = 'sí';                // (un capítulo que su curso no lleva)
+            else if (o.pos[m[1]] > o.k) f.posterior = 'sí';
         });
     }
 
@@ -785,7 +827,7 @@
             marcarPosteriores(frag, o);
             return {frag: frag, datos: {pagina: pagina, seleccion: c.original || c.texto, ruta: c.ruta, entorno: c.entorno,
                     bloque: c.bloque, codigo: c.codigo, pregunta: pregunta || '',
-                    orden: o && {capitulo: o.capitulo, anteriores: o.anteriores, posteriores: o.posteriores},
+                    orden: o && {capitulo: o.capitulo, anteriores: o.anteriores, posteriores: o.posteriores, fuera: o.fuera, curso: o.curso},
                     seguimiento: seguimiento || '', fragmentos: frag}};
         });
     }
@@ -884,7 +926,7 @@
     function textoFragmentos(frag) {
         return frag.slice(0, 10).map(function (f, k) {
             return '[' + (k + 1) + '] ' + recortar(f.ti, 200) + ' — ' + recortar(f.ru, 200) +
-                (f.posterior ? ' ' + t('(de un capítulo posterior)') : '') + '\n' + enlaceWeb(f.u) + '\n' + recortar(f.tx, 1500);
+                (f.posterior ? ' ' + t('(de un capítulo posterior)') : '') + (f.fuera ? ' ' + t('(de un capítulo que no está en su curso)') : '') + '\n' + enlaceWeb(f.u) + '\n' + recortar(f.tx, 1500);
         }).join('\n\n');
     }
     // El mensaje de una pregunta (como Asistente.preguntar)
@@ -899,9 +941,12 @@
         if (d.bloque && d.bloque.tipo) u.push(d.bloque.titulo
             ? t('Está dentro de un recuadro del libro de tipo «{tipo}»: {titulo}', {tipo: d.bloque.tipo, titulo: d.bloque.titulo})
             : t('Está dentro de un recuadro del libro de tipo «{tipo}»', {tipo: d.bloque.tipo}));
+        if (d.orden && d.orden.curso) u.push('\n' + lineaCurso(d.orden.curso));
         if (d.orden) u.push('\n' + t('Orden de lectura: el lector está en el capítulo «{capitulo}».', {capitulo: d.orden.capitulo}) + ' ' +
-            (d.orden.anteriores.length ? t('Ya ha leído (van antes): {lista}.', {lista: d.orden.anteriores.join('; ')}) : t('Es el primero del libro.')) +
-            (d.orden.posteriores.length ? ' ' + t('Aún no ha leído (van después): {lista}.', {lista: d.orden.posteriores.join('; ')}) : ''));
+            (d.orden.anteriores.length ? t('Ya ha leído (van antes): {lista}.', {lista: d.orden.anteriores.join('; ')})
+                : d.orden.curso && d.orden.curso.esta ? t('Es el primero de su curso.') : t('Es el primero del libro.')) +
+            (d.orden.posteriores.length ? ' ' + t('Aún no ha leído (van después): {lista}.', {lista: d.orden.posteriores.join('; ')}) : '') +
+            (d.orden.fuera && d.orden.fuera.length ? ' ' + t('Su curso no lleva: {lista}.', {lista: d.orden.fuera.join('; ')}) : ''));
         if (d.entorno) u.push('\n' + t('Texto que rodea al trozo:') + '\n"""\n' + d.entorno + '\n"""');
         u.push('\n' + t('Trozo seleccionado:') + '\n"""\n' + d.seleccion + '\n"""');
         if (d.codigo && d.codigo.codigo) {
@@ -912,6 +957,12 @@
         if (d.pregunta) u.push('\n' + t('Lo que preguntó el lector sobre este trozo: {pregunta}', {pregunta: d.pregunta}));
         u.push('\n' + (d.seguimiento ? rellenar(I.seguimientos[d.seguimiento]) : d.pregunta ? t('Respóndele.') : t('Explícale este trozo.')));
         return u.join('\n');
+    }
+    // El curso que sigue el lector (como en Asistente.explicar_seleccion)
+    function lineaCurso(c) {
+        var de = [c.titulacion, c.institucion].filter(Boolean).join(', ');
+        return t('El lector sigue el curso «{curso}»{de}.', {curso: c.titulo, de: de ? ' (' + de + ')' : ''}) + ' ' +
+            (c.esta ? t('El orden de lectura es el de su curso.') : t('Este capítulo no está en su curso.'));
     }
     function paraChat(I, clave, mensaje) {
         return rellenar(I[clave]) + '\n\n' + rellenar(I.chat) + '\n\n----------\n\n' + mensaje;

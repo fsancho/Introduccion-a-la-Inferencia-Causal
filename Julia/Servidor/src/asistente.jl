@@ -216,10 +216,22 @@ function explicar_seleccion(datos)
     end
     o = get(datos, "orden", nothing)
     if o isa AbstractDict && !isempty(texto_de(o, "capitulo", 200))
-        ant, pos = lista_de(o, "anteriores"), lista_de(o, "posteriores")
+        # el CURSO que sigue el lector (si lo sigue): con él, el orden es el de su itinerario
+        cu = get(o, "curso", nothing)
+        en_curso = false
+        if cu isa AbstractDict && !isempty(texto_de(cu, "titulo", 200))
+            en_curso = !isempty(texto_de(cu, "esta", 5))
+            de = join(filter(!isempty, [texto_de(cu, "titulacion", 200), texto_de(cu, "institucion", 200)]), ", ")
+            println(u, "\n", t("El lector sigue el curso «{curso}»{de}."; curso = texto_de(cu, "titulo", 200),
+                               de = isempty(de) ? "" : " ($de)"), " ",
+                    en_curso ? t("El orden de lectura es el de su curso.") : t("Este capítulo no está en su curso."))
+        end
+        ant, pos, fuera = lista_de(o, "anteriores"), lista_de(o, "posteriores"), lista_de(o, "fuera")
         println(u, "\n", t("Orden de lectura: el lector está en el capítulo «{capitulo}»."; capitulo = texto_de(o, "capitulo", 200)), " ",
-                isempty(ant) ? t("Es el primero del libro.") : t("Ya ha leído (van antes): {lista}."; lista = join(ant, "; ")),
-                isempty(pos) ? "" : " " * t("Aún no ha leído (van después): {lista}."; lista = join(pos, "; ")))
+                !isempty(ant) ? t("Ya ha leído (van antes): {lista}."; lista = join(ant, "; ")) :
+                en_curso ? t("Es el primero de su curso.") : t("Es el primero del libro."),
+                isempty(pos) ? "" : " " * t("Aún no ha leído (van después): {lista}."; lista = join(pos, "; ")),
+                isempty(fuera) ? "" : " " * t("Su curso no lleva: {lista}."; lista = join(fuera, "; ")))
     end
     entorno = texto_de(datos, "entorno", MAX_ENTORNO)
     isempty(entorno) || print(u, "\n", t("Texto que rodea al trozo:"), "\n\"\"\"\n", entorno, "\n\"\"\"\n")
@@ -235,7 +247,8 @@ function explicar_seleccion(datos)
         println(u, "\n", t("Fragmentos del libro relacionados:"), "\n")
         for (k, f) in enumerate(first(frag, MAX_FRAGMENTOS))
             println(u, "[", k, "] ", texto_de(f, "ti", 200), " — ", texto_de(f, "ru", 200),
-                    isempty(texto_de(f, "posterior", 5)) ? "" : " " * t("(de un capítulo posterior)"))
+                    isempty(texto_de(f, "posterior", 5)) ? "" : " " * t("(de un capítulo posterior)"),
+                    isempty(texto_de(f, "fuera", 5)) ? "" : " " * t("(de un capítulo que no está en su curso)"))
             println(u, texto_de(f, "tx", MAX_FRAGMENTO), "\n")
         end
     end
