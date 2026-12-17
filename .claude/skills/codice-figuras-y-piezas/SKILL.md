@@ -69,7 +69,8 @@ de lenguaje para proponerlas con la tarea «Proponer una pieza interactiva», `h
 cuyas propuestas el autor revisa, vivas, en la bandeja; si la pieza la escribes tú, no hace falta pasar por ella). Lo normal es `libroPiezas.crear('nombre', {parametros, formulas, dibujar, leyenda})`
 en `md/libro/piezas/<nombre>.js` (añadido a `[web] scripts` de `libro.toml`): la librería pone ejes, deslizadores,
 alto y leyenda, y la pieza solo dibuja con sus lápices (`d.curva`, `d.punto`, `d.segmento`, `d.flecha`,
-`d.poligono`, `d.texto`). Para empezar, copia `md/piezas/plantilla.js` (la regla del trapecio, comentada). Si
+`d.poligono`, `d.texto`). Con `tabla(d)` lleva al lado una tabla de valores (`{columnas, filas, marcada}`), y en la
+leyenda y la tabla valen fórmulas TeX entre `$…$` (con la barra doble en las cadenas de JavaScript). Para empezar, copia `md/piezas/plantilla.js` (la regla del trapecio, comentada). Si
 necesita más (arrastrar, pasos, un lienzo sin ejes), `libroPiezas.registrar` con la API completa (cabecera de
 `md/piezas.js`). Si serviría a cualquier códice, propónsela al autor para el sistema: se hace en su repositorio, no
 aquí.

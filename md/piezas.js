@@ -315,7 +315,7 @@
             m.className = 'pieza-muestra';
             m.style.background = x[0];
             var e = document.createElement('span');
-            e.innerHTML = x[1];
+            escribir(e, x[1]);
             s.append(m, e);
             l.append(s);
         });
@@ -381,13 +381,83 @@
     //       igualEscala: false,                            // (true: los dos ejes a la misma escala)
     //       alto: function (d) { return {min, max}; },     // (si no: el rango y= de la línea, o el que ocupan las fórmulas de x)
     //       dibujar: function (d) { … },                   // con los lápices de d (abajo)
-    //       leyenda: function (d) { return [[0, 'texto'], …]; }   // (opcional; se rehace al mover un deslizador)
+    //       leyenda: function (d) { return [[0, 'texto'], …]; },  // (opcional; se rehace al mover un deslizador)
+    //       tabla: function (d) { return {columnas: ['$i$', '$x_i$'], filas: [[1, 0.5], …], marcada: 0}; }
+    //                                                      // (opcional: al lado de la gráfica; los números, con formato)
     //   });
     // d: d.v (los valores: deslizadores y constantes), d.f.f(x) (cada fórmula, con sus variables en orden), d.formula.f
     // (su texto), d.xmin d.xmax d.ymin d.ymax, d.color(i), d.formato(número), d.bonita(texto); los LÁPICES, en
     // coordenadas de la gráfica: d.curva(fn, desde, hasta, color), d.punto(x, y, color), d.segmento(x1, y1, x2, y2, color,
     // {discontinua, ancho}), d.flecha(x1, y1, x2, y2, color), d.poligono([[x, y], …], relleno, borde), d.texto(x, y,
     // texto, color); y d.g y d.ej para dibujar a mano (el contexto 2D y el paso a píxeles: ej.x(v), ej.y(v)).
+    // En la leyenda y en la tabla, HTML sencillo y fórmulas TeX entre $…$ (MathJax las dibuja solo cuando cambian).
+    // FÓRMULAS en los textos de una pieza (su leyenda, su tabla): `$…$` (y `$$…$$`) en TeX, que dibuja MathJax (el de la
+    // página, con libroDibujarFormulas de autoevaluacion.js, que lo carga si hace falta y pone las peticiones en cola).
+    // Un texto se reescribe solo si CAMBIA (lo que no cambia conserva su fórmula ya dibujada) y las fórmulas nuevas se
+    // dibujan un momento después del último cambio: al arrastrar un deslizador, al soltarlo.
+    function conTex(html) {
+        return String(html).replace(/\$\$([^$]+)\$\$/g, '\\[$1\\]').replace(/\$([^$\n]+?)\$/g, '\\($1\\)');
+    }
+    var porDibujar = [], temporizador = null;
+    function escribir(el, html) {
+        html = conTex(html);
+        if (el.getAttribute('data-html') === html) { return; }
+        if (el.hasAttribute('data-tex') && window.MathJax && MathJax.typesetClear) { try { MathJax.typesetClear([el]); } catch (e) { } }
+        el.innerHTML = html;
+        el.setAttribute('data-html', html);
+        if (/\\\(|\\\[/.test(html)) {
+            el.setAttribute('data-tex', '');
+            if (porDibujar.indexOf(el) < 0) { porDibujar.push(el); }        // (una vez: dos, y MathJax la duplicaba)
+            clearTimeout(temporizador);
+            temporizador = setTimeout(function () {
+                var lista = porDibujar.filter(function (e) { return e.isConnected; });
+                porDibujar = [];
+                if (lista.length && window.libroDibujarFormulas) { window.libroDibujarFormulas(lista); }
+            }, 250);
+        } else {
+            el.removeAttribute('data-tex');
+        }
+    }
+
+    // Una TABLA de datos junto a la gráfica: {columnas: [...], filas: [[...], ...], marcada: i}; los números, con
+    // formato; los textos, HTML con fórmulas. Devuelve la función que la rehace con unos datos nuevos.
+    function tablaDatos(caja, formatear) {
+        var tabla = document.createElement('table'), cabeza = document.createElement('thead'), cuerpo = document.createElement('tbody');
+        tabla.className = 'pieza-datos';
+        tabla.append(cabeza, cuerpo);
+        caja.append(tabla);
+        var celda = function (x) { return typeof x === 'number' ? formatear(x) : (x === null || x === undefined ? '' : String(x)); };
+        var filas = function (padre, n, cols, etiqueta) {
+            while (padre.children.length > n) { padre.lastElementChild.remove(); }
+            while (padre.children.length < n) { padre.append(document.createElement('tr')); }
+            Array.prototype.forEach.call(padre.children, function (tr) {
+                while (tr.children.length > cols) { tr.lastElementChild.remove(); }
+                while (tr.children.length < cols) { tr.append(document.createElement(etiqueta)); }
+            });
+        };
+        return function (datos) {
+            datos = datos || {};
+            var columnas = datos.columnas || [], lista = datos.filas || [];
+            var n = Math.max(columnas.length, lista.reduce(function (m, f) { return Math.max(m, f.length); }, 0));
+            filas(cabeza, columnas.length ? 1 : 0, n, 'th');
+            if (columnas.length) { columnas.forEach(function (c, j) { escribir(cabeza.firstElementChild.children[j], celda(c)); }); }
+            filas(cuerpo, lista.length, n, 'td');
+            lista.forEach(function (f, i) {
+                var tr = cuerpo.children[i];
+                tr.classList.toggle('pieza-marcada', i === datos.marcada);
+                for (var j = 0; j < n; j++) { escribir(tr.children[j], celda(f[j])); }
+            });
+            // (la fila marcada, a la vista dentro de su caja, sin mover la página)
+            var m = cuerpo.children[datos.marcada];
+            if (m && caja.scrollHeight > caja.clientHeight) {
+                var r0 = caja.getBoundingClientRect(), rm = m.getBoundingClientRect();
+                var arriba = rm.top - r0.top + caja.scrollTop - cabeza.offsetHeight, abajo = rm.bottom - r0.top + caja.scrollTop;
+                if (arriba < caja.scrollTop) { caja.scrollTop = arriba; }
+                else if (abajo > caja.scrollTop + caja.clientHeight) { caja.scrollTop = abajo - caja.clientHeight; }
+            }
+        };
+    }
+
     function crear(nombre, def) {
         registrar(nombre, function (div, pLinea) {
             var p = parametros(def.parametros || '');
@@ -413,8 +483,31 @@
                     return fn(a);
                 };
             });
-            var grafica_ = grafica(div, {proporcion: def.proporcion});
+            var lado = div, cajaTabla = null, rehacerTabla = null;
+            if (def.tabla) {                                    // (la gráfica y su tabla, una junto a otra)
+                div.classList.add('pieza-con-tabla');
+                lado = document.createElement('div');
+                lado.className = 'pieza-lado';
+                div.append(lado);
+            }
+            var grafica_ = grafica(lado, {proporcion: def.proporcion});
+            if (def.tabla) {
+                cajaTabla = document.createElement('div');
+                cajaTabla.className = 'pieza-tabla-lado';
+                lado.append(cajaTabla);
+            }
             var cajaLeyenda = def.leyenda ? leyenda(div, []) : null;
+            // (la tabla, al lado de la gráfica, tan alta como ella —debajo, la altura de piezas.css— y con la fila marcada a
+            //  la vista; otra vez cuando la pieza cambia de tamaño: al montarse, la página aún no se ve y no hay medidas)
+            var datosTabla = null;
+            function ajustarTabla() {
+                if (!datosTabla) { return; }
+                rehacerTabla(datosTabla);
+                var g_ = lado.firstElementChild;
+                cajaTabla.style.maxHeight = g_.offsetHeight && cajaTabla.offsetTop < g_.offsetTop + 10 ? Math.max(160, g_.offsetHeight) + 'px' : '';
+                rehacerTabla(datosTabla);
+            }
+            if (cajaTabla && window.ResizeObserver) { new ResizeObserver(function () { ajustarTabla(); }).observe(lado); }
             var valores = controles(div, p, deslizadores, dibujar), lim = null;
             function color_(i) { return typeof i === 'number' ? grafica_.color(i) : (i || grafica_.color(0)); }
             function alto(d) {
@@ -491,13 +584,26 @@
                     };
                     def.dibujar(d);
                 });
-                if (cajaLeyenda) {
-                    cajaLeyenda.innerHTML = '';
-                    (def.leyenda(d) || []).forEach(function (x) {
-                        var s = document.createElement('span'), m = document.createElement('span'), e = document.createElement('span');
-                        m.className = 'pieza-muestra'; m.style.background = color_(x[0]); e.innerHTML = x[1];
-                        s.append(m, e); cajaLeyenda.append(s);
+                if (cajaLeyenda) {                      // (cada línea se reescribe solo si cambia: sus fórmulas siguen dibujadas)
+                    var lineas = def.leyenda(d) || [];
+                    while (cajaLeyenda.children.length > lineas.length) { cajaLeyenda.lastElementChild.remove(); }
+                    lineas.forEach(function (x, i) {
+                        var s = cajaLeyenda.children[i];
+                        if (!s) {
+                            s = document.createElement('span');
+                            var m = document.createElement('span');
+                            m.className = 'pieza-muestra';
+                            s.append(m, document.createElement('span'));
+                            cajaLeyenda.append(s);
+                        }
+                        s.firstElementChild.style.background = color_(x[0]);
+                        escribir(s.lastElementChild, x[1]);
                     });
+                }
+                if (cajaTabla) {
+                    rehacerTabla = rehacerTabla || tablaDatos(cajaTabla, d.formato);
+                    datosTabla = def.tabla(d);
+                    ajustarTabla();
                 }
             }
             dibujar();

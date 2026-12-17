@@ -57,18 +57,20 @@ libroPiezas.crear('nombre', {
     igualEscala: false,                                     // true: los dos ejes a la misma escala (geometría, vectores)
     alto: function (d) { return {min: -1, max: 1}; },       // opcional: el alto (si no, y= o el de las fórmulas de x)
     dibujar: function (d) { /* … con los lápices de d … */ },
-    leyenda: function (d) { return [[0, 'texto'], [1, 'otro']]; }   // opcional
+    leyenda: function (d) { return [[0, 'texto'], [1, 'otro']]; },  // opcional
+    tabla: function (d) { return {columnas: ['$n$', '$a_n$'], filas: [[1, 0.5], [2, 0.75]], marcada: 1}; }  // opcional
 });
 ```
 
 Y en el capítulo: `:::pieza nombre` (con lo de `parametros`) o `:::pieza nombre f="sin(x)" n=1..50` (lo que se
 escribe en la línea MANDA sobre `parametros`).
 
-La librería pone los ejes con sus números, un deslizador por cada rango (salvo `x` e `y`), el alto, la leyenda y los
-avisos de error; y vuelve a llamar a `dibujar` y a `leyenda` cada vez que el lector mueve un deslizador. Quien hace
+La librería pone los ejes con sus números, un deslizador por cada rango (salvo `x` e `y`), el alto, la leyenda, la
+tabla y los avisos de error; y vuelve a llamar a `dibujar`, `leyenda` y `tabla` cada vez que el lector mueve un
+deslizador. Quien hace
 la pieza solo escribe lo que la hace distinta.
 
-### Lo que recibe `dibujar(d)` y `leyenda(d)`
+### Lo que recibe `dibujar(d)`, `leyenda(d)` y `tabla(d)`
 
 | | |
 |---|---|
@@ -95,10 +97,20 @@ Los COLORES: un número, `0` el del códice, `1` rojo, `2` verde, `3` morado, `4
 uno de CSS como `'#999'`. Para algo que los lápices no hacen, `d.g` (el contexto 2D del lienzo) y `d.ej` (`d.ej.x(v)` y
 `d.ej.y(v)` pasan de la gráfica a píxeles).
 
-### La leyenda
+### La leyenda, la tabla y las fórmulas
 
-Una lista de líneas `[color, texto en HTML]`; es el sitio de los NÚMEROS que cambian (un área, un error, una
-pendiente). Se rehace con cada deslizador.
+La LEYENDA: una lista de líneas `[color, texto en HTML]`; es el sitio de los NÚMEROS que cambian (un área, un error,
+una pendiente). Se rehace con cada deslizador.
+
+La TABLA (opcional): `tabla(d)` devuelve `{columnas: [...], filas: [[...], ...], marcada: i}`: los encabezados, las
+filas (cada una, una lista de celdas: los números salen con `d.formato` solos; los textos, en HTML) y, si se quiere, la
+fila `i` (desde 0) que se resalta, que la tabla pone a la vista. Va AL LADO de la gráfica (debajo, si no cabe: en el
+móvil y al imprimir), tan alta como ella y con barra si tiene muchas filas. Para lo que se calcula paso a paso (los
+términos de una suma, las iteraciones de un método, los valores de una tabla de verdad); no más de unos cientos de filas.
+
+FÓRMULAS: en la leyenda y en la tabla, una fórmula TeX entre dólares, `'$\\Delta x$'` (en una cadena de JavaScript la
+barra va DOBLE). Las dibuja MathJax cuando el texto cambia, un momento después: mejor la fórmula FIJA y el número que
+cambia fuera, `'$S_n$ = ' + d.formato(s)`, que `'$S_n = ' + s + '$'`. En el lienzo (`d.texto`) no hay fórmulas.
 
 ## 4. Reglas
 
@@ -114,7 +126,7 @@ pendiente). Se rehace con cada deslizador.
 7. **Que no reviente**: si una fórmula da `NaN` o `Infinity` en algún punto, los lápices lo saltan; no hace falta
    comprobarlo, pero sí no dividir entre un deslizador que puede valer 0 sin pensarlo.
 
-## 5. Dos ejemplos completos
+## 5. Tres ejemplos completos
 
 **Con una fórmula**: la regla del trapecio. Es `md/piezas/plantilla.js`, comentada línea a línea (cópiala para
 empezar):
@@ -171,6 +183,41 @@ libroPiezas.crear('suma_vectores', {
 });
 ```
 
+**Con una tabla al lado y fórmulas**: la suma de Riemann por la izquierda, rectángulo a rectángulo.
+
+```js
+libroPiezas.crear('riemann', {
+    parametros: 'f="x^2" a=0 b=2 n=1..30@5 x=-0.3..2.3',
+    formulas: {f: ['x']},
+    dibujar: function (d) {
+        var h = (d.v.b - d.v.a) / d.v.n;
+        for (var i = 0; i < d.v.n; i++) {
+            var x0 = d.v.a + i * h, y = d.f.f(x0);
+            d.poligono([[x0, 0], [x0, y], [x0 + h, y], [x0 + h, 0]], 1, 1);
+        }
+        d.curva(d.f.f, d.xmin, d.xmax, 0);
+    },
+    tabla: function (d) {
+        var h = (d.v.b - d.v.a) / d.v.n, filas = [], suma = 0;
+        for (var i = 0; i < d.v.n; i++) {
+            var x = d.v.a + i * h, area = d.f.f(x) * h;
+            suma += area;
+            filas.push([i, x, d.f.f(x), area, suma]);
+        }
+        return {columnas: ['$i$', '$x_i$', '$f(x_i)$', '$f(x_i)\\,\\Delta x$', '$\\sum$'], filas: filas, marcada: d.v.n - 1};
+    },
+    leyenda: function (d) {
+        var h = (d.v.b - d.v.a) / d.v.n, s = 0;
+        for (var i = 0; i < d.v.n; i++) { s += d.f.f(d.v.a + i * h) * h; }
+        return [[0, '$f(x) = x^2$'],
+                [1, '$\\sum_{i=0}^{n-1} f(x_i)\\,\\Delta x$ = ' + d.formato(s)],
+                ['#999', '$\\int_0^2 x^2\\,dx = 8/3$']];
+    }
+});
+```
+
+En el capítulo: `:::pieza riemann` (o con otra función: `:::pieza riemann f="sqrt(x)" a=0 b=4 x=-0.3..4.3`).
+
 ## 6. Comprobarla
 
     julia --project=Julia/Servidor herramientas/piezas/comprobar_piezas.jl --codigo=md/libro/piezas/<nombre>.js --linea=':::pieza <nombre> …'
@@ -187,6 +234,9 @@ o tarda; con `--capturas=carpeta`, una imagen. Sin opciones, comprueba todas las
 - Poner `x` o `y` como deslizadores: son lo que se ve. Para un punto que se mueve en horizontal, otro nombre (`a`, `x0`).
 - Dibujar en píxeles con los lápices (son coordenadas de la gráfica) o en coordenadas con `d.g` (son píxeles).
 - Olvidar añadir el fichero a `[web] scripts` de `libro.toml` (la pieza diría «No hay ninguna pieza…»).
+- Una fórmula TeX con la barra sencilla en JavaScript (`'$\frac{1}{2}$'` pierde la barra: `'$\\frac{1}{2}$'`), con
+  las llaves sin cerrar, o en `d.texto` (el lienzo no dibuja fórmulas: van en la leyenda o en la tabla).
+- Una tabla cuyas filas no tienen tantas celdas como columnas, o con miles de filas.
 
 ## 8. Más allá
 
