@@ -9,6 +9,8 @@
                        margin: .4em 0; font-size: .9em; }
 .md .pieza-control { display: inline-flex; align-items: center; gap: .5em; }
 .md .pieza-nombre { font-style: italic; font-family: Georgia, serif; }
+/* (el subíndice, con cifras de las de siempre: las de Georgia, «de texto», hacían de x0 un «xo») */
+.md .pieza-nombre sub, .md .pieza-leyenda sub { font-style: normal; font-variant-numeric: lining-nums; }
 .md .pieza-control input[type=range] { width: 11em; accent-color: var(--acento); }
 .md .pieza-control output { min-width: 3em; font-family: monospace; color: #555; }
 .md .pieza-boton { font: inherit; font-size: .9em; padding: .15em .8em; border: 1px solid #c9ccd2; border-radius: 1em;

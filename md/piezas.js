@@ -164,6 +164,12 @@
         if (/^-0(\.0*)?$/.test(s)) { s = s.slice(1); }      // (nunca «-0,000»)
         return I18N && I18N.codigo !== 'en' ? s.replace('.', ',') : s;      // (la coma decimal, salvo en inglés)
     }
+    // Las letras griegas escritas con su nombre (theta → θ), para leerlas: en la etiqueta de un deslizador y en bonita()
+    var GRIEGAS = {alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ',
+                   iota: 'ι', kappa: 'κ', lambda: 'λ', mu: 'μ', nu: 'ν', xi: 'ξ', rho: 'ρ', sigma: 'σ', tau: 'τ',
+                   upsilon: 'υ', phi: 'φ', chi: 'χ', psi: 'ψ', omega: 'ω', Gamma: 'Γ', Delta: 'Δ', Theta: 'Θ',
+                   Lambda: 'Λ', Xi: 'Ξ', Sigma: 'Σ', Phi: 'Φ', Psi: 'Ψ', Omega: 'Ω'};
+    function griega(nombre) { return Object.prototype.hasOwnProperty.call(GRIEGAS, nombre) ? GRIEGAS[nombre] : nombre; }
     // Un deslizador por cada nombre (con su rango); devuelve los valores (que cambia al moverlos) y llama a alCambiar
     function controles(div, p, nombres, alCambiar) {
         var valores = {}, caja = document.createElement('div');
@@ -175,8 +181,8 @@
                 o = document.createElement('output');
             l.className = 'pieza-control';
             nom.className = 'pieza-nombre';
-            nom.textContent = n.replace(/\d+$/, '');
-            if (/\d+$/.test(n)) {                  // (x0, a1: con su número como subíndice)
+            nom.textContent = griega(n.replace(/\d+$/, ''));          // (theta → θ)
+            if (/\d+$/.test(n)) {                  // (x0, a1, theta0: con su número como subíndice)
                 var sub = document.createElement('sub'); sub.textContent = /\d+$/.exec(n)[0]; nom.append(sub);
             }
             e.type = 'range'; e.min = r.min; e.max = r.max; e.step = r.paso; e.value = r.inicio;
@@ -310,8 +316,12 @@
     function bonita(texto) {
         var h = String(texto).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         h = h.replace(/\*\*/g, '^').replace(/\s*\*\s*/g, '·').replace(/\bpi\b/g, 'π').replace(/\bsqrt\b/g, '√');
+        // (theta → θ; y un nombre que acaba en cifras, con subíndice: y0 → y₀, omega1 → ω₁)
+        h = h.replace(/(^|[^A-Za-z0-9])([A-Za-z]+)(\d*)(?![A-Za-z0-9(])/g, function (m, a, n, d) {
+            return a + griega(n) + (d ? '<sub>' + d + '</sub>' : '');
+        });
         for (var i = 0; i < 3; i++) {             // (los exponentes, de dentro afuera: 2^(n^2))
-            h = h.replace(/\^\s*(\((?:[^()]|\([^()]*\))*\)|-?[\w.π]+)/g, function (m, e) {
+            h = h.replace(/\^\s*(\((?:[^()]|\([^()]*\))*\)|-?[\w.π\u0370-\u03ff]+)/g, function (m, e) {
                 return '<sup>' + (e.charAt(0) === '(' ? e.slice(1, -1) : e) + '</sup>';
             });
         }

@@ -41,7 +41,8 @@ Una LÍNEA SOLA (en un códice en inglés, también `:::widget`, con los nombres
 - **Rangos** `mín..máx` (o `mín..máx@inicio`): un deslizador que empieza en el medio (o en `inicio`); valen cuentas,
   `-2pi..2pi@pi/2`. Los de `n k m i j N` con extremos enteros van de uno en uno. El de la variable de la pieza (`x`,
   `n`, `t`) es el tramo que se dibuja, y el de `y`, el alto. Un número solo, una constante. Un nombre que acaba en
-  cifras sale con subíndice (`y0` → y₀).
+  cifras sale con subíndice (`y0` → y₀), y el de una letra griega, con la letra (`theta` → θ, `omega0` → ω₀), en
+  el deslizador y en la leyenda.
 - Si algo está mal, la pieza lo dice EN SU SITIO, en rojo (y la página sigue).
 - Valen dentro de un bloque `!!!` o de una pestaña (con su sangría) y en una diapositiva.
 

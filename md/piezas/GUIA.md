@@ -55,7 +55,8 @@ Una línea sola, con una línea en blanco antes y después. Cada parámetro es u
   ln log log2 log10 sqrt abs floor ceil round sign min max`. Las letras de una fórmula tienen que ser sus variables
   (`x`, `t`…), sus deslizadores o sus constantes; si no, la pieza avisa en rojo en su sitio.
 - **Un rango**, `mín..máx` o `mín..máx@inicio`: un DESLIZADOR que empieza en el medio (o en `inicio`). Se pueden
-  escribir cuentas: `-2pi..2pi@pi/2`. Los llamados `n k m i j N`, con extremos enteros, van de uno en uno.
+  escribir cuentas: `-2pi..2pi@pi/2`. Un deslizador con nombre de letra griega (`theta`, `alpha`, `omega0`…) se ve con
+  la letra (θ, α, ω₀), también en las fórmulas de la leyenda. Los llamados `n k m i j N`, con extremos enteros, van de uno en uno.
   Dos rangos tienen un sentido fijo: `x=mín..máx` es lo que se ve en horizontal y `y=mín..máx` en vertical (si no
   se da `y`, la pieza calcula el alto).
 - **Un número**: una constante, `a=2`.
