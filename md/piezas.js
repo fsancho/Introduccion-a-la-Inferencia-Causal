@@ -12,6 +12,8 @@
        :::pieza geometria A=(0,0) B=(4,0) C=(1,3) poligonos="ABC" medidas="angulo(ABC)"   (puntos que se arrastran)
        :::pieza tabla                       (justo antes de una tabla: se ordena y se busca en ella; o datos="x.csv")
        :::pieza grafo nodos="A B C" aristas="A-B B-C"     (un editor de grafos; A>B dirigida, A-B:3 con peso)
+       :::pieza grafo nodos="S A B" aristas="S-A:2 A-B:1 S-B:4" algoritmo=dijkstra desde=S   (paso a paso)
+       :::pieza ordenar datos="5 2 8 1 9 3" algoritmo=burbuja                                (paso a paso)
 
    (en UNA línea; en un códice en inglés, también :::widget). markdeep-plus la cambia por
    <div class="pieza" data-pieza="funcion" data-p="…"> (los parámetros, en base64: markdeep no los toca) y este
@@ -31,8 +33,8 @@
    con `div` el sitio de la pieza, `p` sus parámetros ({nombre: {texto, numero, rango: {min, max, inicio, paso}}}) y
    `L` esta librería: L.formula(texto, variables) (una función de JavaScript, o un error que dice qué no entiende),
    L.controles(div, p, nombres, alCambiar) (los deslizadores), L.grafica(div, opciones) (unos ejes con su lienzo),
-   L.aviso(div, texto), L.leyenda(div, [[color, html], …]), L.bonita(fórmula) (en HTML, para leerla) y L.t (los textos
-   en el idioma del códice).
+   L.aviso(div, texto), L.leyenda(div, [[color, html], …]), L.bonita(fórmula) (en HTML, para leerla), L.pasos(div,
+   mostrar) (un reproductor de pasos, para contar un algoritmo) y L.t (los textos en el idioma del códice).
    Estilos: md/piezas.css.
    ===================================================================== */
 (function () {
@@ -41,8 +43,8 @@
         return d ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in d ? d[k] : m; }) : s; };
     var BASE = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, '') : '';
     // Las piezas del sistema (cada una, su fichero en md/piezas/, que se descarga al usarla)
-    var CATALOGO = {funcion: 'funcion.js', sucesion: 'sucesion.js', tangente: 'tangente.js', parametrica: 'parametrica.js', pendientes: 'pendientes.js', geometria: 'geometria.js', tabla: 'tabla.js', grafo: 'grafo.js'};
-    var ALIAS = {'function': 'funcion', sequence: 'sucesion', tangent: 'tangente', parametric: 'parametrica', polar: 'parametrica', slopefield: 'pendientes', slopes: 'pendientes', geometry: 'geometria', table: 'tabla', graph: 'grafo'};
+    var CATALOGO = {funcion: 'funcion.js', sucesion: 'sucesion.js', tangente: 'tangente.js', parametrica: 'parametrica.js', pendientes: 'pendientes.js', geometria: 'geometria.js', tabla: 'tabla.js', grafo: 'grafo.js', ordenar: 'ordenar.js'};
+    var ALIAS = {'function': 'funcion', sequence: 'sucesion', tangent: 'tangente', parametric: 'parametrica', polar: 'parametrica', slopefield: 'pendientes', slopes: 'pendientes', geometry: 'geometria', table: 'tabla', graph: 'grafo', sort: 'ordenar', sorting: 'ordenar'};
     var registradas = {}, esperando = {};
 
     // ── Los parámetros ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -319,8 +321,57 @@
         return l;
     }
 
+    // Un REPRODUCTOR de pasos (para las piezas que cuentan un algoritmo paso a paso): ⏮ ◀ ▶ y «▶ Animar», con «Paso k de
+    // n». mostrar(k) dibuja el paso k (de 0 a n - 1). Devuelve {total(n) (otra cuenta de pasos; vuelve al primero),
+    // ir(k), paso() (el de ahora), parar()}. Con el foco en sus botones, las flechas también avanzan y retroceden.
+    function pasos(div, mostrar, opciones) {
+        opciones = opciones || {};
+        var pie = document.createElement('div');
+        pie.className = 'pieza-controles pieza-pasos';
+        var boton = function (texto, titulo) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.className = 'pieza-boton'; b.textContent = texto;
+            if (titulo) { b.title = titulo; b.setAttribute('aria-label', titulo); }
+            pie.append(b);
+            return b;
+        };
+        var bInicio = boton('⏮', t('Al principio')), bAtras = boton('◀', t('Paso anterior')),
+            bAdelante = boton('▶', t('Paso siguiente')), bAnimar = boton(t('▶ Animar'));
+        var cuenta = document.createElement('span');
+        cuenta.className = 'pieza-pasos-cuenta';
+        pie.append(cuenta);
+        div.append(pie);
+        var k = 0, n = 1, reloj = null, ms = opciones.ms || 800;
+        function ir(j) {
+            k = Math.max(0, Math.min(n - 1, j));
+            bInicio.disabled = bAtras.disabled = k === 0;
+            bAdelante.disabled = k === n - 1;
+            cuenta.textContent = t('Paso {k} de {n}', {k: k + 1, n: n});
+            mostrar(k);
+        }
+        function parar() { if (reloj) { clearInterval(reloj); reloj = null; } bAnimar.textContent = t('▶ Animar'); }
+        bInicio.addEventListener('click', function () { parar(); ir(0); });
+        bAtras.addEventListener('click', function () { parar(); ir(k - 1); });
+        bAdelante.addEventListener('click', function () { parar(); ir(k + 1); });
+        bAnimar.addEventListener('click', function () {
+            if (reloj) { parar(); return; }
+            if (k >= n - 1) { ir(0); }
+            bAnimar.textContent = t('⏸ Parar');
+            reloj = setInterval(function () {
+                if (!div.isConnected || k >= n - 1) { parar(); return; }
+                ir(k + 1);
+                if (k >= n - 1) { parar(); }
+            }, ms);
+        });
+        pie.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight') { e.preventDefault(); parar(); ir(k + 1); }
+            if (e.key === 'ArrowLeft') { e.preventDefault(); parar(); ir(k - 1); }
+        });
+        return {total: function (m) { parar(); n = Math.max(1, m); ir(0); }, ir: ir, paso: function () { return k; }, parar: parar};
+    }
+
     var L = {registrar: registrar, formula: formula, controles: controles, grafica: grafica, aviso: aviso, leyenda: leyenda, bonita: bonita,
-             formato: formato, parametros: parametros, t: t};
+             formato: formato, parametros: parametros, pasos: pasos, t: t};
     window.libroPiezas = L;
 
     function registrar(nombre, montar) {
