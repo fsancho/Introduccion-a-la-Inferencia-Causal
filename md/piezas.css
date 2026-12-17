@@ -28,9 +28,18 @@
 .md .pieza-tabla-buscar input { flex: 0 1 18em; font: inherit; padding: .2em .6em; border: 1px solid #c9ccd2; border-radius: 1em; }
 .md .pieza-tabla-cuenta { color: #777; }
 .md .pieza[data-pieza="tabla"], .md .pieza[data-pieza="table"] { max-width: none; margin: .3em 0; }
+/* (el editor de grafos: la información debajo, la línea copiada, la ayuda) */
+.md .pieza-grafo canvas { cursor: default; }
+.md .pieza-grafo-info { display: block; text-align: center; line-height: 1.5; }
+.md .pieza-grafo-ayuda { font-size: .85em; color: #777; }
+.md .pieza-grafo-linea { display: block; margin: .3em auto; padding: .3em .6em; font-size: .8em; white-space: pre-wrap;
+                         word-break: break-all; background: #f5f6f8; border-radius: 4px; }
+.md .pieza-boton:disabled { opacity: .45; cursor: default; }
+.md .pieza-grafo-linea[hidden] { display: none; }
 /* (en una diapositiva, algo más compacta) */
 .pres-diapositiva .pieza { margin: .3em auto; max-width: 34em; }
 @media print {
-    .md .pieza-controles input[type=range], .md .pieza-boton, .md .pieza-tabla-buscar, .md .pieza-tabla-flecha { display: none; }
+    .md .pieza-controles input[type=range], .md .pieza-boton, .md .pieza-tabla-buscar, .md .pieza-tabla-flecha,
+    .md .pieza-grafo-ayuda, .md .pieza-grafo-linea { display: none; }
     .md .pieza-lectura { display: none; }
 }
