@@ -14,6 +14,7 @@
        :::pieza grafo nodos="A B C" aristas="A-B B-C"     (un editor de grafos; A>B dirigida, A-B:3 con peso)
        :::pieza grafo nodos="S A B" aristas="S-A:2 A-B:1 S-B:4" algoritmo=dijkstra desde=S   (paso a paso)
        :::pieza ordenar datos="5 2 8 1 9 3" algoritmo=burbuja                                (paso a paso)
+       :::pieza escena t=0..2pi animar=t P="punto(cos(t), sin(t), rastro)" r="segmento((0, 0), P)"   (una figura descrita)
 
    (en UNA línea; en un códice en inglés, también :::widget). markdeep-plus la cambia por
    <div class="pieza" data-pieza="funcion" data-p="…"> (los parámetros, en base64: markdeep no los toca) y este
@@ -45,8 +46,8 @@
         return d ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in d ? d[k] : m; }) : s; };
     var BASE = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, '') : '';
     // Las piezas del sistema (cada una, su fichero en md/piezas/, que se descarga al usarla)
-    var CATALOGO = {funcion: 'funcion.js', sucesion: 'sucesion.js', tangente: 'tangente.js', parametrica: 'parametrica.js', pendientes: 'pendientes.js', geometria: 'geometria.js', tabla: 'tabla.js', grafo: 'grafo.js', ordenar: 'ordenar.js'};
-    var ALIAS = {'function': 'funcion', sequence: 'sucesion', tangent: 'tangente', parametric: 'parametrica', polar: 'parametrica', slopefield: 'pendientes', slopes: 'pendientes', geometry: 'geometria', table: 'tabla', graph: 'grafo', sort: 'ordenar', sorting: 'ordenar'};
+    var CATALOGO = {funcion: 'funcion.js', sucesion: 'sucesion.js', tangente: 'tangente.js', parametrica: 'parametrica.js', pendientes: 'pendientes.js', geometria: 'geometria.js', tabla: 'tabla.js', grafo: 'grafo.js', ordenar: 'ordenar.js', escena: 'escena.js'};
+    var ALIAS = {'function': 'funcion', sequence: 'sucesion', tangent: 'tangente', parametric: 'parametrica', polar: 'parametrica', slopefield: 'pendientes', slopes: 'pendientes', geometry: 'geometria', table: 'tabla', graph: 'grafo', sort: 'ordenar', sorting: 'ordenar', scene: 'escena'};
     var registradas = {}, esperando = {};
 
     // ── Los parámetros ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -217,7 +218,8 @@
         caja.append(lienzo, lee);
         div.append(caja);
         var ultimo = null, leer = null, raton = null;
-        var M = {izq: 44, der: 12, arr: 10, aba: 26};
+        var sinEjes = opciones.ejes === false;              // (sin ejes: ni rejilla, ni números, ni marco)
+        var M = sinEjes ? {izq: 4, der: 4, arr: 4, aba: 4} : {izq: 44, der: 12, arr: 10, aba: 26};
         function medida() {
             var ancho = Math.max(200, Math.round(caja.clientWidth || 480));
             return {ancho: ancho, alto: Math.round(ancho * (opciones.proporcion || 0.56))};
@@ -240,6 +242,13 @@
                 ancho: m.ancho, alto: m.alto, lim: lim, M: M
             };
             // la rejilla y los ejes, con sus números
+            if (sinEjes) {
+                g.save(); g.beginPath(); g.rect(M.izq, M.arr, W, H); g.clip();
+                pintar(g, a);
+                if (raton !== null && leer) { leer(g, a, raton); }
+                g.restore();
+                return;
+            }
             var bx = bonitos(lim.xmin, lim.xmax, Math.max(3, Math.round(W / 70))), by = bonitos(lim.ymin, lim.ymax, Math.max(3, Math.round(H / 45)));
             g.font = '11px system-ui, sans-serif';
             g.lineWidth = 1;
@@ -283,6 +292,8 @@
         }
         return {
             lienzo: lienzo, dibujar: dibujar, redibujar: redibujar,
+            // proporcion(): alto / ancho del área de dibujo (sin los márgenes de los ejes), para la escala igual
+            proporcion: function () { var m = medida(); return (m.alto - M.arr - M.aba) / (m.ancho - M.izq - M.der); },
             // lectura(f): f(g, a, px) pinta lo que está bajo el ratón y devuelve el texto de la lectura
             lectura: function (f) { leer = function (g, a, px) { lee.textContent = f(g, a, px) || ''; }; },
             color: function (i) { return color(i, div); }
@@ -399,11 +410,33 @@
         return String(html).replace(/\$\$([^$]+)\$\$/g, '\\[$1\\]').replace(/\$([^$\n]+?)\$/g, '\\($1\\)');
     }
     var porDibujar = [], temporizador = null;
+    // Un texto con fórmulas, en trozos: [texto, \(tex\), texto, …] (los pares, texto; los impares, fórmula)
+    function trozosTex(html) { return html.split(/(\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])/); }
     function escribir(el, html) {
         html = conTex(html);
         if (el.getAttribute('data-html') === html) { return; }
+        // Si solo cambia el TEXTO de alrededor de las fórmulas (un número que se mueve al animar: «θ = 2,4»), se cambia
+        // solo ese texto: las fórmulas, ya dibujadas, se quedan (rehacerlas en cada fotograma no las dejaría dibujarse)
+        var antes = el.getAttribute('data-html'), nuevos = trozosTex(html);
+        if (antes !== null && el.hasAttribute('data-trozos') && nuevos.length > 1 &&
+            nuevos.every(function (s, i) { return i % 2 || !/[<>]/.test(s); })) {
+            var viejos = trozosTex(antes), hijos = el.children;
+            if (viejos.length === nuevos.length && hijos.length === nuevos.length &&
+                nuevos.every(function (s, i) { return i % 2 === 0 || s === viejos[i]; })) {
+                nuevos.forEach(function (s, i) { if (i % 2 === 0 && s !== viejos[i]) { hijos[i].innerHTML = s; } });
+                el.setAttribute('data-html', html);
+                return;
+            }
+        }
         if (el.hasAttribute('data-tex') && window.MathJax && MathJax.typesetClear) { try { MathJax.typesetClear([el]); } catch (e) { } }
-        el.innerHTML = html;
+        if (nuevos.length > 1 && nuevos.every(function (s, i) { return i % 2 || !/[<>]/.test(s); })) {
+            // (en trozos, cada uno en su span, para poder cambiar luego solo el texto)
+            el.innerHTML = nuevos.map(function (s) { return '<span>' + s + '</span>'; }).join('');
+            el.setAttribute('data-trozos', '');
+        } else {
+            el.innerHTML = html;
+            el.removeAttribute('data-trozos');
+        }
         el.setAttribute('data-html', html);
         if (/\\\(|\\\[/.test(html)) {
             el.setAttribute('data-tex', '');
@@ -458,6 +491,50 @@
         };
     }
 
+    // ANIMAR un deslizador (animar=t; en inglés, animate): un botón ▶ junto a él lo mueve solo, de su mínimo a su máximo
+    // en `duracion` segundos (5 si no se dice) y vuelta a empezar (bucle=no: se para al final). Empieza PARADA (así se
+    // imprime y se comprueba); se para al tocar el deslizador o al salir la pieza de la vista.
+    function animacion(div, p, deslizadores) {
+        var pa = p.animar || p.animate;
+        if (!pa) { return; }
+        var nombre = pa.texto, k = deslizadores.indexOf(nombre);
+        if (k < 0) { throw new Error(t('Para animar «{nombre}», tiene que ser un deslizador (un rango, {nombre}=mín..máx)', {nombre: nombre})); }
+        var etiqueta = div.querySelectorAll('.pieza-controles .pieza-control')[k], e = etiqueta.querySelector('input');
+        var pd = p.duracion || p.duration, pb = p.bucle || p.loop;
+        var duracion = pd && pd.numero > 0 ? pd.numero : 5, bucle = !(pb && /^(no|false|0)$/i.test(pb.texto));
+        var r = p[nombre].rango, boton = document.createElement('button'), andando = false, pos = 0, antes = 0;
+        boton.type = 'button'; boton.className = 'pieza-boton pieza-animar';
+        var rotulo = function () { boton.textContent = andando ? '⏸' : '▶'; boton.title = andando ? t('Parar') : t('Animar'); };
+        rotulo();
+        etiqueta.insertBefore(boton, etiqueta.firstChild);
+        function paso(ahora) {
+            if (!andando) { return; }
+            pos += (r.max - r.min) * Math.min(0.1, (ahora - antes) / 1000) / duracion;
+            antes = ahora;
+            if (pos > r.max) {
+                if (bucle) { pos = r.min; } else { pos = r.max; andando = false; rotulo(); }
+            }
+            e.value = pos;
+            e.dispatchEvent(new Event('input'));
+            requestAnimationFrame(paso);
+        }
+        function parar() { andando = false; rotulo(); }
+        boton.addEventListener('click', function () {
+            andando = !andando; rotulo();
+            if (andando) {
+                pos = Number(e.value);
+                if (pos >= r.max - r.paso / 2) { pos = r.min; }
+                antes = performance.now();
+                requestAnimationFrame(paso);
+            }
+        });
+        e.addEventListener('pointerdown', parar);
+        e.addEventListener('keydown', parar);
+        if (window.IntersectionObserver) {
+            new IntersectionObserver(function (es) { if (!es[0].isIntersecting) { parar(); } }).observe(div);
+        }
+    }
+
     function crear(nombre, def) {
         registrar(nombre, function (div, pLinea) {
             var p = parametros(def.parametros || '');
@@ -490,7 +567,11 @@
                 lado.className = 'pieza-lado';
                 div.append(lado);
             }
-            var grafica_ = grafica(lado, {proporcion: def.proporcion});
+            var dato_ = function (a, b) { return p[a] || p[b]; };
+            var pe = dato_('ejes', 'axes'), pesc = dato_('escala', 'scale');
+            var ejes = pe ? !/^(no|false|0|sin|none)$/i.test(pe.texto) : def.ejes !== false;
+            var igual = pesc ? /^(igual|equal|1)$/i.test(pesc.texto) : !!def.igualEscala;
+            var grafica_ = grafica(lado, {proporcion: def.proporcion, ejes: ejes});
             if (def.tabla) {
                 cajaTabla = document.createElement('div');
                 cajaTabla.className = 'pieza-tabla-lado';
@@ -509,6 +590,7 @@
             }
             if (cajaTabla && window.ResizeObserver) { new ResizeObserver(function () { ajustarTabla(); }).observe(lado); }
             var valores = controles(div, p, deslizadores, dibujar), lim = null;
+            animacion(div, p, deslizadores);
             function color_(i) { return typeof i === 'number' ? grafica_.color(i) : (i || grafica_.color(0)); }
             function alto(d) {
                 if (yFijo) { return {min: yFijo.min, max: yFijo.max}; }
@@ -526,16 +608,15 @@
             }
             function dibujar() {
                 Object.keys(valores).forEach(function (k) { v[k] = valores[k]; });
-                var d = {v: v, f: f, formula: textos, xmin: tramoX.min, xmax: tramoX.max, color: color_, formato: function (x) {
+                var d = {v: v, p: p, f: f, formula: textos, xmin: tramoX.min, xmax: tramoX.max, color: color_, formato: function (x) {
                     return formato(x, Math.abs(x) >= 100 || Number.isInteger(x) ? 1 : 0.001).replace(/([.,]\d*?)0+$/, '$1').replace(/[.,]$/, ''); },
                          bonita: bonita};
                 var a = alto(d), nuevo = {xmin: tramoX.min, xmax: tramoX.max, ymin: a.min, ymax: a.max};
                 // (el alto automático solo crece, para que la gráfica no baile al mover un deslizador)
                 if (lim && !yFijo && !def.alto) { nuevo.ymin = Math.min(nuevo.ymin, lim.ymin); nuevo.ymax = Math.max(nuevo.ymax, lim.ymax); }
                 lim = nuevo;
-                if (def.igualEscala) {
-                    // (el área de dibujo es algo menos alta que el lienzo: sus márgenes; aproximado, basta)
-                    var prop = (def.proporcion || 0.56) * 0.92;
+                if (igual) {
+                    var prop = grafica_.proporcion();          // (la del área de dibujo, sin los márgenes de los ejes)
                     var ancho = lim.xmax - lim.xmin, altoV = lim.ymax - lim.ymin, centro = (lim.ymin + lim.ymax) / 2;
                     if (altoV < ancho * prop) { lim.ymin = centro - ancho * prop / 2; lim.ymax = centro + ancho * prop / 2; }
                     else { var cx = (lim.xmin + lim.xmax) / 2; lim.xmin = cx - altoV / prop / 2; lim.xmax = cx + altoV / prop / 2; }

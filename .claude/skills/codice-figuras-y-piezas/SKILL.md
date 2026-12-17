@@ -1,6 +1,6 @@
 ---
 name: codice-figuras-y-piezas
-description: Poner en un capítulo o una presentación de un códice una figura con la que el lector juega o que se mueve: las PIEZAS INTERACTIVAS (:::pieza funcion, sucesion, tangente, parametrica/polar, pendientes, geometria, tabla, grafo con sus algoritmos paso a paso, ordenar), los bloques de JavaScript con lienzo vivo (animaciones, controles, three.js), las figuras de Julia (estáticas o interactivas con plotly), las páginas incrustadas y las figuras fijas reproducibles. Úsala para elegir cuál conviene, escribirla bien a la primera y comprobarla.
+description: Poner en un capítulo o una presentación de un códice una figura con la que el lector juega o que se mueve: las PIEZAS INTERACTIVAS (:::pieza funcion, sucesion, tangente, parametrica/polar, pendientes, geometria, tabla, grafo con sus algoritmos paso a paso, ordenar, escena: una figura descrita en la línea que se mueve sola con animar=t), los bloques de JavaScript con lienzo vivo (animaciones, controles, three.js), las figuras de Julia (estáticas o interactivas con plotly), las páginas incrustadas y las figuras fijas reproducibles. Úsala para elegir cuál conviene, escribirla bien a la primera y comprobarla.
 ---
 
 # Figuras, animaciones y piezas en un códice
@@ -17,6 +17,7 @@ las enseña en vivo.
 | Que el lector mueva un parámetro y vea el efecto (familias de funciones, una sucesión y su límite, la tangente, una curva, una ecuación diferencial, una construcción geométrica) | una **pieza** (una línea, sin código; sin servidor; se imprime con sus valores iniciales) |
 | Un grafo que se explora o se cambia; un algoritmo sobre él paso a paso (recorridos, Dijkstra, Prim, Kruskal) | `:::pieza grafo` (con `algoritmo=`) |
 | Un algoritmo de ordenación paso a paso | `:::pieza ordenar` |
+| Unos objetos (puntos, segmentos, vectores, circunferencias, polígonos, curvas, textos) que dependen de deslizadores o se MUEVEN SOLOS (una rueda que gira, un punto que recorre una curva y deja su rastro) | `:::pieza escena` (con `animar=t`), antes que un bloque de JS |
 | Una tabla larga que se ordena y en la que se busca | `:::pieza tabla` |
 | Una figura que calcula el CÓDIGO DEL CÓDICE (sus librerías de Julia) | un bloque `~~~~ Julia live` que dibuja con Plots (su resultado se guarda) |
 | Una figura 3D o muy densa que se gira y se acerca | `~~~~ Julia live interactivo` (plotly; pesa: solo si hace falta) |
@@ -63,15 +64,22 @@ Las piezas del sistema (todos los parámetros, en la cabecera de `md/piezas/<pie
   sin pesos, cada arista pesa 1; los vecinos, por orden de nombre).
 - `ordenar`: `datos="5 2 8 1 9" algoritmo=burbuja|insercion|seleccion|mezcla|rapida` (o `n=12`: números
   desordenados, con «🔀 Otros datos»); hasta 60.
+- `escena`: `t=0..2pi animar=t O="punto(0, 0)" P="punto(cos(t), sin(t), rastro)" r="segmento(O, P)"` — cada objeto, un
+  parámetro con su construcción, dibujados en orden: `punto(x, y)` (luego `P.x`, `P.y` en las fórmulas),
+  `segmento(A, B)`, `flecha`, `recta`, `circulo(C, r)`, `poligono(A, B, C…)`, `grafica(fórmula de x)`,
+  `curva(fx, fy, s, desde, hasta)`, `texto(A, 'P = ({P.x}, {P.y})')`; un punto, por su nombre o un par `(P.x, 0)`;
+  opciones `color=1 ancho=3 discontinua relleno=2 nombre rastro`. La pieza: `x=`, `y=` (misma escala; `escala=libre`),
+  `ejes=no`, `leyenda="$\theta$ = {t}; …"`. `animar=t` pone ▶ junto al deslizador `t` (`duracion=5`, `bucle=no`;
+  empieza parada: lo impreso es el valor inicial). Una escena antes que una pieza propia o un lienzo de JS.
 
 Una pieza que el sistema no tiene, PROPIA del códice: sigue `md/piezas/GUIA.md` (corta; la misma que usa un modelo
 de lenguaje para proponerlas con la tarea «Proponer una pieza interactiva», `herramientas/piezas/proponer_pieza.jl`,
 cuyas propuestas el autor revisa, vivas, en la bandeja; si la pieza la escribes tú, no hace falta pasar por ella). Lo normal es `libroPiezas.crear('nombre', {parametros, formulas, dibujar, leyenda})`
 en `md/libro/piezas/<nombre>.js` (añadido a `[web] scripts` de `libro.toml`): la librería pone ejes, deslizadores,
 alto y leyenda, y la pieza solo dibuja con sus lápices (`d.curva`, `d.punto`, `d.segmento`, `d.flecha`,
-`d.poligono`, `d.texto`). Con `tabla(d)` lleva al lado una tabla de valores (`{columnas, filas, marcada}`), y en la
+`d.poligono`, `d.texto`). Valen en ella `animar=n`, `ejes=no` y `escala=igual|libre` en la línea. Con `tabla(d)` lleva al lado una tabla de valores (`{columnas, filas, marcada}`), y en la
 leyenda y la tabla valen fórmulas TeX entre `$…$` (con la barra doble en las cadenas de JavaScript). Para empezar, copia `md/piezas/plantilla.js` (la regla del trapecio, comentada). Si
-necesita más (arrastrar, pasos, un lienzo sin ejes), `libroPiezas.registrar` con la API completa (cabecera de
+necesita más (arrastrar, pasos), `libroPiezas.registrar` con la API completa (cabecera de
 `md/piezas.js`). Si serviría a cualquier códice, propónsela al autor para el sistema: se hace en su repositorio, no
 aquí.
 
@@ -114,7 +122,7 @@ queda como cartel y al imprimir). Opciones: `md/incrustados.js`.
 0. `julia --project=Julia/Servidor herramientas/piezas/comprobar_piezas.jl` (todas las piezas del códice; o
    `--linea=':::pieza …'`, y `--codigo=md/libro/piezas/x.js` para una propia, que revisa además su código;
    `--capturas=carpeta` deja una imagen de cada una para mirarla): monta cada pieza en Chrome sin ventana y dice si
-   no se monta, si da errores (con qué deslizador), si no dibuja nada, si un deslizador no hace nada o tarda.
+   no se monta, si da errores (con qué deslizador), si no dibuja nada, si un deslizador no hace nada o tarda, si al animarla (▶) no cambia.
 1. Abrir la página (el capítulo, o la diapositiva) y mirar que la pieza se dibuja sin aviso rojo, que sus deslizadores
    hacen lo esperado y que los valores iniciales cuentan ya algo (es lo que se imprime y lo que ve quien no toca).
    Si tienes forma de abrirla tú en un navegador, hazlo; si no, dile al autor exactamente qué mirar.

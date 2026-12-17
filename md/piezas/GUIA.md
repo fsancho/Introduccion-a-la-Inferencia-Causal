@@ -24,9 +24,25 @@ que se quiere mostrar se hace con una de estas, eligiendo sus parámetros:
 | `tabla` | una tabla que se ordena y en la que se busca | `:::pieza tabla` (en la línea antes de la tabla) o `datos="x.csv"` |
 | `grafo` | un grafo que se edita; un algoritmo sobre él, paso a paso | `:::pieza grafo nodos="S A B" aristas="S-A:2 A-B:1 S-B:4" algoritmo=dijkstra desde=S` |
 | `ordenar` | un algoritmo de ordenación, paso a paso | `:::pieza ordenar datos="5 2 8 1 9" algoritmo=rapida` |
+| `escena` | una figura descrita en la línea (puntos, segmentos, circunferencias, curvas, textos) que se mueve con sus deslizadores o SOLA (`animar=t`) | `:::pieza escena t=0..2pi animar=t O="punto(0, 0)" P="punto(cos(t), sin(t), rastro)" r="segmento(O, P)"` |
 
 Todos los parámetros de cada una, en la cabecera de su fichero, `md/piezas/<pieza>.js`. En un códice en inglés,
 `:::widget` y los nombres en inglés que dice cada fichero.
+
+**La escena** es lo primero que hay que mirar antes de escribir código: casi todo lo que sería una pieza propia «que
+dibuja unas cosas cuyas coordenadas dependen de los deslizadores» cabe en una línea. Cada objeto es un parámetro con su
+nombre y su construcción entre comillas, y se dibujan en el orden de la línea: `punto(x, y)` (sus coordenadas, `P.x` y
+`P.y`, valen en las fórmulas que siguen), `segmento(A, B)`, `flecha(A, B)`, `recta(A, B)`, `circulo(C, r)`,
+`poligono(A, B, C…)`, `grafica(fórmula de x)`, `curva(fx, fy, s, desde, hasta)` y `texto(A, 'P = ({P.x}, {P.y})')`; un
+punto se da por su nombre o como un par, `(P.x, 0)`. Al final de cada construcción, sus opciones: `color=1`, `ancho=3`,
+`discontinua`, `relleno=2`, `nombre` (un punto con su nombre al lado) y `rastro` (un punto que deja su camino al
+moverse). La pieza: `x=` e `y=` (lo que se ve, a la misma escala salvo `escala=libre`), `ejes=no`,
+`leyenda="$\theta$ = {t}; otra línea"` y, para que se mueva sola, `animar=t` (un botón ▶ junto al deslizador `t`;
+`duracion=5`, en segundos; `bucle=no`). Ejemplo, la cicloide:
+
+    :::pieza escena t=0..4pi animar=t duracion=8 x=-1..14 y=-1..3 C="punto(t, 1)" P="punto(t - sin(t), 1 - cos(t), rastro, color=1)" rueda="circulo(C, 1)" radio="segmento(C, P)"
+
+`animar=`, `ejes=no` y `escala=igual|libre` valen también en cualquier pieza hecha con `crear` (§3).
 
 ## 2. La línea de una pieza
 
@@ -63,7 +79,9 @@ libroPiezas.crear('nombre', {
 ```
 
 Y en el capítulo: `:::pieza nombre` (con lo de `parametros`) o `:::pieza nombre f="sin(x)" n=1..50` (lo que se
-escribe en la línea MANDA sobre `parametros`).
+escribe en la línea MANDA sobre `parametros`). En la línea (o en `parametros`) valen además, en cualquier pieza:
+`animar=n` (el deslizador `n` se mueve solo al pulsar ▶; `duracion=5` segundos, `bucle=no`), `ejes=no` (sin ejes ni
+rejilla) y `escala=igual|libre` (manda sobre `igualEscala`).
 
 La librería pone los ejes con sus números, un deslizador por cada rango (salvo `x` e `y`), el alto, la leyenda, la
 tabla y los avisos de error; y vuelve a llamar a `dibujar`, `leyenda` y `tabla` cada vez que el lector mueve un
@@ -224,7 +242,7 @@ En el capítulo: `:::pieza riemann` (o con otra función: `:::pieza riemann f="s
 
 Revisa el código (solo lo de esta guía; un nombre libre) y la monta en Chrome sin ventana: dice si no se monta, si
 da errores (y con qué deslizador en qué extremo), si no dibuja nada más que los ejes, si un deslizador no cambia nada
-o tarda; con `--capturas=carpeta`, una imagen. Sin opciones, comprueba todas las piezas de las páginas del códice
+o tarda, si al animarla (▶) no cambia el dibujo; con `--capturas=carpeta`, una imagen. Sin opciones, comprueba todas las piezas de las páginas del códice
 (tarea «Comprobar las piezas interactivas» del panel).
 
 ## 7. Errores frecuentes
@@ -240,7 +258,7 @@ o tarda; con `--capturas=carpeta`, una imagen. Sin opciones, comprueba todas las
 
 ## 8. Más allá
 
-Para una pieza con algo que `crear` no da (arrastrar puntos con el ratón, pasos de un algoritmo, un lienzo sin ejes),
+Para una pieza con algo que `crear` no da (arrastrar puntos con el ratón, pasos de un algoritmo),
 `libroPiezas.registrar(nombre, function (div, p, L) { … })` con la librería completa (`L.grafica`, `L.controles`,
 `L.pasos`…: la cabecera de `md/piezas.js`), y como modelo, una pieza del sistema parecida (`md/piezas/tangente.js`,
 `md/piezas/ordenar.js`). Si la pieza serviría a cualquier códice, mejor proponerla para el sistema.
