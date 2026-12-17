@@ -141,7 +141,7 @@
         function leer(ruta) {
             try {
                 var x = new XMLHttpRequest();
-                x.open('GET', new URL(ruta, location.href).href, false);
+                x.open('GET', new URL(ruta, document.baseURI).href, false);
                 x.send();
                 return x.status === 200 || (x.status === 0 && x.responseText) ? x.responseText : null;
             } catch (err) { return null; }

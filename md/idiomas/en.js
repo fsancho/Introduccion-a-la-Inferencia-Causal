@@ -807,6 +807,7 @@
 "▶ Animar": "▶ Animate",
 "Paso {k} de {n}": "Step {k} of {n}",
 "⏸ Parar": "⏸ Stop",
+"La pieza «{pieza}» necesita la fórmula {nombre}=\"…\"": "The widget «{pieza}» needs the formula {nombre}=\"…\"",
 "No hay ninguna pieza «{nombre}». Las del sistema: {lista}.": "There is no widget «{nombre}». The system ones: {lista}.",
 "No se ha podido cargar la pieza «{nombre}».": "The widget «{nombre}» could not be loaded.",
 "La pieza «{pieza}» necesita al menos una función entre comillas, como {ejemplo}": "The widget «{pieza}» needs at least one function in quotes, such as {ejemplo}",

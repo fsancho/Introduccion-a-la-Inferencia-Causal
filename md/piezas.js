@@ -35,6 +35,8 @@
    L.controles(div, p, nombres, alCambiar) (los deslizadores), L.grafica(div, opciones) (unos ejes con su lienzo),
    L.aviso(div, texto), L.leyenda(div, [[color, html], …]), L.bonita(fórmula) (en HTML, para leerla), L.pasos(div,
    mostrar) (un reproductor de pasos, para contar un algoritmo) y L.t (los textos en el idioma del códice).
+   Para una pieza SENCILLA (unos parámetros y un dibujo), mejor libroPiezas.crear(nombre, {parametros, formulas,
+   dibujar, leyenda}): pone los ejes, los deslizadores, el alto y la leyenda (md/piezas/GUIA.md y md/piezas/plantilla.js).
    Estilos: md/piezas.css.
    ===================================================================== */
 (function () {
@@ -370,7 +372,139 @@
         return {total: function (m) { parar(); n = Math.max(1, m); ir(0); }, ir: ir, paso: function () { return k; }, parar: parar};
     }
 
-    var L = {registrar: registrar, formula: formula, controles: controles, grafica: grafica, aviso: aviso, leyenda: leyenda, bonita: bonita,
+    // ── CREAR una pieza sencilla (md/piezas/GUIA.md, md/piezas/plantilla.js): quien la escribe (un autor, un modelo de
+    // lenguaje) solo dice sus parámetros por omisión, sus fórmulas y cómo se dibuja; esto pone los ejes, los
+    // deslizadores, el alto, la leyenda y los avisos.
+    //   libroPiezas.crear('nombre', {
+    //       parametros: 'f="x^2" n=1..20@4 a=0 x=-1..3',   // por omisión, con la sintaxis de la línea :::pieza (manda la línea)
+    //       formulas: {f: ['x']},                          // cada fórmula y sus variables (además de los deslizadores)
+    //       igualEscala: false,                            // (true: los dos ejes a la misma escala)
+    //       alto: function (d) { return {min, max}; },     // (si no: el rango y= de la línea, o el que ocupan las fórmulas de x)
+    //       dibujar: function (d) { … },                   // con los lápices de d (abajo)
+    //       leyenda: function (d) { return [[0, 'texto'], …]; }   // (opcional; se rehace al mover un deslizador)
+    //   });
+    // d: d.v (los valores: deslizadores y constantes), d.f.f(x) (cada fórmula, con sus variables en orden), d.formula.f
+    // (su texto), d.xmin d.xmax d.ymin d.ymax, d.color(i), d.formato(número), d.bonita(texto); los LÁPICES, en
+    // coordenadas de la gráfica: d.curva(fn, desde, hasta, color), d.punto(x, y, color), d.segmento(x1, y1, x2, y2, color,
+    // {discontinua, ancho}), d.flecha(x1, y1, x2, y2, color), d.poligono([[x, y], …], relleno, borde), d.texto(x, y,
+    // texto, color); y d.g y d.ej para dibujar a mano (el contexto 2D y el paso a píxeles: ej.x(v), ej.y(v)).
+    function crear(nombre, def) {
+        registrar(nombre, function (div, pLinea) {
+            var p = parametros(def.parametros || '');
+            Object.keys(pLinea).forEach(function (k) { p[k] = pLinea[k]; });       // (manda la línea)
+            var vars = def.formulas || {};
+            Object.keys(vars).forEach(function (k) {
+                if (!p[k] || !p[k].comillas) {
+                    throw new Error(t('La pieza «{pieza}» necesita la fórmula {nombre}="…"', {pieza: nombre, nombre: k}));
+                }
+            });
+            var tramoX = p.x && p.x.rango ? p.x.rango : {min: -5, max: 5}, yFijo = p.y && p.y.rango ? p.y.rango : null;
+            var deslizadores = Object.keys(p).filter(function (k) { return p[k].rango && k !== 'x' && k !== 'y'; });
+            var constantes = Object.keys(p).filter(function (k) { return p[k].numero !== undefined; });
+            var v = {};
+            constantes.forEach(function (k) { v[k] = p[k].numero; });
+            var f = {}, textos = {};
+            Object.keys(vars).forEach(function (k) {
+                var propias = vars[k], fn = formula(p[k].texto, propias.concat(deslizadores, constantes));
+                textos[k] = p[k].texto;
+                f[k] = function () {
+                    var a = Object.assign({}, v);
+                    for (var i = 0; i < propias.length; i++) { a[propias[i]] = arguments[i]; }
+                    return fn(a);
+                };
+            });
+            var grafica_ = grafica(div, {proporcion: def.proporcion});
+            var cajaLeyenda = def.leyenda ? leyenda(div, []) : null;
+            var valores = controles(div, p, deslizadores, dibujar), lim = null;
+            function color_(i) { return typeof i === 'number' ? grafica_.color(i) : (i || grafica_.color(0)); }
+            function alto(d) {
+                if (yFijo) { return {min: yFijo.min, max: yFijo.max}; }
+                if (def.alto) { return def.alto(d); }
+                var ys = [];
+                Object.keys(vars).forEach(function (k) {
+                    if (vars[k].length !== 1) { return; }
+                    for (var i = 0; i <= 200; i++) { var y = f[k](tramoX.min + (tramoX.max - tramoX.min) * i / 200); if (isFinite(y)) { ys.push(y); } }
+                });
+                if (!ys.length) { return {min: -1, max: 1}; }
+                ys.sort(function (a, b) { return a - b; });
+                var lo = Math.min(0, ys[Math.floor(ys.length * 0.02)]), hi = Math.max(0, ys[Math.ceil(ys.length * 0.98) - 1]);
+                if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+                return {min: lo - (hi - lo) * 0.08, max: hi + (hi - lo) * 0.08};
+            }
+            function dibujar() {
+                Object.keys(valores).forEach(function (k) { v[k] = valores[k]; });
+                var d = {v: v, f: f, formula: textos, xmin: tramoX.min, xmax: tramoX.max, color: color_, formato: function (x) {
+                    return formato(x, Math.abs(x) >= 100 || Number.isInteger(x) ? 1 : 0.001).replace(/([.,]\d*?)0+$/, '$1').replace(/[.,]$/, ''); },
+                         bonita: bonita};
+                var a = alto(d), nuevo = {xmin: tramoX.min, xmax: tramoX.max, ymin: a.min, ymax: a.max};
+                // (el alto automático solo crece, para que la gráfica no baile al mover un deslizador)
+                if (lim && !yFijo && !def.alto) { nuevo.ymin = Math.min(nuevo.ymin, lim.ymin); nuevo.ymax = Math.max(nuevo.ymax, lim.ymax); }
+                lim = nuevo;
+                if (def.igualEscala) {
+                    // (el área de dibujo es algo menos alta que el lienzo: sus márgenes; aproximado, basta)
+                    var prop = (def.proporcion || 0.56) * 0.92;
+                    var ancho = lim.xmax - lim.xmin, altoV = lim.ymax - lim.ymin, centro = (lim.ymin + lim.ymax) / 2;
+                    if (altoV < ancho * prop) { lim.ymin = centro - ancho * prop / 2; lim.ymax = centro + ancho * prop / 2; }
+                    else { var cx = (lim.xmin + lim.xmax) / 2; lim.xmin = cx - altoV / prop / 2; lim.xmax = cx + altoV / prop / 2; }
+                }
+                d.ymin = lim.ymin; d.ymax = lim.ymax; d.xmin = lim.xmin; d.xmax = lim.xmax;
+                grafica_.dibujar(lim, function (g, ej) {
+                    d.g = g; d.ej = ej;
+                    var trazo = function (c, op) { g.strokeStyle = color_(c); g.lineWidth = (op && op.ancho) || 2; g.setLineDash(op && op.discontinua ? [6, 4] : []); };
+                    d.curva = function (fn, desde, hasta, c, op) {
+                        desde = desde === undefined ? lim.xmin : desde; hasta = hasta === undefined ? lim.xmax : hasta;
+                        trazo(c, op); g.beginPath();
+                        var n = Math.max(2, Math.round(Math.abs(ej.x(hasta) - ej.x(desde)))), antes = null;
+                        for (var i = 0; i <= n; i++) {
+                            var x = desde + (hasta - desde) * i / n, y = fn(x), py = ej.y(y);
+                            if (!isFinite(y) || Math.abs(py) > 1e5 || (antes !== null && Math.abs(py - antes) > ej.alto * 1.5)) { antes = null; continue; }
+                            if (antes === null) { g.moveTo(ej.x(x), py); } else { g.lineTo(ej.x(x), py); }
+                            antes = py;
+                        }
+                        g.stroke(); g.setLineDash([]);
+                    };
+                    d.segmento = function (x1, y1, x2, y2, c, op) {
+                        trazo(c, op); g.beginPath(); g.moveTo(ej.x(x1), ej.y(y1)); g.lineTo(ej.x(x2), ej.y(y2)); g.stroke(); g.setLineDash([]);
+                    };
+                    d.flecha = function (x1, y1, x2, y2, c, op) {
+                        d.segmento(x1, y1, x2, y2, c, op);
+                        var px = ej.x(x2), py = ej.y(y2), ang = Math.atan2(py - ej.y(y1), px - ej.x(x1));
+                        g.fillStyle = color_(c); g.beginPath(); g.moveTo(px, py);
+                        g.lineTo(px - 11 * Math.cos(ang - 0.4), py - 11 * Math.sin(ang - 0.4));
+                        g.lineTo(px - 11 * Math.cos(ang + 0.4), py - 11 * Math.sin(ang + 0.4));
+                        g.closePath(); g.fill();
+                    };
+                    d.punto = function (x, y, c, radio) {
+                        g.fillStyle = color_(c); g.beginPath(); g.arc(ej.x(x), ej.y(y), radio || 4.5, 0, 2 * Math.PI); g.fill();
+                    };
+                    d.poligono = function (puntos, relleno, borde) {
+                        if (!puntos.length) { return; }
+                        g.beginPath();
+                        puntos.forEach(function (q, i) { if (i) { g.lineTo(ej.x(q[0]), ej.y(q[1])); } else { g.moveTo(ej.x(q[0]), ej.y(q[1])); } });
+                        g.closePath();
+                        if (relleno !== null && relleno !== false) { g.globalAlpha = 0.22; g.fillStyle = color_(relleno); g.fill(); g.globalAlpha = 1; }
+                        if (borde !== undefined && borde !== null && borde !== false) { trazo(borde, {ancho: 1.5}); g.stroke(); }
+                    };
+                    d.texto = function (x, y, s, c) {
+                        g.fillStyle = color_(c === undefined ? '#333' : c); g.font = '13px system-ui, sans-serif';
+                        g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText(String(s), ej.x(x) + 5, ej.y(y) - 4);
+                    };
+                    def.dibujar(d);
+                });
+                if (cajaLeyenda) {
+                    cajaLeyenda.innerHTML = '';
+                    (def.leyenda(d) || []).forEach(function (x) {
+                        var s = document.createElement('span'), m = document.createElement('span'), e = document.createElement('span');
+                        m.className = 'pieza-muestra'; m.style.background = color_(x[0]); e.innerHTML = x[1];
+                        s.append(m, e); cajaLeyenda.append(s);
+                    });
+                }
+            }
+            dibujar();
+        });
+    }
+
+    var L = {registrar: registrar, crear: crear, formula: formula, controles: controles, grafica: grafica, aviso: aviso, leyenda: leyenda, bonita: bonita,
              formato: formato, parametros: parametros, pasos: pasos, t: t};
     window.libroPiezas = L;
 
