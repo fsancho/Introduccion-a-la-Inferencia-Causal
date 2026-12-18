@@ -6,7 +6,10 @@ guardar_resultados.jl — precalcula la salida de los bloques ejecutables de una
 (desde la raíz del libro, con su entorno: hace falta Plots, no el servidor.)
 
 Ejecuta, en orden y en una sesión nueva, todos los bloques `~~~~Julia live`
-de cada página (los de otros lenguajes se apuntan sin resultado), y escribe junto a ella sus resultados (texto y figuras):
+de cada página y, si el códice tiene Python y el ordenador uv, también los `~~~~ Python live` (con el núcleo de
+Python del servidor, src/python.jl: con todos sus paquetes, también los que no hay en el navegador; con lo que
+compartan los bloques de Julia, y su julia(…), en la sesión de Julia de la página). Los de otros lenguajes se apuntan
+sin resultado. Escribe junto a la página sus resultados (texto y figuras):
 index.html → index.salidas.js. Publícalo con la página: un alumno que no tenga el
 servidor arrancado verá esas salidas bajo cada bloque (md/ejecutable.js las carga).
 
@@ -31,9 +34,38 @@ include(joinpath(@__DIR__, "src", "bloques.jl"))
 using .Bloques
 include(joinpath(@__DIR__, "src", "ejercicios.jl"))
 using .Ejercicios
-const EJECUTA = ("julia",)
+include(joinpath(@__DIR__, "src", "python.jl"))
+using .NucleoPython
+# Python, con el núcleo del servidor, si el códice lo tiene y hay uv (si no, sus bloques se quedan sin resultado: el
+# navegador del lector los ejecuta con Pyodide)
+const CON_PYTHON = first(NucleoPython.disponible(configuracion_libro(RAIZ)))
+const EJECUTA = CON_PYTHON ? ("julia", "python") : ("julia",)
 # (los que se ejecutan EN EL NAVEGADOR del lector, también sin servidor: no necesitan resultado guardado)
 const EN_EL_NAVEGADOR = ("javascript", "python")
+const NUCLEO = Ref{Any}(nothing)
+
+"El núcleo de Python (se lanza la primera vez que hace falta; la primera de todas, uv instala los paquetes)."
+function nucleo()
+    if NUCLEO[] === nothing || !NucleoPython.listo(NUCLEO[])
+        println("  (preparando Python con uv: la primera vez descarga Python y los paquetes del códice)")
+        NUCLEO[] = NucleoPython.lanzar(configuracion_libro(RAIZ))
+        NucleoPython.esperar(NUCLEO[], 1800) || error("no se ha podido arrancar Python con uv: " * NUCLEO[].fallo)
+    end
+    return NUCLEO[]
+end
+
+"Un bloque de Python en la sesión `id` (con lo compartido hasta ahí; su julia(…), en la sesión de Julia `id`)."
+function ejecutar_python(id, codigo, carpeta_py, carpeta; consola, compartido)
+    julia(c, variables) = (r = Ejecutor.ejecutar(id, c, carpeta; datos = true, variables);
+                           Dict("datos" => get(r, "datos", nothing), "salida" => r["salida"], "error" => r["error"]))
+    r = NucleoPython.ejecutar(nucleo(), id, codigo, carpeta_py; consola, compartido, limite = 300.0, julia)
+    if r isa Symbol
+        NucleoPython.matar(NUCLEO[]); NUCLEO[] = nothing
+        return Dict{String, Any}("salida" => "", "valor" => nothing, "figuras" => [], "segundos" => 0,
+                                 "error" => r === :tiempo ? "tiempo agotado (300 s)" : "Python se ha cerrado")
+    end
+    return r
+end
 
 """La carpeta de prácticas de la página (opción libroLive = {folder: '…'}), o la de las librerías (libro.toml)."""
 function carpeta_de(texto)
@@ -83,6 +115,10 @@ function guardar(pagina)
     carpeta = carpeta_de(texto)
     id = "guardar:" * abspath(pagina)
     Ejecutor.reiniciar(id)
+    CON_PYTHON && any(b -> b.lenguaje == "python", codigos) && NucleoPython.reiniciar(nucleo(), id)
+    carpeta_py = something(get(Dict(lenguajes_codigo(RAIZ)), "python", nothing), Dict("librerias" => "Python/Librerias"))["librerias"]
+    carpeta_py = normpath(joinpath(RAIZ, carpeta_py))
+    compartido = Dict{String, Any}()           # (lo que comparten los bloques, para los de Python que vienen detrás)
     resultados = Dict{String, Any}[]
     sin_ejecutor = String[]
     for (k, (; codigo, lenguaje, consola, interactivo, ejercicio, pruebas, solucion)) in enumerate(codigos)
@@ -100,7 +136,9 @@ function guardar(pagina)
             end
             continue
         end
-        r = Ejecutor.ejecutar(id, codigo, carpeta; consola, interactivo)
+        r = lenguaje == "python" ? ejecutar_python(id, codigo, carpeta_py, carpeta; consola, compartido) :
+                                   Ejecutor.ejecutar(id, codigo, carpeta; consola, interactivo)
+        r isa AbstractDict && get(r, "compartido", nothing) isa AbstractDict && merge!(compartido, r["compartido"])
         delete!(r, "sesion")
         push!(resultados, merge(Dict{String, Any}("codigo" => codigo, "resultado" => r), extra))
         estado = r["error"] === nothing ? "bien" : "ERROR: " * first(split(r["error"], '\n'))
@@ -109,7 +147,7 @@ function guardar(pagina)
             estado = "consola, $(length(r["consola"])) expresiones" *
                      (isempty(errores) ? "" : "; con error: " * join(errores, " | "))
         end
-        println("  bloque $k ($(r["segundos"]) s): $estado")
+        println("  bloque $k ($(lenguaje == "julia" ? "" : lenguaje * ", ")$(r["segundos"]) s): $estado")
     end
     salida = replace(pagina, r"\.html?$"i => "") * ".salidas.js"
     open(salida, "w") do io
@@ -132,19 +170,19 @@ con la solución en el sitio de cada ejercicio y sus pruebas detrás); de los de
 function comprobar_ejercicios(pagina, codigos, carpeta)
     any(b -> b.ejercicio, codigos) || return
     println("  Ejercicios:")
-    hay = any(b -> b.ejercicio && b.lenguaje in EJECUTA && !isempty(b.pruebas) && !isempty(b.solucion), codigos)
+    hay = any(b -> b.ejercicio && b.lenguaje == "julia" && !isempty(b.pruebas) && !isempty(b.solucion), codigos)
     id = "ejercicios:" * abspath(pagina)
     hay && Ejecutor.reiniciar(id)
     for (k, b) in enumerate(codigos)
         if !b.ejercicio
-            hay && b.lenguaje in EJECUTA && Ejecutor.ejecutar(id, b.codigo, carpeta; consola = b.consola, interactivo = b.interactivo)
+            hay && b.lenguaje == "julia" && Ejecutor.ejecutar(id, b.codigo, carpeta; consola = b.consola, interactivo = b.interactivo)
             continue
         end
         nombre = "    bloque $k (línea $(b.linea), $(b.lenguaje))"
         if isempty(b.pruebas)
             println(nombre, ": AVISO: ejercicio sin bloque de pruebas (`~~~~ ", b.lenguaje, " pruebas`, justo detrás)")
-            hay && b.lenguaje in EJECUTA && Ejecutor.ejecutar(id, b.codigo, carpeta)
-        elseif !(b.lenguaje in EJECUTA)
+            hay && b.lenguaje == "julia" && Ejecutor.ejecutar(id, b.codigo, carpeta)
+        elseif b.lenguaje != "julia"
             println(nombre, ": se comprueba en el navegador del lector (su solución no se comprueba aquí)")
         elseif isempty(b.solucion)
             println(nombre, ": sin solución (`~~~~ Julia solucion`): no se comprueba que sus pruebas sean correctas")
@@ -187,3 +225,4 @@ end
 Ejecutor.Idioma.cargar!(RAIZ)            # (los mensajes que se guardan, en el idioma del códice)
 Ejecutor.preparar()
 foreach(guardar, ARGS)
+NucleoPython.matar(NUCLEO[])

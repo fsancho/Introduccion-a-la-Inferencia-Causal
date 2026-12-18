@@ -54,10 +54,14 @@ librerias = "Julia/Librerias"
 practicas = "Julia/Practicas"
 proyectos = "Julia/Proyectos"
 
-# Python, el segundo lenguaje: sus bloques (~~~~ Python live) se ejecutan en el navegador del lector, con Pyodide.
+# Python, el segundo lenguaje: sus bloques (~~~~ Python live) los ejecuta el servidor del códice si el ordenador
+# tiene uv (con los paquetes de abajo, que instala uv la primera vez); si no, el navegador del lector, con Pyodide.
 # Todavía sin librerías propias
 [codigo.python]
 librerias = "Python/Librerias"
+paquetes = ["dowhy", "causal-learn", "numpy", "pandas", "networkx", "matplotlib"]
+# (los que el navegador no puede instalar: sin el servidor, sus páginas piden el servidor en vez de intentarlo)
+solo_servidor = ["dowhy"]
 
 [modelos]
 # el modelo de lenguaje de cada herramienta; vacío = el de tu llm.toml

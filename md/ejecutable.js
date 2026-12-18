@@ -15,7 +15,9 @@
    ~~~~ JS live): markdeep-plus.js lo deja en la clase lenguaje-… del bloque. Cada
    lenguaje tiene su ejecutor (EJECUTORES, abajo: Julia, en el servidor del códice;
    JavaScript y Python, en el propio navegador, md/ejecutor_javascript.js y
-   md/ejecutor_python.js, con Pyodide, también sin servidor y en la web publicada) y su sesión: los bloques de un lenguaje no ven lo de otro. Un
+   md/ejecutor_python.js, con Pyodide, también sin servidor y en la web publicada; Python, en el
+   servidor si este lo ejecuta —con uv: Julia/Servidor/src/python.jl—, con cualquier paquete) y su
+   sesión: los bloques de un lenguaje no ven lo de otro. Un
    bloque de un lenguaje sin ejecutor se ve con su código, su resultado guardado si
    lo hay y un aviso.
 
@@ -79,6 +81,29 @@
     // y la carpeta de las librerías de cada uno, donde se buscan los include/import de sus bloques
     var OTROS = (window.LIBRO && window.LIBRO.lenguajes) || null;
     var PRINCIPAL = OTROS ? Object.keys(OTROS)[0] : 'julia';
+    // Los MÓDULOS que solo funcionan con el servidor del códice ([codigo.<lenguaje>] solo_servidor de libro.toml, que
+    // aplicar.jl escribe en md/tema.js: p. ej. dowhy, que Pyodide no instala). Si un bloque de la página importa uno,
+    // ninguno de su lenguaje se ejecuta en el navegador (comparten la sesión): se ven sus resultados guardados y
+    // «Ejecutar» pide el servidor, en vez de cargar el ejecutor del navegador para fallar
+    var SOLO_SERVIDOR = (window.LIBRO && window.LIBRO.solo_servidor) || {};
+    var soloServidorAqui = {};                 // lenguaje → los de esos módulos que importa la página
+    function buscarSoloServidor() {
+        Object.keys(SOLO_SERVIDOR).forEach(function (l) {
+            var vistos = [];
+            SOLO_SERVIDOR[l].forEach(function (m) {
+                var e = m.replace(/[.]/g, '\\.');
+                var re = new RegExp('^[ \\t]*(?:from[ \\t]+' + e + '\\b|import[ \\t]+(?:[\\w.]+[ \\t]*,[ \\t]*)*' + e + '\\b)', 'm');
+                if (bloques.some(function (b) { return b.lenguaje === l && re.test(b.original); })) { vistos.push(m); }
+            });
+            if (vistos.length) { soloServidorAqui[l] = vistos; }
+        });
+    }
+    function soloConServidor(b) { return EJECUTORES[b.lenguaje] === 'navegador' && !!soloServidorAqui[b.lenguaje]; }
+    function notaSoloServidor(b, guardado) {
+        return notaSinServidor((guardado ? t('Resultado guardado. ') : '') +
+            t('Para ejecutarlo hace falta el servidor del códice, con Python (la página usa {modulos}, que no funciona en el navegador): ',
+              {modulos: soloServidorAqui[b.lenguaje].join(', ')}));
+    }
     function carpetaDe(l) {
         if (l === PRINCIPAL) { return opciones.folder || LIBRERIAS(); }
         // (sin declarar en libro.toml: <Lenguaje>/Librerias, como lenguajes_codigo de Julia/Servidor/src/configuracion.jl)
@@ -447,15 +472,27 @@
     // ── Los ejecutores: el servidor del códice o uno del navegador, con las mismas cuatro operaciones ──
     function olvidar(l) { bloques.forEach(function (b) { if (b.lenguaje === l) { ejecutados.delete(b.indice); } }); }
     function apuntarSesion(l, s) { if (s !== sesiones[l]) { sesiones[l] = s; olvidar(l); } }
-    var EN_SERVIDOR = {
-        sesion: function () { return peticion('/api/sesion', {pagina: PAGINA}).then(function (r) { return r.sesion; }); },
-        ejecutar: function (b) {
-            return peticion('/api/ejecutar', {pagina: PAGINA, carpeta: carpetaDe(b.lenguaje), codigo: codigoDe(b),
-                                              consola: b.consola, interactivo: b.interactivo, lenguaje: b.lenguaje});
-        },
-        reiniciar: function () { return peticion('/api/reiniciar', {pagina: PAGINA}).then(function (r) { return r.sesion; }); },
-        detener: function () { return peticion('/api/detener', {}); }
-    };
+    // (en el servidor, cada lenguaje con su sesión: Julia y, si el servidor lo ejecuta, Python)
+    function enServidor(l) {
+        return {
+            sesion: function () { return peticion('/api/sesion', {pagina: PAGINA, lenguaje: l}).then(function (r) { return r.sesion; }); },
+            ejecutar: function (b, codigo) {      // (`codigo`: otro que el del bloque, en su sesión: las pruebas de un ejercicio)
+                var datos = {pagina: PAGINA, carpeta: carpetaDe(l), codigo: codigo !== undefined ? codigo : codigoDe(b),
+                             consola: b.consola, interactivo: b.interactivo, lenguaje: l};
+                if (l === 'julia') { return peticion('/api/ejecutar', datos); }
+                // (los demás lenguajes leen lo que han compartido los otros; si el bloque llama a julia(…), antes se
+                //  ejecutan los bloques de Julia anteriores que falten, como desde el navegador)
+                var antes = /\bjulia\s*\(/.test(datos.codigo) ? juliaAnteriores(b) : Promise.resolve(true);
+                return Promise.all([antes, guardadosListos]).then(function () {
+                    datos.compartido = compartido;
+                    return peticion('/api/ejecutar', datos);
+                });
+            },
+            reiniciar: function () { return peticion('/api/reiniciar', {pagina: PAGINA, lenguaje: l}).then(function (r) { return r.sesion; }); },
+            detener: function () { return peticion('/api/detener', {}); }
+        };
+    }
+    var enElServidor = {};
     var cargados = {};
     function enNavegador(l) {
         function cargar() {
@@ -486,13 +523,7 @@
             if (!conServidor || lenguajesDelServidor.indexOf('julia') < 0) {
                 throw new Error(t('julia(): para calcular con Julia hace falta el servidor del códice en marcha (julia Julia/Servidor/arrancar.jl); en la web publicada no lo hay'));
             }
-            var previos = bloques.filter(function (x) {
-                return x.indice < b.indice && x.lenguaje === 'julia' && x.ejecutable && !ejecutados.has(x.indice);
-            });
-            return previos.reduce(function (p, x) {
-                // (sin avisos de desfase: los pide un bloque posterior, que es quien va a usar lo que definen)
-                return p.then(function (bien) { x.sinAvisos = true; return bien && ejecutarUno(x); });
-            }, Promise.resolve(true)).then(function (bien) {
+            return juliaAnteriores(b).then(function (bien) {
                 if (!bien) { throw new Error(t('julia(): ha fallado un bloque de Julia anterior de la página')); }
                 return peticion('/api/ejecutar', {pagina: PAGINA, carpeta: carpetaDe('julia'), codigo: codigo, lenguaje: 'julia',
                                                   datos: true, variables: variables || {}});
@@ -506,9 +537,20 @@
         colaJulia = hecho.catch(function () {});
         return hecho;
     }
+    // Los bloques de Julia ANTERIORES a `b` que falten, en orden (definen lo que usa una llamada a julia(…)): si
+    // todos van bien, true
+    function juliaAnteriores(b) {
+        var previos = bloques.filter(function (x) {
+            return x.indice < b.indice && x.lenguaje === 'julia' && x.ejecutable && !ejecutados.has(x.indice);
+        });
+        return previos.reduce(function (p, x) {
+            // (sin avisos de desfase: los pide un bloque posterior, que es quien va a usar lo que definen)
+            return p.then(function (bien) { x.sinAvisos = true; return bien && ejecutarUno(x); });
+        }, Promise.resolve(true));
+    }
     var navegador = {};
     function ejecutorDe(l) {
-        if (EJECUTORES[l] !== 'navegador') { return EN_SERVIDOR; }
+        if (EJECUTORES[l] !== 'navegador') { return enElServidor[l] || (enElServidor[l] = enServidor(l)); }
         return navegador[l] || (navegador[l] = enNavegador(l));
     }
 
@@ -610,6 +652,16 @@
     function ejecutar(k) {
         var objetivo = bloques[k];                       // el bloque que ha pedido el alumno: el que está mirando
         if (objetivo.ocupado) { return cola; }           // ya está en marcha (o esperando turno)
+        if (soloConServidor(objetivo)) {                 // (sin el servidor, no hay con qué: se dice y ya)
+            ponerEstado(objetivo, t('✗ hace falta el servidor del códice'), 'ej-mal');
+            if (!objetivo.salida.querySelector('.ej-solo-servidor')) {
+                var nota = notaSoloServidor(objetivo, false);
+                nota.classList.add('ej-solo-servidor');
+                objetivo.salida.hidden = false;
+                objetivo.salida.prepend(nota);
+            }
+            return cola;
+        }
         objetivo.ocupado = true;
         objetivo.detener = false;
         botonComoDetener(objetivo, true);
@@ -857,7 +909,10 @@
             conServidor = activo;
             conAsistente = activo && salud.asistente === true;
             if (activo && Array.isArray(salud.lenguajes)) { lenguajesDelServidor = salud.lenguajes; }
+            // (Python: en el servidor si lo ejecuta —con todos sus paquetes—; si no, en el navegador, con Pyodide)
+            if (lenguajesDelServidor.indexOf('python') >= 0) { EJECUTORES.python = 'servidor'; }
             divs.forEach(function (d, i) { montar(d, i, activo, partes.get(d)); });
+            buscarSoloServidor();
             montarEjercicios();
             // Lo compartido en los resultados guardados (de los bloques cuyo código no ha cambiado), en orden: lo
             // que ya se haya compartido al ejecutar, manda
@@ -873,10 +928,20 @@
                 return guardados;
             });
             if (activo) { comprobarVersion(salud.paquete); }
-            // Lo que no se puede ejecutar aquí (sin servidor, o de un lenguaje sin ejecutor): su resultado guardado
-            if (bloques.every(function (b) { return b.ejecutable; })) { return; }
+            // Lo que no se puede ejecutar aquí (sin servidor, o de un lenguaje sin ejecutor): su resultado guardado. Y
+            // los bloques que se ejecutan en el navegador también enseñan el suyo, si lo hay, hasta que se ejecutan (un
+            // bloque de Python guardado con el servidor puede usar paquetes que el navegador no tiene)
             guardadosListos.then(function (guardados) {
                 bloques.forEach(function (b, i) {
+                    var g0 = guardados && guardados.bloques && guardados.bloques[i];
+                    if (b.ejecutable && EJECUTORES[b.lenguaje] === 'navegador' && g0 && g0.resultado &&
+                        normalizar(g0.codigo) === b.original && !ejecutados.has(b.indice) && b.salida.hidden) {
+                        mostrar(b, g0.resultado, false);
+                        var nota = soloConServidor(b) ? notaSoloServidor(b, true)
+                            : el('div', {class: 'ej-guardado', texto: t('Resultado guardado: ▶ Ejecutar lo calcula de nuevo en tu navegador.')});
+                        if (soloConServidor(b)) { nota.classList.add('ej-solo-servidor'); }
+                        b.salida.prepend(nota);
+                    }
                     if (b.ejecutable) { return; }
                     var g = guardados && guardados.bloques && guardados.bloques[i];
                     var sinEjecutor = !EJECUTORES[b.lenguaje];

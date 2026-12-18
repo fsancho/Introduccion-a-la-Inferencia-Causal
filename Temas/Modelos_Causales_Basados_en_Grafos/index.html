@@ -825,7 +825,7 @@ La fórmula de ajuste, y en particular el criterio *back-door*, permite identifi
 
     :::tabs sincronizadas
        :::tab:Python
-          ~~~~ python
+          ~~~~ Python live
           from dowhy import CausalModel
           import networkx as nx
 
@@ -850,7 +850,6 @@ La fórmula de ajuste, y en particular el criterio *back-door*, permite identifi
                                       target_units="ate"
                                       )
           print(f"ATE estimado: {estimate.value:.2f}")
-          ### ATE estimado: 1.58
           ~~~~
        :::tab:Julia
           ~~~~ Julia live

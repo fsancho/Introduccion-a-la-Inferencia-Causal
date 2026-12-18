@@ -201,7 +201,7 @@ En el marco lineal, la estimación del efecto causal a partir de variables instr
 
     :::tabs sincronizadas
        :::tab:Python
-          ~~~~ python
+          ~~~~ Python live
           from dowhy import CausalModel
           import networkx as nx
 
@@ -225,7 +225,6 @@ En el marco lineal, la estimación del efecto causal a partir de variables instr
                                               method_name="iv.instrumental_variable",
                                               target_units="ate")
           print(f"ATE estimado: {estimate.value:.2f}")
-          ### ATE estimado: 4.04
           ~~~~
        :::tab:Julia
           ~~~~ Julia live

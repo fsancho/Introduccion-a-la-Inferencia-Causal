@@ -12,6 +12,7 @@ Aquí, los detalles técnicos.
 | `src/acompanantes.jl` | los servidores acompañantes de `libro.toml` (`[[servidores]]`), con su puerto fijo o su rango |
 | `src/ServidorLibro.jl` | servidor HTTP (HTTP.jl): sirve la carpeta del libro y la API `/api/…`; gestiona el proceso de trabajo |
 | `src/ejecutor.jl` | módulo `Ejecutor`, que corre en el PROCESO DE TRABAJO: sesiones, ejecución, captura de salida y figuras |
+| `src/python.jl`, `src/nucleo_python.py` | el NÚCLEO DE PYTHON (módulo `NucleoPython`): si el códice tiene `[codigo.python]` y el ordenador uv, un proceso hijo con el Python de verdad y los paquetes de `[codigo.python] paquetes` (los instala uv la primera vez), que ejecuta los bloques de Python con su protocolo de líneas JSON (sin puerto). Solo Base: lo usa también `guardar_resultados.jl`. `CODICE_SIN_PYTHON=1` lo apaga; `CODICE_UV`, dónde está uv |
 | `guardar_resultados.jl` | precalcula las salidas de los bloques de una página → `<página>.salidas.js` |
 | `../../md/ejecutable.js`, `ejecutable.css` | el widget de las páginas (lo carga `md/tema.js`) |
 | `../../md/servidor.js` | dónde está el servidor del lector: busca entre el 8100 y el 8119 el que da la clave de su códice en `/api/salud` |
@@ -23,12 +24,12 @@ el de la raíz del libro (el de los ejemplos), que no cambia.
 
 | Ruta | Entrada (JSON) | Salida (JSON) |
 |---|---|---|
-| `GET /api/salud` | | `{ok, version, paquete, asistente, lenguajes}` (`asistente`: si hay un modelo de lenguaje configurado, `llm.toml`; `lenguajes`: los que ejecuta este servidor, hoy `["julia"]`: Python y JavaScript se ejecutan en el navegador, `md/ejecutor_python.js` y `md/ejecutor_javascript.js`) |
+| `GET /api/salud` | | `{ok, version, paquete, asistente, lenguajes}` (`asistente`: si hay un modelo de lenguaje configurado, `llm.toml`; `lenguajes`: los que ejecuta este servidor, `["julia"]` o, con el núcleo de Python, `["julia", "python"]`; los demás se ejecutan en el navegador, `md/ejecutor_python.js` (Pyodide) y `md/ejecutor_javascript.js`) |
 | `POST /api/preguntar` | `{pregunta, pagina, fragmentos: [{ti, ru, tx}]}` | `{respuesta, modelo, segundos, tokens_entrada, tokens_salida}`: el asistente del lector (`src/asistente.jl`, módulo `Asistente`; carga `LLM.jl` la primera vez y usa el `llm.toml` del alumno; modelo: `CODICE_ASISTENTE_MODELO` o el del `llm.toml`). No usa el proceso de trabajo |
 | `POST /api/explicar` | `{codigo, error, pagina, fragmentos}` | Igual que `/api/preguntar`: explica el error de un bloque ejecutable y propone el cambio mínimo (botón «🛟 ¿Por qué falla?» de `ejecutable.js`; `fragmentos` = la ayuda de las funciones de las librerías que aparecen en el código y el error) |
-| `POST /api/sesion` | `{pagina}` | `{sesion}` |
-| `POST /api/ejecutar` | `{pagina, carpeta, codigo, datos?, variables?}` | `{salida, valor, figuras: [{tipo, datos}], error, segundos, sesion, compartido?, datos?}` |
-| `POST /api/reiniciar` | `{pagina}` | `{sesion}` |
+| `POST /api/sesion` | `{pagina, lenguaje?}` | `{sesion}` |
+| `POST /api/ejecutar` | `{pagina, carpeta, codigo, lenguaje?, datos?, variables?, compartido?}` (con `lenguaje: "python"`, en el núcleo de Python; `compartido`, lo que han compartido los bloques de otros lenguajes) | `{salida, valor, figuras: [{tipo, datos}], error, segundos, sesion, compartido?, datos?}` |
+| `POST /api/reiniciar` | `{pagina, lenguaje?}` | `{sesion}` |
 | `POST /api/detener` | | `{detenido}`: corta la ejecución en curso (mata el proceso de trabajo, como el límite de tiempo); no toma el cerrojo, solo levanta una bandera que vigila la espera |
 
 `pagina` es `location.pathname` (una sesión por página). `carpeta` es relativa a la raíz del libro y debe estar
@@ -65,6 +66,10 @@ debe volver a ejecutar los bloques anteriores.
 - Límite de tiempo (`CODICE_LIMITE`, 60 s): se espera a una tarea local (no a `isready` del Future, que necesita
   que el proceso de trabajo conteste); al vencer, se mata el proceso (`kill` del proceso del worker) y se arranca
   otro en segundo plano.
+- Python (el núcleo, si lo hay): su propio cerrojo y su límite; al vencer o al detener, se mata con todo lo que
+  haya lanzado (en Windows, `taskkill /T`: uv lanza Python, y matar uv no lo mata) y se lanza otro. Su `julia(…)`
+  llega al servidor como un mensaje y se calcula en la sesión de Julia de la página (con el cerrojo de Julia).
+  Mientras uv instala la primera vez, un bloque de Python espera hasta el límite y, si no, avisa.
 
 ## Parada limpia
 

@@ -130,6 +130,15 @@ paso(t("[2/3] Arrancando Julia para ejecutar el código y cargando Plots…"))
 t0 = time()
 fetch(ServidorLibro.preparar_trabajador())
 paso("      ", t("hecho ({s} s)"; s = round(Int, time() - t0)))
+# Python (si el códice lo tiene): con uv, en segundo plano (la primera vez instala Python y los paquetes del códice); sin
+# uv, los bloques de Python se ejecutan en el navegador, solo con los paquetes que funcionan allí (src/python.jl)
+let (con_python, porque) = ServidorLibro.preparar_python()
+    if con_python
+        paso("      ", t("Python, con uv: se prepara en segundo plano (la primera vez descarga Python y los paquetes del códice)"))
+    elseif porque == "no se encuentra uv"
+        paso("      ", t("Los bloques de Python se ejecutarán en el navegador: para usar todos sus paquetes, instala uv (https://docs.astral.sh/uv/) y vuelve a arrancar"))
+    end
+end
 # El puerto se abre cuando todo está listo: así ninguna página espera a medio arrancar
 servidor = ServidorLibro.iniciar(puerto = PUERTO, limite = LIMITE)
 

@@ -8,6 +8,8 @@ Some code blocks in the chapters are **executable**: below them are the buttons 
 !!!note: Python and JavaScript need nothing
    **Python** and **JavaScript** blocks (if the codex has them) run in the browser itself, with nothing to install, and also on the published website. Python, with [Pyodide](https://pyodide.org): the first time you run one, the browser downloads Python and the packages it uses (a few seconds, with an internet connection); after that they stay stored. The most common packages work (numpy, pandas, scipy, scikit-learn, statsmodels, networkx, matplotlib…), as do those on PyPI written only in Python, but not those with compiled code that has no version for the browser (PyTorch, TensorFlow…).
 
+   To use **all** the codex's Python packages, install [uv](https://docs.astral.sh/uv/) (on Windows, `winget install astral-sh.uv`; on macOS and Linux, `curl -LsSf https://astral.sh/uv/install.sh | sh`) and start the server: the Python blocks will then run on your computer, with real Python. The first time, uv downloads Python and the codex's packages (a few minutes); after that it starts in seconds.
+
 ## Starting the server
 
 You need Julia and the codex's **exercise package**: how to get and install them, step by step, is explained in [Start here](../empieza.html).
@@ -49,7 +51,7 @@ Even so, only run code you understand, as you would in your own Julia.
 
 <details><summary>See how they are made</summary>
 
-An executable block is a code block with the word `live` after the language, fenced with `~~~~` or with backticks (it can be indented inside a `!!!`, a tab, a `<details>`...). The language is the first word: `Julia live` (on the codex server), `Python live` and `JS live` (in the browser). Each language has its own session:
+An executable block is a code block with the word `live` after the language, fenced with `~~~~` or with backticks (it can be indented inside a `!!!`, a tab, a `<details>`...). The language is the first word: `Julia live` (on the codex server), `Python live` (on the server if you have uv; otherwise, in the browser) and `JS live` (in the browser). Each language has its own session:
 
 ~~~~none
 ```Julia live

@@ -31,13 +31,15 @@ Rutas:
   POST /api/explicar-seleccion {seleccion, ruta, entorno, bloque, codigo, orden, pregunta, seguimiento, anterior,
        fragmentos} → lo mismo: «Explícame esto», un trozo seleccionado con su contexto (Asistente.explicar_seleccion)
                                   («¿Por qué falla?»; fragmentos = la ayuda de las funciones de las librerías que usa)
-  POST /api/sesion   {pagina}  → {sesion}           (identificador de la sesión de la página)
-  POST /api/ejecutar {pagina, carpeta, codigo, consola, interactivo, lenguaje, datos?, variables?} → {salida, valor, figuras, error, segundos, sesion, compartido?, datos?}
-                               (con consola = true, además "consola": una entrada por expresión)
+  POST /api/sesion   {pagina, lenguaje?}  → {sesion}  (identificador de la sesión de la página; sin lenguaje, la de Julia)
+  POST /api/ejecutar {pagina, carpeta, codigo, consola, interactivo, lenguaje, datos?, variables?, compartido?} → {salida, valor, figuras, error, segundos, sesion, compartido?, datos?}
+                               (con consola = true, además "consola": una entrada por expresión. Con lenguaje "python",
+                                en el NÚCLEO DE PYTHON, si el códice lo tiene (src/python.jl): `compartido`, lo que han
+                                compartido los bloques de otros lenguajes; su julia(…), en la sesión de Julia de la página)
   POST /api/pruebas {pagina, carpeta, pruebas} → lo mismo que /api/ejecutar y, además, "pruebas": cómo ha ido cada una
                                (las de un ejercicio que se corrige solo, en la sesión de la página: src/ejercicios.jl)
-  POST /api/reiniciar {pagina} → {sesion}
-  POST /api/detener            → {detenido}         (corta la ejecución en curso: se reinicia Julia)
+  POST /api/reiniciar {pagina, lenguaje?} → {sesion}
+  POST /api/detener            → {detenido}         (corta la ejecución en curso: se reinicia Julia, o Python)
   GET  /configurar-modelo      → la página para configurar el modelo de lenguaje del lector (paginas/modelo.html)
   GET  /api/modelo/estado, POST /api/modelo/modelos|probar|guardar {servicio, url, clave, modelo}
                                (solo desde las páginas de este servidor: modelo_lector.jl)
@@ -65,6 +67,7 @@ using .Ejercicios
 include("asistente.jl")                    # módulo Asistente: /api/preguntar (PLAN_ASISTENTE.md, fase 2)
 include("modelo_lector.jl")                # módulo ModeloLector: /configurar-modelo y /api/modelo/... (el llm.toml del lector)
 include("cuaderno.jl")                     # módulo Cuaderno: /api/cuaderno (la copia de lo del lector, PLAN.md §10.0)
+include("python.jl")                       # módulo NucleoPython: los bloques de Python, con el Python del ordenador (uv)
 const PAGINA_MODELO = normpath(joinpath(@__DIR__, "..", "paginas", "modelo.html"))
 const LIMITE_SEGUNDOS = Ref(60.0)          # tiempo máximo de una ejecución
 # Versión del paquete de prácticas (la fecha en que se generó: la escribe empaquetar.jl en el
@@ -142,6 +145,8 @@ end
 
 """Cierra el proceso de trabajo con orden (al parar el servidor)."""
 function cerrar()
+    NucleoPython.matar(PYTHON[])
+    PYTHON[] = nothing
     TRABAJADOR[] = 0
     for p in workers()
         p == 1 && continue
@@ -153,6 +158,72 @@ function cerrar()
     return nothing
 end
 
+# ───────────────────────── El núcleo de Python (src/python.jl) ─────────────────────────
+# Si el códice tiene código de Python y el ordenador tiene uv, los bloques de Python se ejecutan aquí (con cualquier
+# paquete), no en el navegador. Se lanza al arrancar, en segundo plano: la primera vez uv instala Python y los paquetes
+# del códice, y puede tardar minutos; mientras, un bloque de Python espera (hasta el límite) o avisa.
+const PYTHON = Ref{Any}(nothing)            # el núcleo (NucleoPython.Nucleo), o nothing
+const CERROJO_PY = ReentrantLock()          # una ejecución de Python cada vez
+const CON_PYTHON = Ref(false)               # ¿ejecuta este servidor los bloques de Python?
+const DETENER_PY = Ref(false)
+const EN_CURSO_PY = Ref(false)
+
+"Los mensajes del núcleo de Python para el lector, ya en el idioma del códice."
+textos_python() = Dict("variablesDiccionario" => t("julia(código, variables): las variables van en un diccionario, {nombre: valor}"),
+                       "recortada" => t("(salida recortada: {n} caracteres)"),
+                       "linea" => t("línea {n}"))
+
+"Lanza el núcleo de Python (si el códice lo tiene y hay uv), sin esperarlo. Devuelve si lo hay y, si no, por qué."
+function preparar_python()
+    si, porque = NucleoPython.disponible(CONFIGURACION)
+    CON_PYTHON[] = si
+    si || return false, porque
+    PYTHON[] = NucleoPython.lanzar(CONFIGURACION; textos = textos_python())
+    return true, ""
+end
+
+"Un resultado de error con la forma del de /api/ejecutar."
+error_ejecucion(mensaje; detenido = false, segundos = 0) =
+    Dict("error" => mensaje, "detenido" => detenido, "sesion" => "", "salida" => "", "valor" => nothing, "figuras" => [],
+         "segundos" => segundos)
+
+"""Una petición al núcleo de Python, `f(núcleo, límite)`, con su cerrojo y el límite de tiempo. Si no está listo
+(instalando, la primera vez), espera hasta el límite; si se pasa del límite o se detiene, se mata y se lanza otro."""
+function en_python(f; limite = LIMITE_SEGUNDOS[])
+    lock(CERROJO_PY) do
+        n = PYTHON[]
+        n === nothing && return error_ejecucion(t("Este servidor no ejecuta Python."))
+        if !NucleoPython.listo(n)
+            if !process_running(n.proceso)
+                # (se cerró o no llegó a arrancar: lo que dijo uv, y otro intento para la próxima vez)
+                motivo = isempty(n.fallo) ? "" : "\n" * last(n.fallo, 1500)
+                preparar_python()
+                return error_ejecucion(t("No se ha podido arrancar Python para este códice (con uv).") * motivo)
+            end
+            NucleoPython.esperar(n, limite) ||
+                return error_ejecucion(t("Python se está preparando (la primera vez, uv descarga Python y los paquetes del códice: puede tardar unos minutos). Vuelve a ejecutar el bloque en un momento."))
+        end
+        DETENER_PY[] = false
+        EN_CURSO_PY[] = true
+        r = try
+            f(n, limite)
+        finally
+            EN_CURSO_PY[] = false
+        end
+        if r isa Symbol
+            detenido = r === :detenido
+            DETENER_PY[] = false
+            NucleoPython.matar(n)
+            preparar_python()
+            r === :cerrado && return error_ejecucion(t("Python se ha cerrado durante la ejecución y se ha reiniciado."))
+            return error_ejecucion(detenido ? t("Detenido. Se ha reiniciado Python y la sesión de la página empieza de cero.") :
+                                   t("Tiempo agotado: la ejecución ha superado {s} s. Se ha reiniciado Python y la sesión de la página empieza de cero.";
+                                     s = round(Int, limite)); detenido, segundos = detenido ? 0 : limite)
+        end
+        return r
+    end
+end
+
 const EN_CURSO = Ref(false)                # ¿hay una ejecución en marcha?
 const DETENER = Ref(false)                 # el alumno ha pulsado "Detener" (ruta /api/detener)
 
@@ -161,6 +232,7 @@ Pide que se corte la ejecución en curso (si la hay). No espera al cerrojo, que 
 ejecución: solo levanta la bandera que vigila `en_el_trabajador`.
 """
 function detener()
+    EN_CURSO_PY[] && (DETENER_PY[] = true; return true)
     EN_CURSO[] || return false
     DETENER[] = true
     return true
@@ -227,8 +299,8 @@ function carpeta_de(texto)
     return isdir(c) ? c : RAIZ
 end
 
-"Los lenguajes de los bloques que ejecuta este servidor (los demás tienen, o tendrán, el suyo)."
-const LENGUAJES_EJECUTA = ["julia"]
+"Los lenguajes de los bloques que ejecuta este servidor (los demás, el navegador: md/ejecutable.js)."
+lenguajes_ejecuta() = CON_PYTHON[] ? ["julia", "python"] : ["julia"]
 
 function api(req, ruta)
     ruta == "/api/salud" && return respuesta_json(Dict("ok" => true, "version" => VERSION_SERVIDOR,
@@ -237,7 +309,7 @@ function api(req, ruta)
                                                        "clave" => string(dato(CONFIGURACION, "libro", "nombre_clave")),   # (para las páginas: la de md/tema.js)
                                                        "asistente" => Asistente.disponible(RAIZ, ModeloLector.guardada),
                                                        "asistente_destino" => Asistente.destino(RAIZ, ModeloLector.guardada),   # (el aviso de privacidad)
-                                                       "lenguajes" => LENGUAJES_EJECUTA,
+                                                       "lenguajes" => lenguajes_ejecuta(),
                                                        "cuaderno" => true))        # (guarda la copia de md/almacen.js)
     if startswith(ruta, "/api/modelo/")             # el modelo de lenguaje del lector (solo desde este servidor: atender)
         ruta == "/api/modelo/estado" && return respuesta_json(ModeloLector.estado(RAIZ, string(dato(CONFIGURACION, "libro", "titulo")),
@@ -273,6 +345,11 @@ function api(req, ruta)
     end
     pagina = String(get(datos, "pagina", ""))
     isempty(pagina) && return respuesta_json(Dict("error" => "falta la página"); estado = 400)
+    # (sin `lenguaje`, Julia: las páginas de antes no lo mandan)
+    lenguaje = lowercase(string(get(datos, "lenguaje", "julia")))
+    if lenguaje == "python" && CON_PYTHON[] && ruta in ("/api/sesion", "/api/reiniciar", "/api/ejecutar")
+        return respuesta_json(python(ruta, pagina, datos))
+    end
     if ruta == "/api/sesion"
         return respuesta_json(Dict("sesion" => en_el_trabajador(:(Ejecutor.id_sesion($pagina)))))
     elseif ruta == "/api/reiniciar"
@@ -287,11 +364,9 @@ function api(req, ruta)
         r["salida"] = resto
         return respuesta_json(r)
     elseif ruta == "/api/ejecutar"
-        # (sin `lenguaje`, Julia: las páginas de antes no lo mandan)
-        lenguaje = lowercase(string(get(datos, "lenguaje", "julia")))
-        lenguaje in LENGUAJES_EJECUTA ||
+        lenguaje == "julia" ||
             return respuesta_json(Dict("error" => t("Este servidor solo ejecuta bloques de {lenguajes}; este bloque es de {lenguaje}.";
-                                                    lenguajes = join(LENGUAJES_EJECUTA, ", "), lenguaje)); estado = 400)
+                                                    lenguajes = join(lenguajes_ejecuta(), ", "), lenguaje)); estado = 400)
         carpeta = carpeta_de(get(datos, "carpeta", dato(CONFIGURACION, "codigo", "librerias", CONFIGURACION_POR_DEFECTO["codigo"]["librerias"])))
         codigo = String(get(datos, "codigo", ""))
         consola = get(datos, "consola", false) === true        # bloques ~~~~ Julia live repl
@@ -305,6 +380,26 @@ function api(req, ruta)
                                                                    datos = $como_datos, variables = $variables))))
     end
     return HTTP.Response(404)
+end
+
+"""Las peticiones de Python (sesión, reiniciar, ejecutar), en el núcleo de Python. Su `julia(código, variables)` se
+calcula en la sesión de Julia de la página, en el proceso de trabajo (con su valor como datos)."""
+function python(ruta, pagina, datos)
+    ruta == "/api/sesion" && return Dict("sesion" => en_python((n, l) -> NucleoPython.sesion(n, pagina)))
+    ruta == "/api/reiniciar" && return Dict("sesion" => en_python((n, l) -> NucleoPython.reiniciar(n, pagina)))
+    carpeta = carpeta_de(get(datos, "carpeta", "Python/Librerias"))
+    carpeta_julia = carpeta_de(dato(CONFIGURACION, "codigo", "librerias", CONFIGURACION_POR_DEFECTO["codigo"]["librerias"]))
+    codigo = String(get(datos, "codigo", ""))
+    consola = get(datos, "consola", false) === true
+    compartido = get(datos, "compartido", nothing)
+    compartido = compartido isa AbstractDict ? plano(compartido) : Dict{String, Any}()
+    function de_julia(c, variables)
+        vars = variables isa AbstractDict ? plano(variables) : Dict{String, Any}()
+        r = en_el_trabajador(:(Ejecutor.ejecutar($pagina, $c, $carpeta_julia; datos = true, variables = $vars)))
+        return Dict("datos" => get(r, "datos", nothing), "salida" => get(r, "salida", ""), "error" => get(r, "error", nothing))
+    end
+    return en_python((n, limite) -> NucleoPython.ejecutar(n, pagina, codigo, carpeta; consola, compartido, limite,
+                                                          detener = () -> DETENER_PY[], julia = de_julia))
 end
 
 "JSON leído (JSON.Object…) en diccionarios y vectores de Base: así viaja al proceso de trabajo, que no carga JSON."

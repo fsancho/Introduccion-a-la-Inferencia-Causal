@@ -9,7 +9,7 @@
  },
  "edicion": "2026",
  "web": "https://fsancho.github.io/Introduccion-a-la-Inferencia-Causal/",
- "generado": "2026-12-16",
+ "generado": "2026-12-18",
  "idioma": "es",
  "portal": {
   "area": [
@@ -28,7 +28,7 @@
  "cifras": {
   "capitulos": 10,
   "conceptos": 69,
-  "bloques_ejecutables": 33,
+  "bloques_ejecutables": 49,
   "practicas": 0,
   "imagenes": 32
  },

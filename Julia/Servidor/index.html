@@ -8,6 +8,8 @@ El código de **Julia** no se ejecuta en la web, sino **en tu ordenador**, con t
 !!!note: Python y JavaScript no necesitan nada
    Los bloques de **Python** y de **JavaScript** (si el libro los tiene) se ejecutan en el propio navegador, sin instalar nada y también en la web publicada. Python, con [Pyodide](https://pyodide.org): la primera vez que ejecutas uno, el navegador descarga Python y los paquetes que use (unos segundos, con conexión a internet); después quedan guardados. Funcionan los paquetes más habituales (numpy, pandas, scipy, scikit-learn, statsmodels, networkx, matplotlib…) y los de PyPI escritos solo en Python, pero no los que tienen código compilado sin versión para el navegador (PyTorch, TensorFlow…).
 
+   Para usar **todos** los paquetes de Python del libro, instala [uv](https://docs.astral.sh/uv/) (en Windows, `winget install astral-sh.uv`; en macOS y Linux, `curl -LsSf https://astral.sh/uv/install.sh | sh`) y arranca el servidor: los bloques de Python se ejecutarán entonces en tu ordenador, con el Python de verdad. La primera vez, uv descarga Python y los paquetes del libro (unos minutos); después arranca en segundos.
+
 ## Arrancar el servidor
 
 Necesitas Julia y el **paquete de prácticas** del libro: cómo conseguirlos e instalarlos, paso a paso, está en [Empieza aquí](../empieza.html).
@@ -49,7 +51,7 @@ Aun así, ejecuta solo código que entiendas, como harías en tu propio Julia.
 
 <details><summary>Ver cómo se hacen</summary>
 
-Un bloque ejecutable es un bloque de código con la palabra `live` tras el lenguaje, con valla de `~~~~` o de comillas (puede ir sangrado dentro de un `!!!`, de una pestaña, de un `<details>`...). El lenguaje es la primera palabra: `Julia live` (en el servidor del libro), `Python live` y `JS live` (en el navegador). Cada lenguaje tiene su sesión:
+Un bloque ejecutable es un bloque de código con la palabra `live` tras el lenguaje, con valla de `~~~~` o de comillas (puede ir sangrado dentro de un `!!!`, de una pestaña, de un `<details>`...). El lenguaje es la primera palabra: `Julia live` (en el servidor del libro), `Python live` (en el servidor si tienes uv; si no, en el navegador) y `JS live` (en el navegador). Cada lenguaje tiene su sesión:
 
 ~~~~none
 ```Julia live

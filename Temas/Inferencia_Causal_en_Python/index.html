@@ -6,7 +6,7 @@ Aunque este trabajo tiene un enfoque fundamentalmente teórico, al tratarse de u
 Se ha elegido el lenguaje de programación Python, dado su amplio uso en la comunidad científica y el hecho de que buena parte del desarrollo contemporáneo en inferencia causal se está realizando en este lenguaje.
 
 !!!note: Los mismos ejemplos, en Julia
-    Cada fragmento de Python de este apéndice tiene al lado una pestaña **Julia** con el mismo cálculo, hecho con la librería propia del códice. Los datos que el texto original no da se generan allí con un modelo parecido, así que los números no coinciden exactamente con los que se citan en el texto, aunque sí las conclusiones. La librería y sus diferencias con *DoWhy* y *causal-learn* se explican en el apéndice [Inferencia causal en Julia](../Inferencia_Causal_en_Julia/index.html).
+    Cada fragmento de Python de este apéndice tiene al lado una pestaña **Julia** con el mismo cálculo, hecho con la librería propia del códice. Los datos que el texto original no da se generan en las dos pestañas con el mismo modelo (cada lenguaje con su generador de números aleatorios), así que los números no coinciden exactamente entre ellas ni con los que se citan en el texto, aunque sí las conclusiones. Los bloques de Python necesitan *DoWhy* y *causal-learn*, que no funcionan en el navegador: los ejecuta el servidor del códice si el ordenador tiene [uv](https://docs.astral.sh/uv/); si no, se ven sus resultados guardados. La librería y sus diferencias con *DoWhy* y *causal-learn* se explican en el apéndice [Inferencia causal en Julia](../Inferencia_Causal_en_Julia/index.html).
 
 Este capítulo no aspira a constituir una guía exhaustiva sobre inferencia causal en Python, sino a introducir algunas de las bibliotecas más relevantes que permiten trasladar a la práctica los conceptos tratados en el trabajo, ilustrándolos mediante ejemplos sencillos. Para un tratamiento más detallado, puede consultarse, por ejemplo, [@causalinferencediscoverypython], que ofrece un recorrido amplio sobre el uso de Python en tareas de inferencia y descubrimiento causal. Asimismo, la documentación oficial de las distintas librerías proporciona tutoriales y ejemplos de aplicación, en ocasiones muy completos, que resultan de gran utilidad para el aprendizaje autónomo.
 
@@ -38,8 +38,33 @@ El primer paso consiste en crear una instancia de la clase `CausalModel`, propor
 
 :::tabs sincronizadas
    :::tab:Python
-      ~~~~ python
+      ~~~~ Python live
+      import numpy as np
+      import pandas as pd
+      import networkx as nx
+      import warnings
+      warnings.filterwarnings("ignore")   # los avisos de las librerías, fuera
       from dowhy import CausalModel
+
+      # Datos de ejemplo (sintéticos): un SCM lineal con cinco causas comunes
+      # (W0…W4), dos instrumentos (Z0, Z1), un tratamiento binario v0 y un
+      # resultado y; el efecto causal es 10
+      rng = np.random.default_rng(0)
+      n = 1000
+      W = {f"W{i}": rng.normal(size=n) + 2 * rng.random() for i in range(5)}
+      Z = {f"Z{i}": (rng.random(n) < 0.5).astype(float) for i in range(2)}
+      a = 0.5 + rng.random(5)       # efecto de cada W sobre v0
+      b = 0.5 + rng.random(2)       # efecto de cada Z sobre v0
+      c = 1 + 2 * rng.random(5)     # efecto de cada W sobre y
+      lineal = (sum(a[i] * (w - w.mean()) for i, w in enumerate(W.values()))
+                + sum(b[i] * (z - 0.5) for i, z in enumerate(Z.values())))
+      v0 = (rng.random(n) < 1 / (1 + np.exp(-lineal))).astype(float)
+      y = 10 * v0 + sum(c[i] * w for i, w in enumerate(W.values())) + rng.normal(size=n)
+      df_data = pd.DataFrame({**W, **Z, "v0": v0, "y": y})
+      grafo = nx.DiGraph([(w, "v0") for w in W] + [(w, "y") for w in W]
+                         + [(z, "v0") for z in Z] + [("v0", "y")])
+      causal_graph = "".join(nx.generate_gml(grafo))   # el grafo, en formato GML
+      print(df_data.head())
 
       # 1. Definir el modelo
       model=CausalModel(
@@ -91,7 +116,7 @@ La idea es encontrar un conjunto que satisfaga alguno de estos criterios e ident
 
 :::tabs sincronizadas
    :::tab:Python
-      ~~~~ python
+      ~~~~ Python live
       # 2. Identificar el estimando
       identified_estimand = model.identify_effect()
 
@@ -133,7 +158,7 @@ Una vez identificado el estimando, el siguiente paso consiste en aplicar método
 
 :::tabs sincronizadas
    :::tab:Python
-      ~~~~ python
+      ~~~~ Python live
       # 3. Estimar el estimando objetivo identificado
       causal_estimate_reg = model.estimate_effect(identified_estimand,
           method_name="backdoor.linear_regression", # Método de estimación
@@ -183,7 +208,7 @@ Una vez identificado el estimando, el siguiente paso consiste en aplicar método
 
 :::tabs sincronizadas
    :::tab:Python
-      ~~~~ python
+      ~~~~ Python live
       # 4. Análisis de sensibilidad del modelo
 
       # Causa común aleatoria
@@ -198,10 +223,16 @@ Una vez identificado el estimando, el siguiente paso consiste en aplicar método
                               method_name="data_subset_refuter")
       print(ref_data_subset)
 
-      # Añadir una causa común no observada
+      # Añadir una causa común no observada (con la fuerza de su efecto
+      # sobre el tratamiento, que cambia de valor al 5 % de los individuos,
+      # y sobre el resultado)
       ref_unobserved_cc = model.refute_estimate(estimand=identified_estimand,
                               estimate=causal_estimate_reg,
-                              method_name="add_unobserved_common_cause")
+                              method_name="add_unobserved_common_cause",
+                              confounders_effect_on_treatment="binary_flip",
+                              confounders_effect_on_outcome="linear",
+                              effect_strength_on_treatment=0.05,
+                              effect_strength_on_outcome=0.5)
       print(ref_unobserved_cc)
 
       # Tratamiento placebo
@@ -268,8 +299,26 @@ Si bien es posible definir manualmente el estimador de cada mecanismo, en este c
 
 :::tabs sincronizadas
    :::tab:Python
-      ~~~~ python
+      ~~~~ Python live
       from dowhy import gcm
+      gcm.config.disable_progress_bars()
+
+      # Datos de ejemplo (sintéticos): edad, horas de ejercicio a la semana,
+      # calidad de la dieta (de 0 a 100), índice de masa corporal y si se ha
+      # sufrido un infarto (0 o 1)
+      rng = np.random.default_rng(1)
+      n = 5000
+      Edad = 30 + 40 * rng.random(n)
+      Ejercicio = np.maximum(0, 8 - 0.08 * Edad + 2 * rng.normal(size=n))
+      Dieta = np.clip(60 + 15 * rng.normal(size=n), 0, 100)
+      Peso = 26 - 0.4 * Ejercicio - 0.05 * Dieta + 2 * rng.normal(size=n)
+      riesgo = -6 + 0.06 * Edad + 0.15 * Peso - 0.15 * Ejercicio
+      Infarto = (rng.random(n) < 1 / (1 + np.exp(-riesgo))).astype(float)
+      data = pd.DataFrame({"Edad": Edad, "Ejercicio": Ejercicio, "Dieta": Dieta,
+                           "Peso": Peso, "Infarto": Infarto})
+      nx_graph = nx.DiGraph([("Edad", "Ejercicio"), ("Edad", "Infarto"),
+                             ("Ejercicio", "Peso"), ("Dieta", "Peso"),
+                             ("Ejercicio", "Infarto"), ("Peso", "Infarto")])
 
       # Semilla para reproducibilidad
       gcm.util.general.set_random_seed(0)
@@ -319,7 +368,7 @@ Una vez definido el modelo, se entrenan los estimadores correspondientes a cada 
 
 :::tabs sincronizadas
    :::tab:Python
-      ~~~~ python
+      ~~~~ Python live
       # Ajustar el modelo causal a los datos
       gcm.fit(causal_model, data)
       ~~~~
@@ -340,8 +389,8 @@ Con el modelo entrenado, es importante evaluar la validez del modelo causal prob
 
 :::tabs sincronizadas
    :::tab:Python
-      ~~~~ python
-          # Evaluar la validez del modelo probabilístico
+      ~~~~ Python live
+      # Evaluar la validez del modelo
       model_eval_summary = gcm.evaluate_causal_model(
                                           causal_model,
                                           data,
@@ -350,8 +399,8 @@ Con el modelo entrenado, es importante evaluar la validez del modelo causal prob
                                           evaluate_overall_kl_divergence=True,
                                           evaluate_invertibility_assumptions=False
                                           )
-          # Visualizar los resultados
-          print(model_eval_summary)
+      # Visualizar los resultados
+      print(model_eval_summary)
       ~~~~
    :::tab:Julia
       ~~~~ Julia live
@@ -370,7 +419,7 @@ Una vez ajustado y validado el modelo, se puede utilizar para responder a consul
 
 :::tabs sincronizadas
    :::tab:Python
-      ~~~~ python
+      ~~~~ Python live
       # Emplear el modelo para generar muestras bajo intervenciones de interés
       sample3 = gcm.interventional_samples(
                                   causal_model,
@@ -381,7 +430,8 @@ Una vez ajustado y validado el modelo, se puede utilizar para responder a consul
 
       # Estimamos el ATE en la muestra generada
       ate3 = sample3['Infarto'].mean()
-      print(f"ATE: {ate3*100:.2f}%")
+      print(f"Infartos con la intervención: {ate3*100:.2f}%")
+      print(f"Infartos en los datos:        {data['Infarto'].mean()*100:.2f}%")
       ~~~~
    :::tab:Julia
       ~~~~ Julia live
@@ -409,13 +459,34 @@ Creamos un objeto de la clase `InvertibleStructural\-CausalModel`, al que pasamo
 
 :::tabs sincronizadas
    :::tab:Python
-      ~~~~ python
-      from dowhy import gcm
+      ~~~~ Python live
+      # Datos de ejemplo (sintéticos): nivel socioeconómico, años de educación,
+      # salud (de 0 a 10), años de experiencia laboral y satisfacción laboral
+      # (de 0 a 10). Con 1000 individuos: evaluar el modelo, con sus tests de
+      # independencia, tarda con el cuadrado de la muestra
+      rng = np.random.default_rng(4)
+      n = 1000
+      SocioEconomicStatus = rng.normal(size=n)
+      Education = 12 + 2 * SocioEconomicStatus + rng.normal(size=n)
+      Health = 6 + SocioEconomicStatus + rng.normal(size=n)
+      WorkExperience = 2 + 0.5 * Education + 0.8 * Health + rng.normal(size=n)
+      JobSatisfaction = (1 + 0.3 * WorkExperience + 0.5 * Health
+                         + 0.5 * rng.normal(size=n))
+      data = pd.DataFrame({"SocioEconomicStatus": SocioEconomicStatus,
+                           "Education": Education, "Health": Health,
+                           "WorkExperience": WorkExperience,
+                           "JobSatisfaction": JobSatisfaction})
+      nx_graph = nx.DiGraph([("SocioEconomicStatus", "Education"),
+                             ("SocioEconomicStatus", "Health"),
+                             ("Education", "WorkExperience"),
+                             ("Health", "WorkExperience"),
+                             ("WorkExperience", "JobSatisfaction"),
+                             ("Health", "JobSatisfaction")])
 
       # Semilla para reproducibilidad
       gcm.util.general.set_random_seed(0)
 
-      # Definir el modelo causal probabilístico
+      # Definir el modelo causal estructural invertible
       causal_model = gcm.InvertibleStructuralCausalModel(graph=nx_graph)
 
       # Asignar los mecanismos causales
@@ -479,7 +550,7 @@ Ajustamos los mecanismos causales a la muestra.
 
 :::tabs sincronizadas
    :::tab:Python
-      ~~~~ python
+      ~~~~ Python live
       # Ajustar el modelo causal a los datos
       gcm.fit(causal_model, data)
       ~~~~
@@ -495,7 +566,7 @@ Se emplean las mismas métricas que en el caso anterior para evaluar el ajuste d
 
 :::tabs sincronizadas
    :::tab:Python
-      ~~~~ python
+      ~~~~ Python live
       # Evaluar la validez del modelo probabilístico
       model_eval_summary = gcm.evaluate_causal_model(
                                           causal_model,
@@ -524,7 +595,7 @@ Una vez entrenado el modelo y evaluado su ajuste, podemos emplearlo para calcula
 
 :::tabs sincronizadas
    :::tab:Python
-      ~~~~ python
+      ~~~~ Python live
       observed_sample = data.iloc[[0]]
       print("Observado:")
       print(observed_sample)
@@ -562,13 +633,24 @@ Veamos un ejemplo de uso simple del algoritmo PC con *causal-learn*.
 
 :::tabs sincronizadas
    :::tab:Python
-      ~~~~ python
+      ~~~~ Python live
       from causallearn.search.ConstraintBased.PC import pc
       from causallearn.utils.cit import fisherz
 
+      # Datos de ejemplo (sintéticos), de un SCM lineal gaussiano con el DAG
+      # X1 → X3 ← X2, X3 → X4, X3 → X5, X4 → X5
+      rng = np.random.default_rng(3)
+      n = 2000
+      X1 = rng.normal(size=n)
+      X2 = rng.normal(size=n)
+      X3 = 0.8 * X1 + 0.6 * X2 + rng.normal(size=n)
+      X4 = 0.7 * X3 + rng.normal(size=n)
+      X5 = 0.5 * X3 + 0.6 * X4 + rng.normal(size=n)
+      df_data = pd.DataFrame({"X1": X1, "X2": X2, "X3": X3, "X4": X4, "X5": X5})
+
       # Transformar el DataFrame en un array de numpy y extraer las etiquetas
       narray_data = df_data.values
-      labels = df_data.columns
+      labels = list(df_data.columns)
 
       # Aplicar el algoritmo PC
       pc_output = pc(
@@ -576,24 +658,14 @@ Veamos un ejemplo de uso simple del algoritmo PC con *causal-learn*.
               alpha=0.05,         # Nivel de significatividad para los test de indep.
               uc_priority=-1,     # Regla resolver conflictos al orientar colliders
               indep_test=fisherz, # Test de independencia a emplear
-              labels=labels       # Nombres de las variables
+              node_names=labels,  # Nombres de las variables
+              show_progress=False
               )
 
-      # Visualizar el grafo usando pydot
-      from causallearn.utils.GraphUtils import GraphUtils
-      import matplotlib.image as mpimg
-      import matplotlib.pyplot as plt
-      import io
-
-      pyd = GraphUtils.to_pydot(pc_output.G, labels=labels)
-      png_bytes = pyd.create_png()
-      fp = io.BytesIO(png_bytes)
-      img = mpimg.imread(fp, format='png')
-
-      plt.figure(figsize=(10,6))
-      plt.axis('off')
-      plt.imshow(img)
-      plt.show()
+      # Escribir el grafo: sus aristas (--> orientada, --- sin orientar).
+      # Para dibujarlo, GraphUtils.to_pydot(pc_output.G, labels=labels).create_png(),
+      # que necesita Graphviz instalado
+      print(pc_output.G)
       ~~~~
    :::tab:Julia
       ~~~~ Julia live
@@ -629,33 +701,23 @@ Veamos un ejemplo de uso simple del algoritmo GES con *causal-learn*.
 
 :::tabs sincronizadas
    :::tab:Python
-      ~~~~ python
+      ~~~~ Python live
       from causallearn.search.ScoreBased.GES import ges
 
       # Transformar el DataFrame en un array de numpy y extraer las etiquetas
       narray_data = df_data.values
-      labels = df_data.columns
+      labels = list(df_data.columns)
 
       # Aplicar el algoritmo GES
-      ges_output = ges(narray_data,                 # Array con los datos
-                       score_func="local_score_BIC" # Función de puntuación
+      ges_output = ges(narray_data,                  # Array con los datos
+                       score_func="local_score_BIC", # Función de puntuación
+                       node_names=labels             # Nombres de las variables
                        )
 
-      # Visualizar el grafo usando pydot
-      from causallearn.utils.GraphUtils import GraphUtils
-      import matplotlib.image as mpimg
-      import matplotlib.pyplot as plt
-      import io
-
-      pyd = GraphUtils.to_pydot(ges_output["G"], labels=labels)
-      png_bytes = pyd.create_png()
-      fp = io.BytesIO(png_bytes)
-      img = mpimg.imread(fp, format='png')
-
-      plt.figure(figsize=(10,6))
-      plt.axis('off')
-      plt.imshow(img)
-      plt.show()
+      # Escribir el grafo: sus aristas (--> orientada, --- sin orientar).
+      # Para dibujarlo, GraphUtils.to_pydot(ges_output["G"], labels=labels).create_png(),
+      # que necesita Graphviz instalado
+      print(ges_output["G"])
       ~~~~
    :::tab:Julia
       ~~~~ Julia live
