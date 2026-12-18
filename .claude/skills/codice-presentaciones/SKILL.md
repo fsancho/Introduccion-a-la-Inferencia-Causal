@@ -1,9 +1,13 @@
 ---
 name: codice-presentaciones
-description: Preparar, ampliar o revisar la PRESENTACIÓN (diapositivas para clase o para una charla) de un capítulo de un códice: presentacion.html junto al capítulo, escrita en markdeep como él, con lo que se trae del capítulo, el paso a paso, las notas del ponente, las piezas interactivas y los bloques que se ejecutan en clase. Úsala cuando el autor pida diapositivas, una presentación o una charla a partir de un capítulo, o retocar una que ya existe.
+description: Preparar, ampliar o revisar la PRESENTACIÓN (diapositivas para clase o para una charla) de un capítulo de un códice: presentacion.html junto al capítulo, escrita en markdeep como él, con lo que se trae del capítulo, el paso a paso, las notas del ponente, las piezas interactivas y los bloques que se ejecutan en clase. Úsala cuando el autor pida diapositivas, una presentación o una charla a partir de un capítulo, o retocar una que ya existe. — In English: Prepare, extend or review the PRESENTATION (slides for a class or a talk) of a chapter of a codex: presentacion.html next to the chapter, written in markdeep like the chapter, with what is brought from the chapter, step-by-step reveals, the speaker's notes, interactive widgets and blocks that run in class. Use it when the author asks for slides, a presentation or a talk based on a chapter, or to touch up an existing one.
 ---
 
 # Preparar la presentación de un capítulo
+
+**En un códice en inglés** (`[libro] idioma = "en"` en `libro.toml`), sigue en su lugar la versión inglesa, `SKILL.en.md`,
+en esta misma carpeta: usa la sintaxis y los textos en inglés. / *In a codex in English, follow `SKILL.en.md` in
+this folder instead.*
 
 Esta skill es del SISTEMA (viaja a cada códice con `actualizar_sistema.jl`): no escribas en ella nada propio de un
 códice. Lo propio del tuyo (su tono, sus decisiones) está en su `CLAUDE.md`; la sintaxis general, en

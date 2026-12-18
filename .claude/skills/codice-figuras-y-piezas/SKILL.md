@@ -1,9 +1,13 @@
 ---
 name: codice-figuras-y-piezas
-description: Poner en un capítulo o una presentación de un códice una figura con la que el lector juega o que se mueve: las PIEZAS INTERACTIVAS (:::pieza funcion, sucesion, tangente, parametrica/polar, pendientes, geometria, tabla, grafo con sus algoritmos paso a paso, ordenar, escena: una figura descrita en la línea que se mueve sola con animar=t), los bloques de JavaScript con lienzo vivo (animaciones, controles, three.js), las figuras de Julia (estáticas o interactivas con plotly), las páginas incrustadas y las figuras fijas reproducibles. Úsala para elegir cuál conviene, escribirla bien a la primera y comprobarla.
+description: Poner en un capítulo o una presentación de un códice una figura con la que el lector juega o que se mueve: las PIEZAS INTERACTIVAS (:::pieza funcion, sucesion, tangente, parametrica/polar, pendientes, geometria, tabla, grafo con sus algoritmos paso a paso, ordenar, escena: una figura descrita en la línea que se mueve sola con animar=t), los bloques de JavaScript con lienzo vivo (animaciones, controles, three.js), las figuras de Julia (estáticas o interactivas con plotly), las páginas incrustadas y las figuras fijas reproducibles. Úsala para elegir cuál conviene, escribirla bien a la primera y comprobarla. — In English: interactive widgets (:::widget function, scene…), JavaScript live canvases, Julia figures, embedded pages and reproducible figures in a chapter or a presentation of a codex: choose, write and check them.
 ---
 
 # Figuras, animaciones y piezas en un códice
+
+**En un códice en inglés** (`[libro] idioma = "en"` en `libro.toml`), sigue en su lugar la versión inglesa, `SKILL.en.md`,
+en esta misma carpeta: usa la sintaxis y los textos en inglés. / *In a codex in English, follow `SKILL.en.md` in
+this folder instead.*
 
 Esta skill es del SISTEMA (viaja a cada códice): nada propio de un códice en ella. Resumen en
 `herramientas/CONVENCIONES.md` (§2 y §3); la referencia completa de cada pieza, en la cabecera de su fichero,
