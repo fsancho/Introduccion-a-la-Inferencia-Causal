@@ -1489,8 +1489,8 @@
         const nCompletos = orden.filter(id => clase[id] === 'completo').length;
         let h = '';
         h += '<div class="objetivos">' + t('Objetivos: {objetivos}', { objetivos: objetivos.map(o => '<span>' + tex(porId[o].nombre) + '<a data-quitar="' + escapar(o) + '" title="' + t('Quitar') + '">✕</a></span>').join('') }) + '</div>';
-        h += '<p class="rol">' + t('{n} conceptos de {u} unidades: {unidades}. En el curso, {c} con su sección completa y {r} en resumen (pulsa la marca de cada uno para cambiarlo).',
-             { n: orden.length, u: unidades.length, unidades: unidades.map(nombreUnidad).map(escapar).join(', '), c: nCompletos, r: orden.length - nCompletos }) + '</p>';
+        h += '<p class="rol">' + t('{n} conceptos de {cuantas}: {unidades}. En el curso, {c} con su sección completa y {r} en resumen (pulsa la marca de cada uno para cambiarlo).',
+             { n: orden.length, cuantas: tn(unidades.length, '{n} unidad', '{n} unidades'), unidades: unidades.map(nombreUnidad).map(escapar).join(', '), c: nCompletos, r: orden.length - nCompletos }) + '</p>';
         h += '<label class="opcion opcion-itinerario" title="' + t('Por defecto el itinerario sigue solo los requisitos necesarios; con los recomendables, la cadena crece mucho') + '">' +
              '<input type="checkbox" id="itinerario-recomendables"' + (conRecomendables ? ' checked' : '') + '> ' + t('Incluir también los requisitos recomendables') + '</label>';
         h += '<details class="seccion-plegable" data-recordar="itinerario-lista"' +
