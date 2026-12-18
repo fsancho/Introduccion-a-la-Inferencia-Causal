@@ -966,15 +966,23 @@ function procesar() {
 //   documento llega después, dentro de <plaintext>. Se procesa en DOMContentLoaded:
 //   este manejador se registra antes que el de markdeep y por eso corre primero.
 //   (preRenderCallback no sirve: markdeep 2.01 lee el texto antes de llamarlo.)
+//   Y markdeep 2 no se carga hasta que esto ha acabado: tema.js deja su línea de activación en
+//   window.libroCargarMarkdeep, y se llama aquí (antes se cargaba asíncrono desde el principio, y si llegaba del caché
+//   justo después de leerse el documento dibujaba la página antes que esto: pestañas, notas y piezas en crudo; pasaba
+//   al recargar las páginas de un códice en inglés, 18-12-2026). Sin tema.js (markdeep 2 en su propia línea), nada.
 var hecho = false;
 function ejecutar() {
     if (hecho) { return; }
     hecho = true;
-    var p = document.getElementsByTagName('plaintext')[0];
-    if (p) { p.normalize(); }   // el navegador puede trocear textos largos en varios nodos
-    procesar();
+    try {
+        var p = document.getElementsByTagName('plaintext')[0];
+        if (p) { p.normalize(); }   // el navegador puede trocear textos largos en varios nodos
+        procesar();
+    } finally {
+        if (window.libroCargarMarkdeep) { window.libroCargarMarkdeep(); }
+    }
 }
-if (document.body) { ejecutar(); }
+if (document.readyState !== 'loading') { ejecutar(); }
 else { document.addEventListener('DOMContentLoaded', ejecutar); }
 
 // ---------- Enlaces desde otra página a un bloque numerado (pagina.html#mdp-etiqueta) ----------

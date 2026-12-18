@@ -303,5 +303,11 @@ if (PAGINA_DEL_SISTEMA && /^\/libro\//.test(location.pathname)) { CABECERA = '- 
     }, {passive: true});
 })();
 
-// Mandatory activation line. DO NOT MODIFY OR RELOCATE
-((d,o)=>d.head.appendChild(((m)=>{m.dataset.theme=d.currentScript.src;return m;})(Object.assign(d.createElement('script'),{src:o.find((e)=>e.markdeepPath)?.markdeepPath??d.currentScript.src.replace(/[^/]*$/,'markdeep2.min.js')}))))(document,window.markdeepOptions);
+// Mandatory activation line (la de markdeep 2: pone su script con data-theme = este fichero). No se ejecuta aquí, sino
+// cuando markdeep-plus ha preparado el texto (window.libroCargarMarkdeep, que llama al acabar su DOMContentLoaded):
+// markdeep se carga asíncrono, y si llegaba del caché entre el final del documento y DOMContentLoaded, lo dibujaba
+// antes que markdeep-plus (pestañas, notas y piezas en crudo; pasaba al recargar las páginas de un códice en inglés,
+// cuyo catálogo cambia los tiempos: 18-12-2026). Si markdeep-plus no la llama en 10 s, se carga igual.
+((d,o,tema)=>{var hecho=false;window.libroCargarMarkdeep=()=>{if(hecho){return;}hecho=true;
+d.head.appendChild(((m)=>{m.dataset.theme=tema;return m;})(Object.assign(d.createElement('script'),{src:o.find((e)=>e.markdeepPath)?.markdeepPath??tema.replace(/[^/]*$/,'markdeep2.min.js')})));};
+setTimeout(window.libroCargarMarkdeep,10000);})(document,window.markdeepOptions,document.currentScript.src);
