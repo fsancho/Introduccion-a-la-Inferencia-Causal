@@ -99,13 +99,22 @@
         return t('{a} y {b}', {a: p.slice(0, -1).join(', '), b: p[p.length - 1]}) + ed;
     }
 
+    /** El número de una edición como ordinal, en los idiomas que lo escriben pegado al número (en inglés, «2nd»,
+     *  «3rd», «11th»); en español, el «.ª» lo pone el texto «({n}.ª ed.)». Si no es un número, tal cual. */
+    function ordinal(n) {
+        var idioma = window.CODICE_IDIOMA ? window.CODICE_IDIOMA.codigo : 'es';
+        if (idioma !== 'en' || !/^\d+$/.test(n)) { return n; }
+        var d = Number(n) % 100;
+        return n + (d >= 11 && d <= 13 ? 'th' : ({1: 'st', 2: 'nd', 3: 'rd'}[d % 10] || 'th'));
+    }
+
     /** La referencia completa en HTML (estilo autor-año, en español). */
     function referencia(r) {
         var partes = [];
         var autores = autoresLargos(r);
         partes.push((autores ? esc(autores) + ' ' : '') + '(' + esc(anio(r)) + ').');
         var titulo = esc(r.title || '');
-        var ed = r.edition && String(r.edition) !== '1' ? ' ' + t('({n}.ª ed.)', {n: esc(r.edition)}) : '';
+        var ed = r.edition && String(r.edition) !== '1' ? ' ' + t('({n}.ª ed.)', {n: esc(ordinal(String(r.edition)))}) : '';
         var libro = ['book', 'thesis', 'report', 'software', 'manuscript', 'dataset'].indexOf(r.type) >= 0;
         if (libro) {
             partes.push('<i>' + titulo + '</i>' + ed + '.');

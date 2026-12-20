@@ -8,7 +8,9 @@
    tocarlo), aparece un recuadro con su firma, su docstring y dónde está definido; con
    un clic, el recuadro se queda fijo hasta que se pulsa fuera o Esc. Sobre el nombre de
    una librería, en su include, se muestra su cabecera.
-   También cuentan las librerías citadas en el TEXTO como `código` (`Ejemplo.jl`): se marcan
+   Lo mismo con las librerías de Python (import ejemplo, from ejemplo import media) y de JavaScript
+   (cargar("ejemplo.js")) del códice, en los bloques de su lenguaje: cada bloque solo ve las de su lenguaje.
+   También cuentan las librerías citadas en el TEXTO como `código` (`Ejemplo.jl`, `ejemplo.py`): se marcan
    (con su cabecera) y sus funciones citadas en el texto también tienen ayuda; así la tienen
    las páginas sin bloques de código con include, como las pistas de los proyectos.
 
@@ -64,17 +66,65 @@
     }
 
     var RE_INCLUDE = /include\("([^"]+\.jl)"\)/g;
+    // Lo que carga un bloque de Python (import a.b, c / from a.b import x: los módulos) y uno de JavaScript (cargar)
+    var RE_IMPORT = /^[ \t]*(?:from[ \t]+([\w.]+)[ \t]+import\b|import[ \t]+([\w., \t]+))/gm;
+    var RE_CARGAR = /\b(?:cargar|load)\(\s*["'`](?:\.\/)?([^"'`:]+\.js)["'`]/g;
     function base(ruta) { return ruta.split('/').pop(); }
 
-    // Un `código` en línea que sea el nombre de un fichero de Julia: `Ejemplo.jl`
-    var RE_FICHERO = /^([\wÀ-ɏ]+\.jl)$/;
+    // Un `código` en línea que sea el nombre de un fichero de código: `Ejemplo.jl`, `ejemplo.py`, `ejemplo.js`
+    var RE_FICHERO = /^([\wÀ-ɏ]+\.(?:jl|py|js))$/;
+
+    // El lenguaje de un bloque de código: el de su bloque ejecutable (clase lenguaje-…, de markdeep-plus.js) o, en
+    // uno que solo se muestra, el de su resaltado; si no, Julia
+    var SINONIMOS = {js: 'javascript', py: 'python', python3: 'python', jl: 'julia'};
+    function lenguajeDe(codigo) {
+        var vivo = codigo.closest('[class*="lenguaje-"]');
+        var m = vivo && /(?:^|\s)lenguaje-([a-z0-9]+)/.exec(vivo.className);
+        if (!m) {
+            var clases = codigo.className + ' ' + (codigo.parentElement ? codigo.parentElement.className : '');
+            m = /(?:^|\s)(?:language-|lang-)?(python|py|javascript|js)(?:\s|$)/.exec(clases);
+        }
+        var l = m ? m[1] : 'julia';
+        return SINONIMOS[l] || l;
+    }
+    // El lenguaje de una librería (las de Julia no lo llevan en el índice)
+    function lenguajeLib(A, lib) { return (A.librerias[lib] && A.librerias[lib].lenguaje) || 'julia'; }
+    // La librería de un módulo de Python (ejemplo, paquete.parte), o la de su paquete
+    function libDeModulo(A, modulo) {
+        var M = A.modulos || {}, partes = modulo.split('.');
+        for (var k = partes.length; k > 0; k--) {
+            var l = M[partes.slice(0, k).join('.')];
+            if (l) { return l; }
+        }
+        return null;
+    }
+    // Lo que carga el texto de un bloque, según su lenguaje: las librerías de Julia por su nombre de fichero; las
+    // de Python, por su módulo (se resuelven con el índice, A.modulos); las de JavaScript, por su ruta
+    function cargadas(texto, lenguaje) {
+        var r = [], m;
+        if (lenguaje === 'python') {
+            RE_IMPORT.lastIndex = 0;
+            while ((m = RE_IMPORT.exec(texto)) !== null) {
+                if (m[1]) { r.push({modulo: m[1]}); }
+                else { m[2].split(',').forEach(function (x) { x = x.trim().split(/\s+/)[0]; if (x) { r.push({modulo: x}); } }); }
+            }
+        } else if (lenguaje === 'javascript') {
+            RE_CARGAR.lastIndex = 0;
+            while ((m = RE_CARGAR.exec(texto)) !== null) { r.push(m[1]); }
+        } else {
+            RE_INCLUDE.lastIndex = 0;
+            while ((m = RE_INCLUDE.exec(texto)) !== null) { r.push(base(m[1])); }
+        }
+        return r;
+    }
 
     function empezar() {
         var codigos = Array.prototype.slice.call(document.querySelectorAll('pre code'));
-        var texto = codigos.map(function (c) { return c.textContent; }).join('\n');
-        var usadas = [], m;
-        RE_INCLUDE.lastIndex = 0;
-        while ((m = RE_INCLUDE.exec(texto)) !== null) { usadas.push(base(m[1])); }
+        var usadas = [];
+        codigos.forEach(function (c) {
+            c.dataset.ayudaLenguaje = lenguajeDe(c);
+            usadas = usadas.concat(cargadas(c.textContent, c.dataset.ayudaLenguaje));
+        });
         // También cuentan las librerías citadas en el TEXTO (`Ejemplo.jl`): así una página sin
         // bloques de código que las carguen (los proyectos, por ejemplo) tiene la ayuda de las
         // librerías que menciona y de sus funciones. (Lo que no sea una librería, se ignora.)
@@ -88,11 +138,17 @@
             if (!A) { return; }
             document.head.append(Object.assign(document.createElement('link'),
                                                {rel: 'stylesheet', href: AQUI + 'ayuda.css'}));
+            // (los módulos de Python, ya con el índice: a su librería)
+            usadas = usadas.map(function (u) { return typeof u === 'string' ? u : libDeModulo(A, u.modulo); })
+                           .filter(Boolean);
             var libs = cierre(usadas, A);
             codigos.forEach(function (c) { marcar(c, A, libs); });
             // En el texto: `Ejemplo.jl` (una librería del libro) muestra su cabecera, como su include
             enLinea.forEach(function (c) {
                 var lib = c.textContent.trim();
+                if (!A.librerias[lib]) {                // (una de Python o JavaScript en una subcarpeta, por su nombre)
+                    lib = Object.keys(A.librerias).filter(function (k) { return base(k) === lib && A.librerias[k].ruta; })[0] || lib;
+                }
                 if (A.librerias[lib]) { c.classList.add('ayuda-nombre'); c.dataset.lib = lib; }
                 else if (A.practicas && A.practicas[lib] && !c.closest('a')) {
                     // una práctica (`Busquedas.jl`): un enlace a su fichero, y su cabecera al pasar el ratón
@@ -133,15 +189,23 @@
         return libs;
     }
 
-    /** Las definiciones de `nombre` en las librerías de la página. */
-    function definiciones(nombre, A, libs) {
-        return (A.nombres[nombre] || []).filter(function (e) { return libs.has(e.lib); });
+    /** Las definiciones de `nombre` en las librerías de la página (y, en un bloque, solo las de su lenguaje). */
+    function definiciones(nombre, A, libs, lenguaje) {
+        return (A.nombres[nombre] || []).filter(function (e) {
+            return libs.has(e.lib) && (!lenguaje || lenguajeLib(A, e.lib) === lenguaje);
+        });
+    }
+    // El enlace al código de una librería: las de Python y JavaScript llevan su ruta desde la raíz
+    function enlaceLib(A, lib) {
+        var L = A.librerias[lib];
+        return L && L.ruta ? RAIZ + L.ruta : CODIGO + lib;
     }
 
     // ── Marcar los nombres en el código ────────────────────────────────────────────
     var RE_NOMBRE = /@?[A-Za-z_À-ɏΑ-ω][\wÀ-ɏΑ-ω!′]*/g;
 
     function marcar(codigo, A, libs) {
+        var lenguaje = codigo.dataset.ayudaLenguaje || 'julia';
         var andador = document.createTreeWalker(codigo, NodeFilter.SHOW_TEXT);
         var nodos = [];
         while (andador.nextNode()) { nodos.push(andador.currentNode); }
@@ -149,8 +213,10 @@
             var padre = nodo.parentElement;
             if (padre.closest('.hljs-comment')) { return; }
             if (padre.closest('.hljs-string')) {               // "Ejemplo.jl" en un include: la librería
-                var lib = /^"(?:[^"]*\/)?([^"\/]+\.jl)"$/.exec(nodo.textContent.trim());
-                if (lib && A.librerias[lib[1]] && /include\($/.test(textoAntes(padre))) {
+                var s = nodo.textContent.trim();
+                var lib = lenguaje === 'javascript' ? /^["'`](?:\.\/)?([^"'`]+\.js)["'`]$/.exec(s)    // ("ejemplo.js" en un cargar)
+                                                    : /^"(?:[^"]*\/)?([^"\/]+\.jl)"$/.exec(s);
+                if (lib && A.librerias[lib[1]] && /(include|cargar|load)\($/.test(textoAntes(padre))) {
                     envolver(nodo, 0, nodo.textContent.length, {lib: lib[1]});
                 }
                 return;
@@ -158,27 +224,40 @@
             var tx = nodo.textContent, trozos = [], r;
             RE_NOMBRE.lastIndex = 0;
             while ((r = RE_NOMBRE.exec(tx)) !== null) {
-                var nombre = r[0], defs = definiciones(nombre, A, libs);
-                if (!defs.length) { continue; }
+                var nombre = r[0];
                 var despues = tx.slice(r.index + nombre.length);
                 var antes = tx.slice(0, r.index);
+                // un módulo de Python en su import (import ejemplo, from paquete.parte import x): la librería
+                var linea = lenguaje === 'python' ? textoAntes(nodo, 80) + antes : '';
+                if (lenguaje === 'python' &&
+                    /(?:^|\n)[ \t]*(?:from[ \t]+|import[ \t]+(?:[\w.]+(?:[ \t]+as[ \t]+\w+)?[ \t]*,[ \t]*)*)$/.test(linea)) {
+                    var completo = (nombre + despues).match(/^[\w.]+/)[0], lm = libDeModulo(A, completo);
+                    if (lm && libs.has(lm)) { trozos.push([r.index, r.index + completo.length, null, lm]); RE_NOMBRE.lastIndex = r.index + completo.length; }
+                    continue;
+                }
+                var defs = definiciones(nombre, A, libs, lenguaje);
+                if (!defs.length) { continue; }
                 var esTipo = defs.some(function (e) { return e.tipo === 'tipo'; });
                 var llamada = /^\.?\(/.test(despues) || (despues === '' && /^\.?\(/.test(textoDespues(nodo)));
                 var anotacion = /(::|<:)\s*$/.test(antes) || (antes === '' && /(::|<:)\s*$/.test(textoAntes(nodo)));
-                if (llamada || esTipo || anotacion || nombre[0] === '@') {
+                // (en Julia, los tipos se marcan siempre; en Python y JavaScript, una clase solo cuando se llama
+                // a su constructor: su nombre puede ser también el de otra cosa)
+                // (y en Python, lo que se trae con from ejemplo import media)
+                var traido = lenguaje === 'python' && /(?:^|\n)[ \t]*from[ \t]+[\w.]+[ \t]+import[ \t]+[\w, \t()]*$/.test(linea);
+                if (llamada || (esTipo && lenguaje === 'julia') || anotacion || traido || nombre[0] === '@') {
                     trozos.push([r.index, r.index + nombre.length, nombre]);
                 }
             }
             for (var i = trozos.length - 1; i >= 0; i--) {         // de atrás adelante: los índices no cambian
-                envolver(nodo, trozos[i][0], trozos[i][1], {nombre: trozos[i][2]});
+                envolver(nodo, trozos[i][0], trozos[i][1], trozos[i][3] ? {lib: trozos[i][3]} : {nombre: trozos[i][2]});
             }
         });
     }
 
     // El texto inmediatamente anterior / posterior a un nodo dentro del bloque (para "include(" y "(")
-    function textoAntes(n) {
+    function textoAntes(n, cuanto) {
         var s = '';
-        for (var p = n; p && s.length < 12; p = anterior(p)) { if (p !== n) { s = p.textContent + s; } }
+        for (var p = n; p && s.length < (cuanto || 12); p = anterior(p)) { if (p !== n) { s = p.textContent + s; } }
         return s;
     }
     function textoDespues(n) {
@@ -269,18 +348,19 @@
         if (objetivo.dataset.lib) {
             var L = A.librerias[objetivo.dataset.lib];
             return '<div class="ayuda-cab"><code>' + esc(objetivo.dataset.lib) + '</code> <span class="ayuda-tipo">' + t('librería') + '</span>' +
-                   ' <a href="' + CODIGO + objetivo.dataset.lib + '" target="_blank" rel="noopener">' + t('ver el código') + '</a></div>' +
+                   ' <a href="' + enlaceLib(A, objetivo.dataset.lib) + '" target="_blank" rel="noopener">' + t('ver el código') + '</a></div>' +
                    '<pre class="ayuda-texto">' + esc(L.cabecera || t('(sin cabecera)')) + '</pre>' +
                    (L.incluye.length ? '<div class="ayuda-pie">' + t('Carga también: {librerias}', {librerias:
                        L.incluye.map(function (x) { return '<code>' + esc(x) + '</code>'; }).join(', ')}) + '</div>' : '');
         }
         var nombre = objetivo.dataset.nombre;
-        return definiciones(nombre, A, libs).map(function (e) {
+        var bloque = objetivo.closest('code[data-ayuda-lenguaje]');
+        return definiciones(nombre, A, libs, bloque ? bloque.dataset.ayudaLenguaje : null).map(function (e) {
             var firmas = e.firmas.length ? '<pre class="ayuda-firma">' + esc(e.firmas.join('\n')) + '</pre>' : '';
             var doc = e.doc ? markdown(e.doc) : '<p class="ayuda-sin">' + t('(sin documentación: mira su código)') + '</p>';
             return '<div class="ayuda-cab"><code>' + esc(nombre) + '</code> <span class="ayuda-tipo">' + esc(CLASES[e.tipo] || e.tipo) +
                    '</span></div>' + firmas + '<div class="ayuda-doc">' + doc + '</div>' +
-                   '<div class="ayuda-pie">' + t('{fichero}, línea {linea}', {fichero: '<a href="' + CODIGO + e.lib +
+                   '<div class="ayuda-pie">' + t('{fichero}, línea {linea}', {fichero: '<a href="' + enlaceLib(A, e.lib) +
                    '" target="_blank" rel="noopener">' + esc(e.lib) + '</a>', linea: e.linea}) + '</div>';
         }).join('<hr>');
     }

@@ -138,7 +138,15 @@
         self.addEventListener('unhandledrejection', function (e) { salida.push(texto_('errorPromesa', {error: texto(e.reason, true)})); e.preventDefault(); });
 
         // Las ayudas para los bloques: cargar una librería del códice y añadir una figura
-        self.cargar = function (nombre) { importScripts(new URL(nombre, BASE).href); };
+        // (una vez por sesión, como el import de Python: cargarla otra vez daría error si tiene let, const o class en
+        // su primer nivel; tras editarla, «Reiniciar» la vuelve a cargar)
+        var cargadas = {};
+        self.cargar = function (nombre) {
+            var url = new URL(nombre, BASE).href;
+            if (cargadas[url]) { return; }
+            importScripts(url);
+            cargadas[url] = true;
+        };
         self.figura = function (x) { figuras.push(x); };
         // Lo que comparten los bloques de otros lenguajes (compartido.nombre) y compartir(nombre, valor) para dejarles algo
         // (datos que se puedan copiar entre hilos: números, cadenas, arrays, objetos…)
