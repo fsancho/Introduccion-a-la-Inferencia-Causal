@@ -18,6 +18,9 @@
     // Los textos, en el idioma del códice (md/idioma.js; sin él, en español)
     var I18N = window.CODICE_IDIOMA, t = I18N ? I18N.t : function (s, d) {
         return d ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in d ? d[k] : m; }) : s; };
+    // (el papel de un concepto donde aparece, como lo guarda el mapa —en español, herramientas/mapa/proponer_conceptos.jl—)
+    var ROLES = {'usa': t('usa'), 'amplía': t('amplía'), 'ejemplo': t('ejemplo'), 'práctica': t('práctica'),
+                 'se anticipa': t('se anticipa'), 'también se presenta aquí': t('también se presenta aquí')};
     var tn = I18N ? I18N.tn : function (n, uno, varios, d) { return t(n === 1 ? uno : varios, Object.assign({n: n}, d)); };
     // (los textos fijos de index.html, data-t, YA: antes de conectar los controles, que traducirlos después los rehace)
     if (I18N) { I18N.traducirPagina(); }
@@ -1096,7 +1099,7 @@
         if (c.aparece_en && c.aparece_en.length) {
             listas += seccionPlegable('aparece', t('Dónde aparece también'), c.aparece_en.length, '<ul>' + c.aparece_en.map(a => '<li><a href="' + enlaceSeccion(a) + '" target="_blank">' +
                 tex(nombreUnidad(a.unidad)) + (a.seccion ? ' › ' + tex(a.seccion) : '') + '</a>' +
-                (a.rol ? ' <span class="rol">(' + escapar(a.rol) + ')</span>' : '') + '</li>').join('') + '</ul>');
+                (a.rol ? ' <span class="rol">(' + escapar(ROLES[a.rol] || a.rol) + ')</span>' : '') + '</li>').join('') + '</ul>');
         }
         if (c.codigo && c.codigo.length) {
             listas += seccionPlegable('codigo', t('Código'), c.codigo.length, '<ul>' + c.codigo.map(k => '<li><code>' + escapar(k) + '</code></li>').join('') + '</ul>');

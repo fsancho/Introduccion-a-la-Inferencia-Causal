@@ -462,11 +462,12 @@ end
 Sin rutas del disco en los mensajes: el bloque se llama "bloque" y la carpeta temporal no se
 ve, ni el nombre del módulo de la sesión (Main.Sesion_3.PropositionalLogic.FormulaPL →
 PropositionalLogic.FormulaPL, como en el REPL; :module en como_texto solo lo quita de los
-tipos definidos en la propia sesión).
+tipos definidos en la propia sesión; ni «in `Main.Sesion_2`» al final de un UndefVarError, que
+además cambiaría el resultado guardado según cuántas páginas se ejecutan en el mismo proceso).
 """
 limpiador(fichero, s::Sesion) = t -> t === nothing ? nothing :
     replace(t, fichero => "bloque", s.directorio * Base.Filesystem.path_separator => "",
-            r"\bMain\.Sesion_\d+\." => "")
+            r"\bMain\.Sesion_\d+\." => "", r" in `Main\.Sesion_\d+`" => "")
 
 limpiar_salida(limpiar, salida) = replace(limpiar(salida), r"\[ Info: Saved animation to [^\n]*\n" => "")
 

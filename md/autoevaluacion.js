@@ -429,6 +429,10 @@
     }
 
     var ETIQUETAS_ESTADO = {ok: t('✔ comprobada'), dudosa: t('⚠ dudosa'), fallo: t('✗ fallo')};
+    // (el tipo y el nivel de una pregunta se guardan con su nombre en español; al autor, en su idioma)
+    var TIPOS = {opcion: t('opción múltiple'), numerica: t('numérica'), codigo: t('de código')};
+    var NIVELES = {recordar: t('recordar'), comprender: t('comprender'), aplicar: t('aplicar'), analizar: t('analizar'),
+                   evaluar: t('evaluar'), crear: t('crear')};
 
     function pregunta(q, i, repasoHref, textoRepaso, autor, alResponder) {
         var div = document.createElement('div');
@@ -439,7 +443,7 @@
             html += '<div class="autoeval-autor">' +
                 '<span class="autoeval-estado ' + esc(q.comprobacion_estado || '') + '">' + esc(ETIQUETAS_ESTADO[q.comprobacion_estado] || q.comprobacion_estado || '') + '</span> ' +
                 (q.revisado ? '<span class="autoeval-revisada">' + t('revisada') + '</span> ' : '<span class="autoeval-sin-revisar">' + t('sin revisar') + '</span> ') +
-                esc(q.tipo) + (q.nivel ? ' · ' + esc(q.nivel) : '') + (q.reparada ? ' · ' + t('reparada') : '') +
+                esc(TIPOS[q.tipo] || q.tipo) + (q.nivel ? ' · ' + esc(NIVELES[q.nivel] || q.nivel) : '') + (q.reparada ? ' · ' + t('reparada') : '') +
                 (q.conceptos && q.conceptos.length ? ' · ' + esc(q.conceptos.join(', ')) : '') +
                 (q.comprobacion_nota ? '<br>' + esc(q.comprobacion_nota) : '') + '</div>';
         }

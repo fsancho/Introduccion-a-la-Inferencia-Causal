@@ -182,7 +182,7 @@
             var tx = d.t === 'c' ? (d.tx + (d.re ? ' ' + d.re : '') + (d.rq && d.rq.length ? ' (Requisitos: ' + d.rq.join(', ') + '.)' : ''))
                    : d.t === 'f' ? ((d.fi || '') + '\n' + (d.tx || ''))
                    : d.tx;
-            if (d.us) tx += ' (Usos típicos: ' + d.us + ')';
+            if (d.us) tx += ' (' + t('Usos típicos: {usos}', {usos: d.us}) + ')';
             out.push({ti: d.ti, ru: d.ru, tx: tx, u: d.u, t: d.t});
         }
         return out;
@@ -992,7 +992,7 @@
             var hecho = false;
             try { hecho = document.execCommand('copy'); } catch (e) { /* (sin permiso) */ }
             ta.remove();
-            hecho ? ok() : mal(new Error('el navegador no deja copiar'));
+            hecho ? ok() : mal(new Error(t('el navegador no deja copiar')));
         });
     }
     // El botón: `obtener` devuelve (una promesa de) el texto que se copia; debajo, el aviso y el texto, por si acaso
