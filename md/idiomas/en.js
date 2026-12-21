@@ -554,7 +554,7 @@
 "Pensándolo otra vez…": "Thinking it over again…",
 "Explicando el trozo seleccionado…": "Explaining the selected passage…",
 "Fuentes de esta explicación": "Sources of this explanation",
-"Explicada por {modelo} ({segundos} s) con el texto que rodea al trozo y fragmentos del libro; lo marcado «Fuera del libro» no sale de él. Puede equivocarse: compruébalo en las fuentes.": "Explained by {modelo} ({segundos} s) using the text around the passage and excerpts from the book; anything marked “Fuera del libro” does not come from it. It can be wrong: check it against the sources.",
+"Explicada por {modelo} ({segundos} s) con el texto que rodea al trozo y fragmentos del libro; lo marcado «Fuera del libro» no sale de él. Puede equivocarse: compruébalo en las fuentes.": "Explained by {modelo} ({segundos} s) using the text around the passage and excerpts from the book; anything marked “Outside the book” does not come from it. It can be wrong: check it against the sources.",
 "No se ha podido explicar: {error}": "Could not explain it: {error}",
 "no se han podido leer las instrucciones del asistente": "could not read the assistant's instructions",
 "Copia la pregunta, con los fragmentos del libro, para pegarla en el chat de un modelo de lenguaje": "Copies the question, with the excerpts from the book, to paste it into a language model chat",

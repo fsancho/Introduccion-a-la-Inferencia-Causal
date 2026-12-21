@@ -44,6 +44,8 @@
     var I18N = window.CODICE_IDIOMA, t = I18N ? I18N.t : function (s, d) {
         return d ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in d ? d[k] : m; }) : s; };
     var tn = I18N ? I18N.tn : function (n, uno, varios, d) { return t(n === 1 ? uno : varios, Object.assign({n: n}, d)); };
+    // Qué es cada nombre del índice de la ayuda (su `tipo`, en español), como lo ve el lector
+    var CLASES = {'función': t('función'), 'tipo': t('tipo'), 'constante': t('constante')};
     // Los segundos con la coma decimal del idioma (en español, «1,25 s»)
     var COMA = (1.5).toLocaleString(I18N ? I18N.codigo : 'es').replace(/\d/g, '') || ',';
     function decimal(x) { return String(x).replace('.', COMA); }
@@ -586,7 +588,7 @@
             vistos.add(nombre);
             var e = entradas.filter(function (x) { return libs.has(x.lib); })[0] || entradas[0];
             if (!e.doc) { continue; }
-            out.push({ti: nombre, ru: e.lib + (e.tipo ? ' · ' + e.tipo : ''), tx: e.doc.slice(0, 1400), u: LIBRERIAS() + '/' + e.lib});
+            out.push({ti: nombre, ru: e.lib + (e.tipo ? ' · ' + (CLASES[e.tipo] || e.tipo) : ''), tx: e.doc.slice(0, 1400), u: LIBRERIAS() + '/' + e.lib});
         }
         return out;
     }

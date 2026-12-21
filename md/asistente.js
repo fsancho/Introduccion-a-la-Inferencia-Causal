@@ -533,7 +533,9 @@
         h = h.replace(/\$\$([\s\S]+?)\$\$/g, function (_, m) { return guardar('\\[' + esc(m) + '\\]'); });
         h = h.replace(/\$([^$\n]+?)\$/g, function (_, m) { return guardar('\\(' + esc(m) + '\\)'); });
         // 2. El texto
-        h = esc(h).replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>').replace(/(^|\n)\s*[*-]\s+/g, '$1• ');
+        h = esc(h).replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>').replace(/(^|\n)\s*[*-]\s+/g, '$1• ')
+            // (la cursiva, *así*: pegada a lo que marca, y con un espacio o un signo a cada lado)
+            .replace(/(^|[\s(«"“¡¿])\*(?=\S)([^*\n]*?\S)\*(?=$|[\s.,;:!?)»"”])/g, '$1<em>$2</em>');
         h = h.replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g, function (m, lista) {
             return lista.split(/\s*,\s*/).map(function (n) {
                 var f = frag[+n - 1];
