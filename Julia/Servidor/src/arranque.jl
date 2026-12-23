@@ -47,6 +47,7 @@ const IR = Ref("")                      # (si ya estaba abierto: a dónde se va 
 const ERROR = Ref("")
 const PREGUNTADO = Ref(0.0)             # (la última vez que la página preguntó)
 const NAVEGADOR = Ref(false)            # (si se abrió el navegador en ella)
+const VENTANA = Ref(false)              # (el Scriptorium abierto con su icono: sin ventana de consola que cerrar)
 
 # ── Los PERFILES: las fases de cada programa, en orden ([clave, rótulo, detalle, ¿solo si aparece?]), lo que se ve
 #    mientras tanto y el título. Los textos, con t(): en el idioma de la página (el del autor o el del códice) ──
@@ -80,6 +81,7 @@ function consejos()
         t("<b>¿Por qué tarda?</b> La primera vez, Julia descarga y compila lo que necesita. Las siguientes veces, el Scriptorium se abre en unos segundos."),
         t("El <b>Scriptorium</b> es tu biblioteca personal: desde él creas códices, abres el panel de cada uno y lo pones al día con el sistema."),
         t("Cada códice tiene su <b>panel</b>, que se abre desde aquí: en él se escribe, se revisa lo que propone un modelo y se publica."),
+        VENTANA[] ? t("Para cerrar el Scriptorium, cierra esta ventana. Si tienes algún panel abierto, sigue en marcha hasta que lo cierres.") :
         t("Para cerrar el Scriptorium (y los paneles que hayas abierto desde él), cierra la ventana donde se arrancó.")] :
     p == :panel ? [
         t("<b>¿Por qué tarda?</b> La primera vez que se abre un panel, Julia compila su código. Las siguientes veces tarda mucho menos."),
@@ -165,7 +167,7 @@ function estado()
          "plan" => [Dict("clave" => c, "rotulo" => r, "detalle" => d, "opcional" => o) for (c, r, d, o) in plan()],
          "fases" => [Dict("clave" => c, "desde" => round(s; digits = 1)) for (c, s) in FASES],
          "segundos" => round(Int, time() - INICIO[]), "ultima" => ULTIMA[],
-         "salida" => join(LINEAS[max(1, end-150):end], "\n"), "ir" => IR[], "error" => ERROR[])
+         "salida" => join(LINEAS[max(1, end-150):end], "\n"), "ir" => IR[], "error" => ERROR[], "ventana" => VENTANA[])
 end
 
 function pagina()
@@ -238,14 +240,16 @@ function primero_libre(puertos)
 end
 
 """
-    empezar(raiz, puerto; perfil, titulo = "", idioma_autor = false, navegador) -> Bool
+    empezar(raiz, puerto; perfil, titulo = "", idioma_autor = false, navegador, abridor) -> Bool
 
 Sirve la página de arranque en `puerto` y abre el navegador en ella. `perfil`: `:scriptorium`, `:panel` o `:servidor`
 (sus fases); con `idioma_autor`, la página sale en el idioma del autor (si no, en el del códice de `raiz`). Sin
-navegador (CODICE_NO_NAVEGADOR=1), o si el puerto no está libre, no hace nada y devuelve `false`.
+navegador (CODICE_NO_NAVEGADOR=1), o si el puerto no está libre, no hace nada y devuelve `false`. `abridor(url)`: quién abre
+la página, si no es el navegador de siempre (la ventana propia del Scriptorium; `ventana`, para que la página lo sepa).
 """
 function empezar(raiz, puerto; perfil, titulo = "", idioma_autor = false,
-                 navegador = get(ENV, "CODICE_NO_NAVEGADOR", "") in ("", "0"))
+                 navegador = get(ENV, "CODICE_NO_NAVEGADOR", "") in ("", "0"), abridor = abrir, ventana = false)
+    VENTANA[] = ventana
     RAIZ[] = raiz; PERFIL[] = perfil; TITULO[] = titulo; PUERTO[] = puerto
     push!(FASES, ("julia", 0.0))
     try Idioma.cargar!(raiz; codigo = idioma_autor ? Idioma.idioma_del_autor() : Idioma.idioma_del_libro(raiz)) catch end
@@ -257,7 +261,7 @@ function empezar(raiz, puerto; perfil, titulo = "", idioma_autor = false,
             sock = try accept(srv) catch; break end
             @async atender(sock)
         end
-        abrir("http://127.0.0.1:$puerto/")
+        abridor("http://127.0.0.1:$puerto/")
         NAVEGADOR[] = true
         return true
     catch

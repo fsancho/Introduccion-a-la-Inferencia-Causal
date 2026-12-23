@@ -63,7 +63,7 @@
     <p class="consejo" id="consejo"></p>
     <details><summary data-t>Detalles (lo que ha escrito Julia)</summary><pre id="salida"></pre></details>
   </div>
-  <p style="font-size:.85em;color:#777;text-align:center" data-t>Esta pestaña cambiará sola en cuanto esté listo. Para cerrarlo, cierra la ventana donde se arrancó.</p>
+  <p id="cerrarlo" style="font-size:.85em;color:#777;text-align:center" data-t>Esta pestaña cambiará sola en cuanto esté listo. Para cerrarlo, cierra la ventana donde se arrancó.</p>
 </main>
 <script>
 var t = CODICE_IDIOMA.t;
@@ -97,6 +97,7 @@ function pintar(r) {
   if (r.titulo && $('titulo').textContent !== r.titulo) document.title = $('titulo').textContent = r.titulo;
   if (r.plan) PLAN = r.plan;
   if (r.destino) destino = r.destino;
+  if (r.ventana) $('cerrarlo').hidden = true;
   if (r.consejos && !CONSEJOS.length) {
     CONSEJOS = r.consejos; consejo = Math.floor(Math.random() * CONSEJOS.length);
     cambiarConsejo(); consejos = setInterval(cambiarConsejo, 7000);
