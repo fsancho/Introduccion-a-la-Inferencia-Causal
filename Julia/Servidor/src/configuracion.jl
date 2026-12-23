@@ -88,6 +88,16 @@ function lenguajes_codigo(raiz)
     return lista
 end
 
+"""
+    solo_navegador(raiz) -> Bool
+
+¿Se ejecuta TODO el código del códice en el navegador del lector, sin instalar nada? Lo es un códice cuyo único lenguaje
+es JavaScript (`[codigo] lenguaje = "javascript"`, sin otros declarados) y sin servidores acompañantes: no necesita
+paquete de prácticas (publicar.jl no lo hace ni lo publica).
+"""
+solo_navegador(raiz) = first.(lenguajes_codigo(raiz)) == ["javascript"] &&
+                       isempty(get(configuracion_libro(raiz), "servidores", Any[]))
+
 # ── Las librerías y lo que cargan ──
 # Las librerías de un libro pueden estar en un solo nivel (Julia/Librerias/Busqueda.jl, que carga include("Grafos.jl")) o en
 # subcarpetas, con un fichero de ENTRADA arriba (Julia/Librerias/PropositionalLogic.jl, que carga

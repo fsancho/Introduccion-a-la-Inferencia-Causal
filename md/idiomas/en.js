@@ -497,6 +497,8 @@
 "Recursos": "Resources",
 "Empieza aquí": "Start here",
 "Instala Julia y el paquete de prácticas": "Install Julia and the exercise package",
+"El código del libro se ejecuta en tu navegador, sin instalar nada": "The book's code runs in your browser, with nothing to install",
+"Un bloque `~~~~ JS live` se ejecuta en el navegador del lector, sin instalar nada, con las librerías del libro, que están en la carpeta `{librerias}`: basta con `cargar` y el nombre de la librería.": "A `~~~~ JS live` block runs in the reader's browser, with nothing to install, with the codex's libraries, which are in the folder `{librerias}`: just `load` the library by name.",
 "Mapa de Conceptos": "Concept Map",
 "Los conceptos del libro, dónde se explican y de qué dependen": "The concepts of the codex, where they are explained and what they depend on",
 "Cursos que usan este libro": "Courses that use this codex",

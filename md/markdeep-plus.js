@@ -590,6 +590,32 @@ function procesar() {
         });
     })();
 
+    // ---------- Pasada 0 bis b: citas de UNA sola línea ----------
+    // Markdeep 2.01 solo reconoce una cita («> texto», sin sangrar) si tiene dos líneas o más; con una, deja el «>» a la
+    // vista. Una línea así, sola en su párrafo, recibe detrás otra vacía, «>», que no se ve.
+    (function citasDeUnaLinea() {
+        var valla = null, anteriorVacia = true, inicioDeLinea = true;
+        nodos.forEach(function (nodo) {
+            var texto = nodo.nodeValue, lineas = texto.split('\n');
+            for (var i = 0; i < lineas.length; i++) {
+                var linea = lineas[i], alInicio = (i > 0) || inicioDeLinea;
+                if (!alInicio) { anteriorVacia = false; continue; }
+                var m = RE_VALLA.exec(linea);
+                if (m) {
+                    if (valla === null) { valla = m[1]; }
+                    else if (m[1].charAt(0) === valla.charAt(0) && /^[ \t]*(~{3,}|`{3,})[ \t]*$/.test(linea)) { valla = null; }
+                } else if (valla === null && anteriorVacia && /^>[ \t]*[^ \t>]/.test(linea) &&
+                           i + 1 < lineas.length && /^[ \t]*$/.test(lineas[i + 1])) {
+                    lineas[i] = linea + '\n>';
+                }
+                anteriorVacia = /^[ \t]*$/.test(linea);
+            }
+            var nuevo = lineas.join('\n');
+            if (nuevo !== texto) { nodo.nodeValue = nuevo; }
+            if (texto.length) { inicioDeLinea = texto.charAt(texto.length - 1) === '\n'; }
+        });
+    })();
+
     // ---------- Pasada 0 ter: filas de imágenes que bloquearían la página ----------
     // Markdeep mira si cada línea es SOLO imágenes con una expresión regular que exige leyendas
     // de 100 caracteres como mucho y sin «]». Una leyenda de figura citable («Figura [x]: …») o

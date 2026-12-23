@@ -44,13 +44,22 @@ contexto.cargar = contexto.load = (nombre) => {
     cargadas.add(f);
 };
 
+// Los let, const y class de primer nivel de un bloque, como var: lo mismo que hace la página (así un bloque puede volver
+// a declarar un nombre de otro, y lo declarado queda en globalThis). Es su mismo código, leído de md/ejecutor_javascript.js
+const redefinible = (() => {
+    const fuente = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'md', 'ejecutor_javascript.js'), 'utf8');
+    const m = /\/\/ <redefinible>[^\n]*\n([\s\S]*?)\/\/ <\/redefinible>/.exec(fuente);
+    if (!m) { throw new Error('md/ejecutor_javascript.js: no encuentro el trozo <redefinible>'); }
+    return new Function(m[1] + '\nreturn redefinible;')();
+})();
+
 (async () => {
     const lineas = [];
     for (const p of datos.pasos) {
         salida = [];
         let error = null;
         try {
-            let codigo = p.codigo, v;
+            let codigo = redefinible(p.codigo), v;
             try {
                 v = vm.runInContext(codigo, contexto, {filename: 'bloque ' + p.k});
             } catch (e) {

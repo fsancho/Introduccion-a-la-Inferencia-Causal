@@ -549,7 +549,7 @@
         });
         return previos.reduce(function (p, x) {
             // (sin avisos de desfase: los pide un bloque posterior, que es quien va a usar lo que definen)
-            return p.then(function (bien) { x.sinAvisos = true; return bien && ejecutarUno(x); });
+            return p.then(function (bien) { x.sinAvisos = true; return bien && ejecutarPrevio(x); });
         }, Promise.resolve(true));
     }
     var navegador = {};
@@ -583,7 +583,7 @@
     // fragmentos numerables {ti, ru, tx, u}; como mucho 6, en el orden en que aparecen
     function ayudaPara(texto, A) {
         var libs = libreriasDeLaPagina(A), out = [], vistos = new Set(), m;
-        var re = /(@?[A-Za-z_][\w!]*)\s*\.?\(/g;
+        var re = /(@?[A-Za-z_À-ɏΑ-ω][\wÀ-ɏΑ-ω!′]*)\s*\.?\(/g;
         while ((m = re.exec(texto)) !== null && out.length < 6) {
             var nombre = m[1], entradas = A.nombres[nombre];
             if (!entradas || vistos.has(nombre)) { continue; }
@@ -652,6 +652,14 @@
         }
     };
 
+    // Ejecuta un bloque ANTERIOR al que se ha pedido; true si se puede seguir con el siguiente. Un EJERCICIO que falla
+    // no corta: su código es el del lector, a medio escribir (o el de partida, vacío). Salvo que haya reiniciado la
+    // sesión (tiempo agotado): entonces ya no está lo que definieron los de antes.
+    function ejecutarPrevio(b) {
+        var habia = ejecutados.size;
+        return ejecutarUno(b).then(function (bien) { return bien || (b.ejercicio && ejecutados.size >= habia); });
+    }
+
     /** Ejecuta el bloque k, ejecutando antes los anteriores que aún no se hayan ejecutado en esta sesión. */
     function ejecutar(k) {
         var objetivo = bloques[k];                       // el bloque que ha pedido el alumno: el que está mirando
@@ -693,7 +701,7 @@
                         if (objetivo.detener) { return false; }        // "Detener" entre dos bloques
                         ponerEstado(objetivo, t('ejecutando antes los bloques anteriores: '), 'ej-ocupado',
                                     [enlaceA(b, t('{i} de {n}', {i: j + 1, n: n})), document.createTextNode('…')]);
-                        return ejecutarUno(b).then(function (ok) { if (!ok) { fallido = b; } return ok; });
+                        return ejecutarPrevio(b).then(function (ok) { if (!ok) { fallido = b; } return ok; });
                     });
                 });
                 // 2. El bloque pedido

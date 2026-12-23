@@ -301,6 +301,8 @@
 
         // ── Leer el código sin un analizador: dónde acaba cada sentencia de PRIMER NIVEL ──
         // (fuera de cadenas, comentarios y paréntesis; se confirma después compilándolo con new Function)
+        // <redefinible> (de aquí a su cierre lo lee también el comprobador de Node, Julia/Servidor/src/ejercicios_javascript.js:
+        // funciones sueltas, sin nada de la página)
         function cortes(codigo) {
             var r = [], prof = 0, i = 0, n = codigo.length, c;
             while (i < n) {
@@ -319,6 +321,18 @@
             }
             return r;
         }
+        // let/const/class de primer nivel → var (para poder volver a ejecutar el bloque)
+        function redefinible(codigo) {
+            var bs = [0].concat(cortes(codigo)), fuera = '', desde = 0;
+            bs.forEach(function (b) {
+                if (b < desde) { return; }           // (tras un } de primer nivel viene también el corte de su salto de línea)
+                var resto = codigo.slice(b), m = /^(\s*)(let|const)(\s+)/.exec(resto), mc = /^(\s*)class\s+([A-Za-z_$][\w$]*)/.exec(resto);
+                if (m) { fuera += codigo.slice(desde, b) + m[1] + 'var' + m[3]; desde = b + m[0].length; }
+                else if (mc) { fuera += codigo.slice(desde, b) + mc[1] + 'var ' + mc[2] + ' = class ' + mc[2]; desde = b + mc[0].length; }
+            });
+            return fuera + codigo.slice(desde);
+        }
+        // </redefinible>
         function compila(fuente) { try { new Function(fuente); return true; } catch (e) { return false; } }
         function esExpresion(s) { return compila('return [(' + s + '\n)]'); }
         // El código en (lo de antes, la última expresión): la expresión, la sentencia final más larga que lo sea
@@ -353,17 +367,6 @@
             });
             if (codigo.slice(inicio).trim()) { r.push(codigo.slice(inicio).trim()); }
             return r.filter(function (s) { return s.trim(); });
-        }
-        // let/const/class de primer nivel → var (para poder volver a ejecutar el bloque)
-        function redefinible(codigo) {
-            var bs = [0].concat(cortes(codigo)), fuera = '', desde = 0;
-            bs.forEach(function (b) {
-                if (b < desde) { return; }           // (tras un } de primer nivel viene también el corte de su salto de línea)
-                var resto = codigo.slice(b), m = /^(\s*)(let|const)(\s+)/.exec(resto), mc = /^(\s*)class\s+([A-Za-z_$][\w$]*)/.exec(resto);
-                if (m) { fuera += codigo.slice(desde, b) + m[1] + 'var' + m[3]; desde = b + m[0].length; }
-                else if (mc) { fuera += codigo.slice(desde, b) + mc[1] + 'var ' + mc[2] + ' = class ' + mc[2]; desde = b + mc[0].length; }
-            });
-            return fuera + codigo.slice(desde);
         }
 
         // (la línea, la del BLOQUE, `url`: en la pila también están las del propio ejecutor, que es otro blob)

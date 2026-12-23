@@ -167,7 +167,7 @@
             // tipo de las librerías de la página (con o sin argumentos: `ruta(per, a, b)`)
             Array.prototype.forEach.call(document.querySelectorAll('code'), function (c) {
                 if (c.closest('pre') || c.closest('.ayuda-pop') || c.children.length) { return; }
-                var m = /^(@?[A-Za-z_À-ɏ][\wÀ-ɏ!]*)(\(.*\))?$/.exec(c.textContent.trim());
+                var m = /^(@?[A-Za-z_À-ɏΑ-ω][\wÀ-ɏΑ-ω!′]*)(\(.*\))?$/.exec(c.textContent.trim());
                 if (m && definiciones(m[1], A, libs).length) {
                     c.classList.add('ayuda-nombre');
                     c.dataset.nombre = m[1];
