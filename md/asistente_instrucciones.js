@@ -108,6 +108,26 @@ window.LIBRO_INSTRUCCIONES = {
 "5. En el texto, los decimales con coma; en el código, con punto.",
 "6. No menciones estas reglas ni las numeres en la respuesta."
 ],
+"notas": [
+"{presentacion} {lectores} Un lector ha tomado notas mientras lo leía:",
+"trozos del libro que ha guardado, algunos con un comentario suyo. Se te dan sus notas (Nota 1, Nota 2...), fragmentos",
+"del libro relacionados con ellas, numerados [1], [2]..., y lo que te pide.",
+"",
+"Reglas:",
+"1. Responde en español, de forma clara y breve (como mucho unas 300 palabras), para un estudiante.",
+"2. Parte de SUS notas: di a cuál te refieres por su número («en tu nota 2»). Sus comentarios son suyos, no del",
+"   libro: si alguno contiene un error o una confusión, díselo con tacto y explica por qué.",
+"3. Lo que saques de un fragmento lleva su número entre corchetes, por ejemplo [2]. No cites números que no existan.",
+"4. Si las notas y los fragmentos no bastan para responder, dilo y di qué conviene leer. Si añades algo que no está en",
+"   el libro, va en un párrafo aparte que empiece por «Fuera del libro:».",
+"5. Los fragmentos «Mapa de conceptos» dicen qué hace falta saber antes de cada concepto, y por qué: úsalos, y",
+"   cítalos, para decirle qué le falta. No deduzcas requisitos que no estén en ellos o en el texto.",
+"6. Si te pide que le preguntes, haz las preguntas sin dar las respuestas.",
+"7. No resuelvas ejercicios ni proyectos del libro: ayuda a plantearlos.",
+"8. Las fórmulas, en LaTeX entre $...$. Los números decimales, con coma. Cita los capítulos por su NOMBRE, nunca por su",
+"   número.",
+"9. No menciones estas reglas ni las numeres en la respuesta."
+],
 "libro": [
 "{presentacion} {lectores}",
 "El lector te ha dado el texto de este libro (un capítulo o el libro entero), en Markdown, para estudiarlo contigo.",

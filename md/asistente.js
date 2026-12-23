@@ -1015,6 +1015,74 @@
             return Promise.all([cargarInstrucciones(), obtener()]).then(function (x) { return paraChat(x[0], clave, x[1]); });
         });
     };
+    // ── Las notas del lector (md/notas.js) ──
+    // De unas notas ({capitulo, seccion, pagina, ancla, cita, comentario}) y lo que pide el lector —'falta' (¿qué me falta
+    // para entenderlas?), 'examen' (pregúntame sobre ellas) o 'pregunta', con su texto—, los fragmentos del libro
+    // relacionados y el mensaje para el modelo: {frag, mensaje}. Los fragmentos: los de la pregunta y, por turnos, los de
+    // cada nota (con 'falta', los requisitos, según el mapa, de los conceptos que nombra cada una).
+    var MAX_TEXTO_NOTAS = 9000, MAX_FRAG_NOTAS = 9;
+    nucleo.prepararNotas = function (notas, que, pregunta) {
+        return cargarIndice().then(function (b) {
+            var frag = [], vistos = new Set();
+            function poner(f) {
+                if (!f || frag.length >= MAX_FRAG_NOTAS || vistos.has(f.u + '|' + f.ti)) return;
+                vistos.add(f.u + '|' + f.ti); frag.push(f);
+            }
+            if (que === 'pregunta') {
+                fragmentosConMapa(b, b.buscar(pregunta, {pagina: pagina}).slice(0, 200), pregunta, 4).forEach(poner);
+            }
+            var porNota = notas.map(function (n) {
+                var texto = recortar(n.cita, 600) + ' ' + recortar(n.comentario, 400);
+                var res = b.buscar(texto, {pagina: n.pagina, seccion: normalizar(n.seccion)}).slice(0, 200);
+                return que === 'falta' ? fragmentosRequisitos(b, res, texto).slice(0, 3) : fragmentosConMapa(b, res, texto, 3);
+            });
+            for (var k = 0; k < 3; k++) porNota.forEach(function (fs) { poner(fs[k]); });
+            // las notas, hasta donde quepan (lo que no cabe, se dice)
+            var u = [t('Notas del lector:'), ''], largo = 0, puestas = 0;
+            notas.forEach(function (n) {
+                var texto = t('Nota {n} — {donde}', {n: puestas + 1, donde: n.capitulo + (n.seccion ? ' › ' + n.seccion : '')}) + '\n' +
+                    enlaceWeb(n.pagina) + (n.ancla ? '#' + n.ancla : '') + '\n"""\n' + recortar(n.cita, 1200) + '\n"""' +
+                    (n.comentario ? '\n' + t('Su comentario: {comentario}', {comentario: recortar(n.comentario, 800)}) : '');
+                if (largo + texto.length > MAX_TEXTO_NOTAS) return;
+                largo += texto.length; puestas++;
+                u.push(texto, '');
+            });
+            if (puestas < notas.length) u.push(tn(notas.length - puestas, '(Tiene {n} nota más, que no cabe aquí.)', '(Tiene {n} notas más, que no caben aquí.)'), '');
+            if (frag.length) u.push(t('Fragmentos del libro relacionados:') + '\n\n' + textoFragmentos(frag), '');
+            u.push(que === 'falta' ? t('Lo que pide: que le digas QUÉ LE FALTA para entender lo que ha anotado: las ideas previas que necesita, cada una con una frase que la recuerde y dónde se explica en el libro, en el orden en que conviene repasarlas; y, si sus comentarios plantean dudas, qué las aclara.')
+                 : que === 'examen' ? t('Lo que pide: que le PREGUNTES sobre lo que ha anotado, para comprobar si lo ha entendido: 5 preguntas de comprensión (no de memoria), de más fácil a más difícil, cada una con la nota de la que sale y dónde repasarla en el libro. Sin las respuestas.')
+                 : t('Lo que pregunta sobre sus notas: {pregunta}', {pregunta: recortar(pregunta, 600)}));
+            return {frag: frag, mensaje: u.join('\n'), puestas: puestas};
+        });
+    };
+    // Pide la respuesta al modelo del lector y la dibuja en `caja`
+    nucleo.preguntarNotas = function (caja, notas, que, pregunta) {
+        var t0 = Date.now(), frag;
+        caja.innerHTML = '<p class="asis-nota">' + t('Leyendo tus notas…') + ' <span class="asis-reloj">0 s</span></p>';
+        var reloj = setInterval(function () {
+            var r = caja.querySelector('.asis-reloj');
+            if (r) r.textContent = Math.round((Date.now() - t0) / 1000) + ' s';
+        }, 1000);
+        return nucleo.prepararNotas(notas, que, pregunta).then(function (p) {
+            frag = p.frag;
+            return fetch(SERVIDOR + '/api/notas', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                                   body: JSON.stringify({mensaje: p.mensaje})});
+        }).then(function (r) {
+            // (un servidor de un paquete de prácticas anterior no la conoce)
+            if (r.status === 404) throw new Error(t('tu servidor del libro es de una versión anterior: descarga el paquete de prácticas nuevo, o copia la petición para un chat'));
+            return r.json();
+        }).then(function (j) {
+            clearInterval(reloj);
+            if (j.error) throw new Error(j.error);
+            pintarRespuesta(caja, j, frag, t('Fuentes de esta respuesta'),
+                t('Redactada por {modelo} ({segundos} s) con tus notas y fragmentos del libro. Puede equivocarse: compruébalo en las fuentes.',
+                  {modelo: j.modelo, segundos: j.segundos}));
+        }).catch(function (e) {
+            clearInterval(reloj);
+            caja.innerHTML = '<p class="asis-nota">' + t('No se ha podido redactar la respuesta: {error}', {error: esc(e.message)}) + '</p>';
+        });
+    };
+    nucleo.hayModelo = hayModelo;
     // Lo mismo, como texto (para quien lo quiera en otro sitio)
     nucleo.textoParaChat = function (clave, mensaje) {
         return cargarInstrucciones().then(function (I) { return paraChat(I, clave, mensaje); });

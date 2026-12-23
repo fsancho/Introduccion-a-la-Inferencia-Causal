@@ -49,9 +49,9 @@ function leer_instrucciones()
     lectores = strip(string(dato(CONFIGURACION, "asistente", "lectores")))
     texto(v) = strip(replace(join(v, "\n"), " {lectores}" => isempty(lectores) ? "" : " " * lectores,
                                             "{presentacion}" => PRESENTACION))
-    # (las de los ejercicios, si el fichero de un idioma aún no las tiene, las de un error)
+    # (si el fichero de un idioma aún no las tiene: las de los ejercicios, las de un error; las de las notas, las de una pregunta)
     return (pregunta = texto(d["pregunta"]), seleccion = texto(d["seleccion"]), error = texto(d["error"]),
-            ejercicio = texto(get(d, "ejercicio", d["error"])),
+            ejercicio = texto(get(d, "ejercicio", d["error"])), notas = texto(get(d, "notas", d["pregunta"])),
             seguimientos = Dict(String(k) => texto(v) for (k, v) in d["seguimientos"]))
 end
 const TEXTOS = leer_instrucciones()
@@ -173,6 +173,24 @@ function pista_ejercicio(mensaje)
     isempty(mensaje) && error("falta el ejercicio")
     cargar!()
     return pedir(TEXTOS.ejercicio, mensaje)
+end
+
+# ------------------------------------------------------------------ las notas del lector («Mis notas», md/notas.js)
+const MAX_MENSAJE_NOTAS = 24000
+
+"""
+    responder_notas(mensaje) -> Dict
+
+Una pregunta del lector sobre SUS NOTAS. El `mensaje` lo prepara la página (`nucleo.prepararNotas`, md/asistente.js: las
+notas, los fragmentos del libro relacionados y lo que pide), el MISMO que copia para un chat. Devuelve lo mismo que
+`preguntar`.
+"""
+function responder_notas(mensaje)
+    mensaje = strip(mensaje)
+    isempty(mensaje) && error("faltan las notas")
+    length(mensaje) > MAX_MENSAJE_NOTAS && error("demasiado texto")     # (la página ya lo recorta: la petición va al final)
+    cargar!()
+    return pedir(TEXTOS.notas, mensaje)
 end
 
 # ------------------------------------------------------------------ «Explícame esto» (un trozo seleccionado)

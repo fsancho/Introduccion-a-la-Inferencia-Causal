@@ -65,6 +65,13 @@
     border: none; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: #666; padding: 0.3em 0.6em;
 }
 .notas-dialogo .notas-pestanas button[aria-selected="true"] { color: var(--acento, #1d3a5f); border-bottom-color: var(--acento, #1d3a5f); }
+.notas-preguntar { margin-top: 1.2em; }
+.notas-preguntar textarea {
+    width: 100%; box-sizing: border-box; margin: 0.4em 0 0; padding: 0.4em 0.5em;
+    font: inherit; border: 1px solid var(--lector-linea); border-radius: 3px; resize: vertical;
+}
+.notas-preguntar .notas-acciones { margin-top: 0.4em; }
+.notas-respuesta .asis-acciones { margin-top: 0.5em; }
 .notas-vacio, .notas-nota { color: #666; }
 .notas-nota { font-size: 0.85em; margin-top: 1em; }
 .notas-mensaje:empty { display: none; }

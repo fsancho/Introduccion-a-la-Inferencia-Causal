@@ -28,6 +28,8 @@ Rutas:
   POST /api/explicar {codigo, error, pagina, fragmentos} → lo mismo: explica el error de un bloque ejecutable
   POST /api/pista {mensaje} → lo mismo: «¿Por qué no pasa?», una pista para un ejercicio que no pasa sus pruebas (el
                                   mensaje lo prepara la página, md/ejercicios.js: el mismo que copia para un chat)
+  POST /api/notas {mensaje} → lo mismo: una pregunta sobre las notas del lector (el mensaje lo prepara la página,
+                                  md/asistente.js: el mismo que copia para un chat)
   POST /api/explicar-seleccion {seleccion, ruta, entorno, bloque, codigo, orden, pregunta, seguimiento, anterior,
        fragmentos} → lo mismo: «Explícame esto», un trozo seleccionado con su contexto (Asistente.explicar_seleccion)
                                   («¿Por qué falla?»; fragmentos = la ayuda de las funciones de las librerías que usa)
@@ -341,6 +343,9 @@ function api(req, ruta)
     end
     if ruta == "/api/pista"                         # «¿Por qué no pasa?» de un ejercicio (tampoco usa el trabajador)
         return respuesta_json(Asistente.pista_ejercicio(String(get(datos, "mensaje", ""))))
+    end
+    if ruta == "/api/notas"                         # una pregunta sobre las notas del lector (tampoco usa el trabajador)
+        return respuesta_json(Asistente.responder_notas(String(get(datos, "mensaje", ""))))
     end
     if ruta == "/api/explicar"                      # «¿Por qué falla?» de un bloque ejecutable (tampoco usa el trabajador)
         frag = [Dict(String(k) => string(v) for (k, v) in f) for f in get(datos, "fragmentos", []) if f isa AbstractDict]

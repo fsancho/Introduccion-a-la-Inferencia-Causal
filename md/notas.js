@@ -8,6 +8,10 @@
    sección, con su enlace al texto; se editan, se borran, y se descargan o se copian en Markdown (para un resumen, o
    para llevárselas a un chat con un modelo de lenguaje).
 
+   Y se puede PREGUNTAR sobre ellas al modelo del lector (md/asistente.js, `prepararNotas`): una pregunta suya, «¿Qué me
+   falta para entenderlas?» (los requisitos, del mapa de conceptos) o «Ponme a prueba»; sin modelo, la misma petición se
+   copia para un chat.
+
    Se guardan en el almacén del lector (md/almacen.js, módulo 'notas'), con sus copias: un fichero del lector y el
    servidor del códice. Formato: {id: nota}, y cada nota
        {id, pagina: 'Temas/X/index.html', capitulo, seccion, ancla, cita, antes, despues, comentario, pos, creada, cambiada}
@@ -282,10 +286,65 @@
                (window.libroGlosario ? '<label class="notas-ver"><input type="checkbox" data-a="glosario"' +
                     (window.libroGlosario.visible() ? ' checked' : '') + '> ' + esc(t('Glosario al pasar por un término')) + '</label>' : '') +
                '</div>');
-        h.push('<p class="notas-nota">' + esc(t('Tus notas se guardan en tu cuaderno, con sus copias. En Markdown, para un resumen o para llevártelas a un chat con un modelo de lenguaje («pregúntame sobre mis notas»).')) + '</p>');
+        h.push('<p class="notas-nota">' + esc(t('Tus notas se guardan en tu cuaderno, con sus copias. En Markdown, para un resumen o para llevártelas a donde quieras.')) + '</p>');
         h.push('<p class="notas-mensaje" role="status"></p>');
+        var foco = cajaPreguntar && cajaPreguntar.contains(document.activeElement) ? document.activeElement : null;
+        if (cajaPreguntar) { cajaPreguntar.remove(); }                // (antes de borrar lo demás: así no se vacía)
         dialogo.innerHTML = h.join('');
         dibujarFormulas(dialogo);
+        var caja = grupos.length ? preguntar() : null;
+        if (caja) {
+            var acciones = dialogo.querySelectorAll('.notas-acciones');
+            dialogo.insertBefore(caja, acciones[acciones.length - 1]);
+            if (foco) { foco.focus(); }
+        }
+    }
+
+    // ── Preguntar sobre las notas ──
+    // (una caja que se conserva entre repintados: lo escrito y la respuesta no se pierden al cambiar de pestaña)
+    var cajaPreguntar = null;
+    function notasALaVista() {
+        var lista = [];
+        agrupadas().forEach(function (g) { g.secciones.forEach(function (s) { s.notas.forEach(function (n) { lista.push(n); }); }); });
+        return lista;
+    }
+    function preguntar() {
+        var As = window.LibroAsistente;
+        if (!As || !As.prepararNotas) { return null; }
+        if (cajaPreguntar) { return cajaPreguntar; }
+        var c = cajaPreguntar = document.createElement('section');
+        c.className = 'notas-preguntar';
+        c.innerHTML = '<h3>' + esc(t('Pregunta sobre estas notas')) + '</h3>' +
+            '<textarea rows="2" maxlength="600" aria-label="' + esc(t('Tu pregunta sobre las notas')) + '" placeholder="' +
+            esc(t('Una pregunta sobre lo que has anotado, o pulsa una de estas dos:')) + '"></textarea>' +
+            '<div class="notas-acciones"><button type="button" class="notas-principal" data-q="pregunta">' + esc(t('Preguntar')) + '</button>' +
+            '<button type="button" data-q="falta">' + esc(t('¿Qué me falta para entenderlas?')) + '</button>' +
+            '<button type="button" data-q="examen">' + esc(t('Ponme a prueba')) + '</button></div>' +
+            '<div class="notas-respuesta asis-redactar" hidden></div>';
+        var campo = c.querySelector('textarea'), zona = c.querySelector('.notas-respuesta');
+        c.addEventListener('click', function (ev) {
+            var b = ev.target.closest('[data-q]');
+            if (!b) { return; }
+            var que = b.getAttribute('data-q'), texto = campo.value.trim(), notas = notasALaVista();
+            if (que === 'pregunta' && !texto) { campo.focus(); return; }
+            zona.hidden = false;
+            zona.innerHTML = '';
+            var titulo = document.createElement('div'), salida = document.createElement('div'), copiar = document.createElement('div');
+            titulo.className = 'asis-grupo'; titulo.textContent = que === 'pregunta' ? texto : b.textContent;
+            copiar.className = 'asis-acciones';
+            copiar.appendChild(As.botonCopiarParaChat('notas', function () {
+                return As.prepararNotas(notas, que, texto).then(function (p) { return p.mensaje; });
+            }));
+            zona.append(titulo, salida, copiar);
+            As.hayModelo().catch(function () { return false; }).then(function (si) {
+                if (si) { As.preguntarNotas(salida, notas, que, texto); return; }
+                salida.innerHTML = '<p class="asis-nota">' + esc(t('Copia la petición, con tus notas y los fragmentos del libro, y pégala en el chat de un modelo de lenguaje que uses.')) + '</p>';
+            });
+        });
+        campo.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); c.querySelector('[data-q="pregunta"]').click(); }
+        });
+        return c;
     }
 
     /** Las notas que se ven, en Markdown. */
