@@ -849,11 +849,14 @@
             return d.t === 'c' && d.p === pagina && normalizar(String(d.ru || '').split('›').pop()) === s;
         });
     }
+    // Lo que se busca para un trozo: sus palabras y las de la duda; si tiene muy pocas (una fórmula sola, un nombre),
+    // también lo que lo rodea
+    function busquedaDe(c, pregunta) {
+        var pocas = normalizar(c.texto).split(' ').filter(function (w) { return w.length > 2; }).length < 3;
+        return (pregunta ? pregunta + ' ' : '') + c.texto + (pocas && c.entorno ? ' ' + recortar(c.entorno, 400) : '');
+    }
     function prepararSeleccion(c, pregunta, seguimiento) {
-        var busqueda = (pregunta ? pregunta + ' ' : '') + c.texto;
-        // un trozo con muy pocas palabras (una fórmula sola, un nombre) se busca también con lo que lo rodea
-        if (normalizar(c.texto).split(' ').filter(function (w) { return w.length > 2; }).length < 3 && c.entorno)
-            busqueda += ' ' + recortar(c.entorno, 400);
+        var busqueda = busquedaDe(c, pregunta);
         var ayuda = c.codigo && window.LibroEjecutable ? window.LibroEjecutable.ayuda(c.codigo.codigo) : Promise.resolve([]);
         return Promise.all([cargarIndice(), ordenLectura(), ayuda]).then(function (r) {
             var b = r[0], o = r[1];
@@ -1144,7 +1147,7 @@
         if (!texto && !contexto) { pintarAyuda(); return; }
         // Con un trozo seleccionado: se busca con sus palabras y las de la duda, y al modelo se le manda, además, lo
         // que lo rodea en la página (explicarSeleccion)
-        var busqueda = contexto ? texto + ' ' + contexto.texto : texto, paraModelo = texto;
+        var busqueda = contexto ? busquedaDe(contexto, texto) : texto, paraModelo = texto;
         zona.innerHTML = '<p class="asis-nota">' + t('Buscando…') + '</p>';
         cargarIndice().then(function (b) {
             var res = b.buscar(busqueda, {pagina: pagina, seccion: contexto && normalizar(contexto.seccion)}).slice(0, 200);
@@ -1221,7 +1224,7 @@
         return sec.replace(/^\s*[\d.]+\s+/, '').trim();
     }
 
-    // Al seleccionar un trozo del texto (de 4 a 600 caracteres) aparecen, junto a él, «Pregunta sobre esto» y
+    // Al seleccionar un trozo del texto (de 4 a 600 caracteres, o una fórmula) aparecen, junto a él, «Pregunta sobre esto» y
     // «Explícame esto»: con modelo de lenguaje, pide la explicación sin más; sin él, la prepara para copiarla a un chat.
     // Otros scripts añaden sus botones al mismo globo (no dos globos encima del texto):
     //     (window.libroAccionesSeleccion ||= []).push({que: 'nota', icono: 'notas', texto: '…', max: 20000,
@@ -1262,17 +1265,26 @@
             flotante.style.top = (window.scrollY + (!arriba ? r.bottom + 6 : r.top - alto - 8 > 60 ? r.top - alto - 8 : r.bottom + 56)) + 'px';
             flotante.style.left = Math.max(8, Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - ancho - 8)) + 'px';
         }
+        // Una fórmula sola no tiene texto para el navegador (MathJax la dibuja con la hoja de estilo): el suyo es su TeX,
+        // sin las órdenes ni las llaves (con él se busca; lo que se manda, se cita y se anota sale del rango)
+        function textoDeFormula(rango) {
+            var toca = Array.prototype.some.call(document.querySelectorAll('mjx-container'), function (f) { return rango.intersectsNode(f); });
+            if (!toca) return '';
+            var tex = textoOriginal(rango, formulas());
+            return tex.replace(/\\[a-zA-Z]+|[\\{}$&]/g, ' ').replace(/\s+/g, ' ').trim() || tex;
+        }
         function revisar() {
-            var sel = window.getSelection(), txt = sel ? String(sel).replace(/\s+/g, ' ').trim() : '';
+            var sel = window.getSelection(), txt = sel ? String(sel).replace(/\s+/g, ' ').trim() : '', formula = '';
+            if (sel && !sel.isCollapsed && txt.length < 4) formula = textoDeFormula(sel.getRangeAt(0));
             var maximo = Math.max.apply(null, [600].concat(acciones().map(function (a) { return a.max || 600; })));
-            if (!sel || sel.isCollapsed || txt.length < 4 || txt.length > maximo) { flotante.hidden = true; return; }
+            if (!sel || sel.isCollapsed || (txt.length < 4 && !formula) || txt.length > maximo) { flotante.hidden = true; return; }
             var nodo = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
             // No en el propio asistente, ni en los editores y resultados de los bloques ejecutables, ni en la barra
             if (!nodo || nodo.closest('.asis-panel, .asis-flotantes, textarea, input, .ej-salida, .ej-barra, nav, header')) {
                 flotante.hidden = true; return;
             }
             var rango = sel.getRangeAt(0).cloneRange(), r = rango.getBoundingClientRect();
-            elegido = {rango: rango, nodo: nodo, texto: txt};
+            elegido = {rango: rango, nodo: nodo, texto: formula || txt};
             flotante.hidden = !ponerAcciones(txt.length);
             colocar(r);
         }
