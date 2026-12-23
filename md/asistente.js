@@ -590,9 +590,14 @@
         caja.innerHTML = '<div class="asis-respuesta">' + r.html + '</div>' +
             (fuentes ? '<div class="asis-fuentes"><div class="asis-grupo">' + esc(rotulo) + '</div><ol>' + fuentes + '</ol></div>' : '') +
             '<div class="asis-ruta">' + esc(pie) + '</div>';
-        // (en la cola común de md/autoevaluacion.js: dos dibujos de MathJax a la vez dejan las fórmulas en TeX)
-        if (window.libroDibujarFormulas) { window.libroDibujarFormulas([caja]); return; }
-        conMathJax().then(function () { return MathJax.typesetPromise([caja]); }).catch(function () {});
+        dibujar([caja]);
+    }
+    // Dibuja las fórmulas de esos elementos, en la cola común de md/autoevaluacion.js (dos dibujos de MathJax a la vez
+    // dejan las fórmulas en TeX)
+    function dibujar(nodos) {
+        if (!nodos.length) return;
+        if (window.libroDibujarFormulas) { window.libroDibujarFormulas(nodos); return; }
+        conMathJax().then(function () { return MathJax.typesetPromise(nodos); }).catch(function () {});
     }
     nucleo.pintarRespuesta = pintarRespuesta;
     nucleo.servidor = SERVIDOR;
@@ -715,11 +720,41 @@
         return {tipo: tipo, titulo: tit ? textoDe(tit, tex) : ''};
     }
 
+    // El trozo para ENSEÑARLO («Sobre: …»), con sus fórmulas dibujadas y sin partir ninguna al recortarlo. Las fórmulas se
+    // marcan al leerlas de la página, no se buscan entre dólares: en un bloque de código, `$x` no es una fórmula.
+    var MAX_CITA = 140;
+    function citaDe(rango, tex) {
+        var lista = [], marcas = new Map();
+        tex.forEach(function (f, el) {
+            marcas.set(el, '\u0000' + lista.length + '\u0000');
+            lista.push(f.replace(/^(\$\$?)([\s\S]*)\1$/, '$2'));
+        });
+        var partes = textoOriginal(rango, marcas).replace(/[ \t\n\r]+/g, ' ').split('\u0000'), html = '', largo = 0;
+        for (var i = 0; i < partes.length; i++) {               // (las impares, el número de una fórmula)
+            var formula = i % 2 ? lista[+partes[i]] : null, queda = Math.max(0, MAX_CITA - largo);
+            // lo que ocupa una fórmula, más o menos: cada orden de TeX, un signo; las llaves y los índices, nada
+            var n = formula === null ? partes[i].length : formula.replace(/\\[a-zA-Z]+/g, 'x').replace(/[{}_^\s]/g, '').length;
+            if (n > queda && html) return html + (formula === null ? esc(partes[i].slice(0, queda)) : '') + '…';
+            if (n > queda && formula === null) return esc(partes[i].slice(0, queda)) + '…';
+            html += formula === null ? esc(partes[i]) : '<span class="asis-formula">\\(' + esc(enLinea(formula)) + '\\)</span>';
+            largo += n;
+        }
+        return html;
+    }
+    // Una fórmula centrada, para ponerla en una línea de texto: sin su número ni su etiqueta (repetida, MathJax da un
+    // error), y los entornos que solo valen centrados, por los que valen dentro de otra fórmula
+    function enLinea(f) {
+        return f.replace(/\\(label|tag\*?)\s*\{[^{}]*\}|\\(nonumber|notag)(?![a-zA-Z])/g, '')
+                .replace(/\\(begin|end)\{(equation|displaymath|math)\*?\}/g, '')
+                .replace(/\\(begin|end)\{(align|eqnarray|flalign)\*?\}/g, '\\$1{aligned}')
+                .replace(/\\(begin|end)\{(gather|multline)\*?\}/g, '\\$1{gathered}');
+    }
+
     // Todo lo que se manda de una selección (su rango, el nodo en que empieza y su texto, tal como se ve)
     function contextoDe(rango, nodo, txt) {
         var tex = formulas();
         var c = {texto: txt, seccion: seccionDe(nodo), original: recortar(textoOriginal(rango, tex), 1500),
-                 ruta: rutaDe(nodo), entorno: entornoDe(nodo, tex), bloque: bloqueDe(nodo, tex), codigo: null};
+                 cita: citaDe(rango, tex), ruta: rutaDe(nodo), entorno: entornoDe(nodo, tex), bloque: bloqueDe(nodo, tex), codigo: null};
         var ej = window.LibroEjecutable && window.LibroEjecutable.bloqueDe(nodo);
         var pre = nodo.closest('pre');
         if (ej) c.codigo = ej;
@@ -1169,10 +1204,10 @@
         chip.hidden = !c;
         entrada.placeholder = c ? t('Tu duda sobre él (opcional)') : t('Escribe una duda o un tema…');
         if (c) {
-            var tx = (c.original || c.texto).replace(/\s+/g, ' ');     // (con las fórmulas en LaTeX: el texto dibujado las pierde)
-            var corto = tx.length > 140 ? tx.slice(0, 140) + '…' : tx;
-            chip.querySelector('.asis-contexto-txt').innerHTML = t('Sobre: «{texto}»', {texto: esc(corto)}) +
+            var txt = chip.querySelector('.asis-contexto-txt');
+            txt.innerHTML = t('Sobre: «{texto}»', {texto: c.cita || esc(recortar(c.texto, MAX_CITA))}) +
                 (c.seccion ? ' <span class="asis-ruta">(' + esc(c.seccion) + ')</span>' : '');
+            dibujar(Array.prototype.slice.call(txt.querySelectorAll('.asis-formula')));
         }
     }
 

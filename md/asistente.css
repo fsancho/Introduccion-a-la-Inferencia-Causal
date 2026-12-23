@@ -164,7 +164,8 @@ h4.asis-grupo { font-style: normal; color: var(--acento, #1d3a5f); }
 .asis-contexto { display: flex; gap: 0.5em; align-items: flex-start; margin: 0.6em 0.8em 0; padding: 0.45em 0.6em;
                  background: color-mix(in srgb, var(--acento, #1d3a5f) 5%, white); border-left: 3px solid var(--acento, #1d3a5f); font-size: 0.86em; line-height: 1.4; }
 .asis-contexto[hidden] { display: none; }
-.asis-contexto-txt { flex: 1; font-style: italic; }
+/* (una fórmula más ancha que el panel se desplaza dentro de la cita) */
+.asis-contexto-txt { flex: 1; min-width: 0; font-style: italic; overflow-x: auto; overflow-y: hidden; }
 .asis-contexto-quitar { border: 0; background: none; font-size: 1.2em; line-height: 1; cursor: pointer; color: #555; }
 
 /* «Explícame esto»: los dos botones junto a la selección, las preguntas que siguen a una explicación y lo que el
