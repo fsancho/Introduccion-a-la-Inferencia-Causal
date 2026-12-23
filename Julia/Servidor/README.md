@@ -9,6 +9,7 @@ Aquí, los detalles técnicos.
 |---|---|
 | `arrancar.jl` (`.bat`, `.sh`) | `Pkg.instantiate` de los dos entornos, arranca el servidor en el primer puerto libre entre `127.0.0.1:8100` y el 8119 (si el de esta copia ya está en marcha, abre ese) y abre la portada |
 | `src/puertos.jl` | el rango de puertos del servidor (`PUERTOS_LIBRO`) y cómo se ve si uno está libre |
+| `src/arranque.jl`, `paginas/arrancando.html` | la PÁGINA DE ARRANQUE (módulo `Arranque`, solo con Sockets y `src/idioma.jl`): desde el primer segundo, en el puerto del programa, cuenta en el navegador sus fases y la salida de Pkg; al acabar, deja el puerto al programa de verdad, que responde `/arranque` con `{listo}`, y la página se va a su destino. La usan este servidor, el panel (`herramientas/panel/panel.jl`) y el Scriptorium (`biblioteca/biblioteca.jl`), cada uno con su perfil; sin navegador (`CODICE_NO_NAVEGADOR`), no hace nada |
 | `src/acompanantes.jl` | los servidores acompañantes de `libro.toml` (`[[servidores]]`), con su puerto fijo o su rango |
 | `src/ServidorLibro.jl` | servidor HTTP (HTTP.jl): sirve la carpeta del libro y la API `/api/…`; gestiona el proceso de trabajo |
 | `src/ejecutor.jl` | módulo `Ejecutor`, que corre en el PROCESO DE TRABAJO: sesiones, ejecución, captura de salida y figuras |
@@ -24,6 +25,7 @@ el de la raíz del libro (el de los ejemplos), que no cambia.
 
 | Ruta | Entrada (JSON) | Salida (JSON) |
 |---|---|---|
+| `GET /arranque` | | `{listo: true}`: para la página de arranque, que así sabe que ya contesta el servidor de verdad |
 | `GET /api/salud` | | `{ok, version, paquete, asistente, lenguajes}` (`asistente`: si hay un modelo de lenguaje configurado, `llm.toml`; `lenguajes`: los que ejecuta este servidor, `["julia"]` o, con el núcleo de Python, `["julia", "python"]`; los demás se ejecutan en el navegador, `md/ejecutor_python.js` (Pyodide) y `md/ejecutor_javascript.js`) |
 | `POST /api/preguntar` | `{pregunta, pagina, fragmentos: [{ti, ru, tx}]}` | `{respuesta, modelo, segundos, tokens_entrada, tokens_salida}`: el asistente del lector (`src/asistente.jl`, módulo `Asistente`; carga `LLM.jl` la primera vez y usa el `llm.toml` del alumno; modelo: `CODICE_ASISTENTE_MODELO` o el del `llm.toml`). No usa el proceso de trabajo |
 | `POST /api/explicar` | `{codigo, error, pagina, fragmentos}` | Igual que `/api/preguntar`: explica el error de un bloque ejecutable y propone el cambio mínimo (botón «🛟 ¿Por qué falla?» de `ejecutable.js`; `fragmentos` = la ayuda de las funciones de las librerías que aparecen en el código y el error) |
@@ -89,8 +91,8 @@ Se ejecuta código arbitrario en el ordenador del alumno, así que:
 
 - escucha solo en `127.0.0.1`; cabecera `Host` obligatoria `127.0.0.1:PUERTO` o `localhost:PUERTO`
   (contra *DNS rebinding*);
-- `/api/…` solo desde los orígenes de `origenes_permitidos()`: los de `[web] origenes` en `libro.toml`, el propio servidor y los de
-  `CODICE_ORIGENES` (separados por comas); peticiones sin `Origin` (no navegador, p. ej. `curl`) se aceptan;
+- `/api/…` solo desde los orígenes de `origenes_permitidos()`: el de la web del códice (`[web] url`), los de `[web] origenes` en
+  `libro.toml`, el propio servidor y los de `CODICE_ORIGENES` (separados por comas); peticiones sin `Origin` (no navegador, p. ej. `curl`) se aceptan;
   `Origin: null` (ficheros abiertos desde disco, iframes aislados de cualquier web) se rechaza: aquí no hay un
   intérprete restringido;
 - responde a la petición previa de Chrome para llegar a la red local (`Access-Control-Allow-Private-Network`);

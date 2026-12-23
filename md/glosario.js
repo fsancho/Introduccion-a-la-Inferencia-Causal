@@ -4,7 +4,9 @@
    Los términos del mapa de conceptos (el nombre de cada concepto y sus alias) se marcan en el texto con un subrayado
    discreto; al pasar el ratón (o al tocarlos), un globo con su definición, dónde se explica y el concepto en el mapa.
    Solo la PRIMERA aparición de cada concepto en cada sección, y nunca en la sección que lo explica (allí se está
-   leyendo su definición).
+   leyendo su definición). Donde un término no se usa con el sentido del concepto, el autor lo envuelve en
+   <span class="sin-glosario">…</span> (en «Escribir», con el botón derecho: «No es del glosario»): no se marca, ni
+   tampoco después en esa sección.
 
    Los datos los escribe herramientas/mapa/actualizar_mapa.jl a partir de Mapa/conceptos.json, en dos ficheros:
      Mapa/glosario_terminos.js   los términos y dónde se define cada concepto (pequeño: se carga en cada página)
@@ -95,7 +97,7 @@
         if (!document.querySelector('link[href$="md/glosario.css"]')) {
             var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = RAIZ + 'md/glosario.css'; document.head.appendChild(l);
         }
-        var seccion = '', vistos = {}, pendientes = [];
+        var seccion = '', vistos = {}, pendientes = [], silencio = false;
         var anclaDe = function (h) { var a = h.querySelector('a.target[name], a[name]'); return a ? a.getAttribute('name') : (h.id || ''); };
         (function recorrer(n) {
             if (n.nodeType === 3) {
@@ -105,7 +107,12 @@
             if (n.nodeType !== 1) { return; }
             if (/^H[23]$/.test(n.tagName)) { seccion = anclaDe(n); vistos = {}; return; }
             if (n.matches(FUERA) || n.style.display === 'none') { return; }
+            // (lo que el autor marca <span class="sin-glosario">…</span>: ahí el término no es el del concepto; no se
+            //  marca, y cuenta como visto, para que tampoco se marque más adelante en la misma sección)
+            var antes = silencio;
+            if (n.classList.contains('sin-glosario')) { silencio = true; }
             for (var c = n.firstChild; c; c = c.nextSibling) { recorrer(c); }
+            silencio = antes;
         })(raiz());
 
         function buscar(nodo) {
@@ -130,7 +137,7 @@
                     // (la sección que lo explica —o su introducción, si se explica antes de la primera sección—)
                     var suya = lugar[0] === aqui && (lugar[1] === seccion ||
                                (lugar[1] && seccion && (lugar[1].indexOf(seccion + '/') === 0 || seccion.indexOf(lugar[1] + '/') === 0)));
-                    if (!vistos[e.c] && !suya) { pendientes.push({nodo: nodo, i: ps[k].i, f: ps[k + n - 1].f, c: e.c}); }
+                    if (!vistos[e.c] && !suya && !silencio) { pendientes.push({nodo: nodo, i: ps[k].i, f: ps[k + n - 1].f, c: e.c}); }
                     vistos[e.c] = true;
                     k += n - 1;
                     break;

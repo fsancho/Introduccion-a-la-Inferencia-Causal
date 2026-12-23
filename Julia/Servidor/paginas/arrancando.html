@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>…</title>
+<style>
+  /* ARRANCANDO (src/arranque.jl): lo que se ve mientras arranca un programa del sistema (el Scriptorium, un panel, el
+     servidor del códice), desde el primer segundo. Sus FASES, su título y sus consejos los da él, ya traducidos; las anuncia
+     con Arranque.fase. La última línea y los detalles son lo que ha escrito Julia (también la salida de Pkg,
+     la primera vez). Cuando el programa responde por sí mismo ({"listo": true}), se va a su destino. Sin recursos de
+     fuera: se sirve antes de que haya nada más. Mismo aspecto que biblioteca/esperando.html (un panel desde el Scriptorium). */
+  :root { --acento: #1d3a5f; --gris: #777; --borde: #e1e3e8; --ok: #2e7d32; --rojo: #c0392b; --rojo-fondo: #fbe9e7; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Palatino, Georgia, 'Times New Roman', serif; background: #fafbfc; color: #333; }
+  main { max-width: 640px; margin: 8vh auto 3em; padding: 0 1.2em; }
+  .caja { background: #fff; border: 1px solid var(--borde); border-top: 4px solid var(--acento); border-radius: 8px; padding: 1.2em 1.5em; }
+  h1 { font-family: Georgia, serif; font-weight: normal; color: var(--acento); font-size: 1.5em; margin: 0 0 .2em; }
+  .barra { height: 6px; background: #eef2f7; border-radius: 3px; overflow: hidden; margin: .8em 0 .4em; }
+  .barra div { height: 100%; width: 5%; background: var(--acento); border-radius: 3px; transition: width .6s ease; position: relative; overflow: hidden; }
+  .barra div::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+                      animation: brillo 1.4s infinite; }
+  @keyframes brillo { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  .tiempo { font-size: .85em; color: var(--gris); display: flex; justify-content: space-between; }
+  ol.pasos { list-style: none; padding: 0; margin: 1em 0; }
+  ol.pasos li { display: flex; gap: .6em; align-items: flex-start; padding: .22em 0; color: #aaa; }
+  ol.pasos li .m { width: 1.3em; height: 1.3em; flex: none; display: inline-flex; align-items: center; justify-content: center;
+                   border-radius: 50%; border: 1.5px solid #ccd; font-size: .8em; }
+  ol.pasos li .s { margin-left: auto; font-size: .8em; color: var(--gris); font-weight: normal; }
+  ol.pasos li.hecho { color: #555; }
+  ol.pasos li.hecho .m { background: var(--ok); border-color: var(--ok); color: #fff; }
+  ol.pasos li.ahora { color: var(--acento); font-weight: bold; }
+  ol.pasos li .detalle { display: block; font-weight: normal; font-size: .82em; color: #556; }
+  ol.pasos li.ahora .m { border-color: var(--acento); border-top-color: transparent; animation: gira .9s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  ol.pasos li.fallo { color: var(--rojo); }
+  ol.pasos li.fallo .m { border-color: var(--rojo); color: var(--rojo); animation: none; }
+  .ultima { font-family: Consolas, monospace; font-size: .78em; color: #556; background: #f5f7fa; border-radius: 4px; padding: .35em .6em;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.9em; }
+  .consejo { margin: 1.2em 0 0; padding: .7em .9em; background: #f4f8fd; border-left: 3px solid var(--acento); border-radius: 4px;
+             font-size: .93em; min-height: 3.6em; transition: opacity .4s; }
+  .consejo b { color: var(--acento); }
+  .calma { font-size: .88em; color: #6b4a12; background: #fdf3e0; border-radius: 4px; padding: .45em .7em; margin: .8em 0 0; }
+  .error { background: var(--rojo-fondo); color: var(--rojo); border-radius: 4px; padding: .5em .8em; margin: .8em 0 0; white-space: pre-wrap; }
+  details { margin-top: 1em; font-size: .9em; }
+  details summary { cursor: pointer; color: var(--acento); }
+  pre { max-height: 16em; overflow: auto; background: #1e2430; color: #dfe6ee; font-size: .78em; padding: .5em .7em; border-radius: 4px;
+        white-space: pre-wrap; margin: .4em 0 0; }
+  .sr { position: absolute; left: -9999px; }
+  @media (prefers-reduced-motion: reduce) { .barra div::after, ol.pasos li.ahora .m { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="caja">
+    <h1 id="titulo"></h1>
+    <div class="barra" aria-hidden="true"><div id="barra"></div></div>
+    <div class="tiempo"><span id="fase" role="status" aria-live="polite"></span><span id="segundos"></span></div>
+    <ol class="pasos" id="pasos"></ol>
+    <div class="ultima" id="ultima" title="Lo último que ha escrito Julia" data-t-title="Lo último que ha escrito Julia"></div>
+    <div class="calma" id="calma" hidden></div>
+    <div class="error" id="error" hidden></div>
+    <p class="consejo" id="consejo"></p>
+    <details><summary data-t>Detalles (lo que ha escrito Julia)</summary><pre id="salida"></pre></details>
+  </div>
+  <p style="font-size:.85em;color:#777;text-align:center" data-t>Esta pestaña cambiará sola en cuanto esté listo. Para cerrarlo, cierra la ventana donde se arrancó.</p>
+</main>
+<script>
+var t = CODICE_IDIOMA.t;
+const $ = id => document.getElementById(id);
+$('salida').textContent = t('(todavía nada)');
+
+// Lo que dice el programa que arranca (Julia/Servidor/src/arranque.jl): su título, sus fases en orden (plan: clave,
+// rótulo, detalle, ¿solo si aparece?), las empezadas (fases: clave, desde), los consejos y a dónde ir al acabar
+let PLAN = [], CONSEJOS = [], destino = '/', consejo = 0, consejos = null;
+function cambiarConsejo() {
+  if (!CONSEJOS.length) return;
+  const c = $('consejo');
+  c.style.opacity = 0;
+  setTimeout(() => { c.innerHTML = CONSEJOS[consejo]; c.style.opacity = 1; consejo = (consejo + 1) % CONSEJOS.length; }, 400);
+}
+
+let segundos = 0, tRespuesta = Date.now(), ultimaVista = '', desdeCambio = Date.now(), fallos = 0, terminado = false, pendiente = 0;
+// (el reloj sigue aunque Julia no pueda contestar un rato, mientras compila; y si la pregunta lleva un rato sin respuesta,
+//  se dice por qué)
+const reloj = () => {
+  $('segundos').textContent = `${segundos + Math.round((Date.now() - tRespuesta) / 1000)} s`;
+  if (pendiente && !terminado && Date.now() - pendiente > 2500) {
+    calma(false);
+    $('ultima').textContent = t('Julia está cargando y compilando código: no puede contestar hasta que acabe.');
+  }
+};
+setInterval(reloj, 1000);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+
+function pintar(r) {
+  if (r.titulo && $('titulo').textContent !== r.titulo) document.title = $('titulo').textContent = r.titulo;
+  if (r.plan) PLAN = r.plan;
+  if (r.destino) destino = r.destino;
+  if (r.consejos && !CONSEJOS.length) {
+    CONSEJOS = r.consejos; consejo = Math.floor(Math.random() * CONSEJOS.length);
+    cambiarConsejo(); consejos = setInterval(cambiarConsejo, 7000);
+  }
+  if (r.segundos !== undefined) { segundos = r.segundos; tRespuesta = Date.now(); }
+  reloj();
+  const vistas = r.fases || [{clave: 'julia', desde: 0}];
+  const desde = Object.fromEntries(vistas.map(f => [f.clave, f.desde]));
+  const lista = PLAN.filter(f => !f.opcional || f.clave in desde);
+  if (!lista.length) return;
+  const ultima = vistas[vistas.length - 1].clave;
+  const actual = r.listo ? lista.length : Math.max(0, lista.findIndex(f => f.clave === ultima));
+  $('pasos').innerHTML = lista.map((f, i) => {
+    const clase = i < actual ? 'hecho' : i === actual ? 'ahora' : '';
+    // (lo que ha tardado cada fase hecha: de su principio al de la siguiente)
+    const fin = i + 1 < lista.length && lista[i + 1].clave in desde ? desde[lista[i + 1].clave] : null;
+    const dura = i < actual && fin !== null && f.clave in desde ? Math.max(0, fin - desde[f.clave]) : null;
+    const detalle = i === actual && f.detalle ? `<small class="detalle">${esc(f.detalle)}</small>` : '';
+    return `<li class="${clase}"><span class="m" aria-hidden="true">${i < actual ? '✓' : ''}</span><span>${esc(f.rotulo)}${detalle}</span>` +
+           (dura !== null ? `<span class="s">${dura < 1 ? '< 1' : Math.round(dura)} s</span>` : '') +
+           `<span class="sr">${i < actual ? ' ' + t('(hecho)') : i === actual ? ' ' + t('(en curso)') : ''}</span></li>`;
+  }).join('');
+  $('barra').style.width = Math.max(5, Math.round(100 * Math.min(actual + .5, lista.length) / lista.length)) + '%';
+  const fase = r.listo ? t('Listo') + '…' : lista[actual].rotulo + '…';
+  if ($('fase').textContent !== fase) $('fase').textContent = fase;
+  if (r.ultima !== undefined && r.ultima !== ultimaVista) { ultimaVista = r.ultima; desdeCambio = Date.now(); }
+  if (r.ultima !== undefined) $('ultima').textContent = r.ultima;
+  if (r.salida) { const p = $('salida'), abajo = p.scrollTop + p.clientHeight >= p.scrollHeight - 4;
+                  p.textContent = r.salida; if (abajo) p.scrollTop = p.scrollHeight; }
+  calma(r.listo);
+}
+
+// (si lleva rato sin escribir nada: tranquilizar, sin mentir)
+function calma(listo) {
+  const quieto = Math.round((Date.now() - desdeCambio) / 1000);
+  $('calma').hidden = !(quieto > 25 && !listo);
+  $('calma').textContent = quieto > 300
+    ? t('Lleva {s} s sin escribir nada. Puede seguir trabajando, pero si no avanza, mira los detalles y la ventana donde se arrancó.', {s: quieto})
+    : t('Sigue trabajando (lleva {s} s sin escribir nada: es normal la primera vez, mientras compila).', {s: quieto});
+}
+
+function consultar() {
+  if (terminado) return;
+  // (sin plazo: mientras Julia compila, la petición espera a que pueda contestar; cortarla dejaría un error en la ventana
+  //  del programa, cuando por fin intentara contestar)
+  pendiente = Date.now();
+  fetch('/arranque', {cache: 'no-store'}).then(r => r.json()).then(r => {
+    pendiente = 0;
+    fallos = 0;
+    if (r.listo === true) {              // (ya responde el programa de verdad)
+      terminado = true;
+      pintar({listo: true});
+      $('titulo').textContent = t('Listo');
+      setTimeout(() => location.replace(r.destino || destino), 300);
+      return;
+    }
+    if (r.listo === false) { setTimeout(consultar, 700); return; }   // (ya responde, pero aún se prepara)
+    pintar(r);
+    if (r.ir) {                          // (ya estaba abierto, en otro puerto)
+      terminado = true;
+      $('titulo').textContent = t('Ya estaba abierto');
+      $('fase').textContent = t('Yendo a él…');
+      setTimeout(() => location.replace(r.ir), 600);
+      return;
+    }
+    if (r.error) {
+      terminado = true;
+      $('titulo').textContent = t('No ha podido arrancar');
+      $('error').hidden = false;
+      $('error').textContent = r.error + '\n\n' + t('El error completo está en la ventana donde se arrancó. Cuando esté arreglado, ciérrala y vuelve a arrancarlo.');
+      const li = document.querySelector('ol.pasos li.ahora');
+      if (li) { li.className = 'fallo'; li.querySelector('.m').textContent = '✗'; li.querySelector('.sr').textContent = ' ' + t('(ha fallado)'); }
+      clearInterval(consejos); $('consejo').hidden = true; $('calma').hidden = true;
+      document.querySelector('details').open = true;
+      return;
+    }
+    setTimeout(consultar, 700);
+  }).catch(() => {
+    // (no responde: está cambiando al programa de verdad; o se ha cerrado)
+    pendiente = 0;
+    fallos++;
+    calma(false);
+    if (fallos > 60) {
+      terminado = true;
+      $('error').hidden = false;
+      $('error').textContent = t('Ha dejado de responder. Mira la ventana donde se arrancó: si se ha cerrado, vuelve a arrancarlo.');
+      return;
+    }
+    setTimeout(consultar, 1000);
+  });
+}
+consultar();
+</script>
+</body>
+</html>

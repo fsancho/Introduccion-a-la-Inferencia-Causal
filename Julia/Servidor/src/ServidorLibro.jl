@@ -77,10 +77,12 @@ const VERSION_PAQUETE = let f = joinpath(@__DIR__, "..", "VERSION")
 end
 const PUERTO = Ref(8100)
 
-"""Orígenes (páginas) a los que se permite ejecutar código."""
+"""Orígenes (páginas) a los que se permite ejecutar código: el de la web del códice, los de `[web] origenes` y este."""
 function origenes_permitidos()
     p = PUERTO[]
     lista = vcat(String.(dato(CONFIGURACION, "web", "origenes", String[])), ["http://127.0.0.1:$p", "http://localhost:$p"])   # (libro.toml)
+    web = match(r"^(https?://[^/?#]+)", string(dato(CONFIGURACION, "web", "url", "")))
+    web === nothing || push!(lista, web[1])   # (sin repetirla en `origenes`: si falta allí, la web no podría usarlo)
     extra = get(ENV, "CODICE_ORIGENES", "")                 # otros, separados por comas
     append!(lista, filter(!isempty, strip.(split(extra, ','))))
     return lista
@@ -480,6 +482,8 @@ function atender(req::HTTP.Request)
         return res
     end
     req.method == "GET" || return HTTP.Response(405)
+    # (la página de arranque, src/arranque.jl, pregunta esto hasta que el servidor abre su puerto: entonces se va al códice)
+    ruta == "/arranque" && return respuesta_json(Dict("listo" => true))
     # La página para configurar el modelo de lenguaje del lector (va en el paquete de prácticas: empaquetar.jl). Sin
     # que la incruste ninguna otra página (que no pueda disfrazarla dentro de otra web)
     ruta == "/configurar-modelo" && return HTTP.Response(200, ["Content-Type" => "text/html; charset=utf-8", "Cache-Control" => "no-cache",

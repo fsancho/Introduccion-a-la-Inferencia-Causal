@@ -250,6 +250,7 @@ details[open]:has(.ej)::details-content { max-height: none; overflow: visible; }
 .md .ej-control input[type=range] { width: 11em; accent-color: var(--acento); }
 .md .ej-control output { min-width: 3em; font-family: monospace; color: #555; }
 .md .ej-control button { font: inherit; padding: .15em .8em; cursor: pointer; }
+.md .ej-control button.ej-paso { padding: .1em .45em; line-height: 1.2; }
 .md .ej-controles .ej-error { flex-basis: 100%; margin: 0; }
 /* Lo que puede haber quedado desfasado (no hay actualización en cascada): la salida, apagada, con su aviso */
 .md .ej-viejo > :not(.ej-desfasado) { opacity: .5; }

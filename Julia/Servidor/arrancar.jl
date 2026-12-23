@@ -55,12 +55,25 @@ end
 paso(isempty(TITULO_VENTANA) ? t("Servidor del libro · arrancando (puede tardar un minuto; la primera vez, varios)") :
      t("Servidor del libro «{titulo}» · arrancando (puede tardar un minuto; la primera vez, varios)"; titulo = TITULO_VENTANA))
 
-paso(t("[1/3] Comprobando los paquetes (la primera vez se instalan: necesita internet)…"))
 const RAIZ_CURSO = normpath(joinpath(@__DIR__, "..", ".."))
-Pkg.activate(RAIZ_CURSO; io = devnull)      # el entorno del libro: lo usa el proceso que ejecuta el código
-Pkg.instantiate()
-Pkg.activate(@__DIR__; io = devnull)        # el entorno del servidor (HTTP, JSON)
-Pkg.instantiate()
+# La PÁGINA DE ARRANQUE (src/arranque.jl): en el navegador desde el primer segundo, en el puerto del servidor, cuenta en
+# qué está y se va al códice cuando está listo (en vez de una ventana negra y nada en el navegador; la primera vez son
+# minutos). Sin navegador (CODICE_NO_NAVEGADOR=1: lo arranca el panel, o una prueba), no hace nada.
+include(joinpath(@__DIR__, "src", "puertos.jl"))
+include(joinpath(@__DIR__, "src", "arranque.jl"))
+const PUERTO_PEDIDO = isempty(ARGS) ? nothing : parse(Int, ARGS[1])
+Arranque.empezar(RAIZ_CURSO, something(PUERTO_PEDIDO, primero_libre(PUERTOS_LIBRO)); perfil = :servidor, titulo = TITULO_VENTANA)
+paso(t("[1/3] Comprobando los paquetes (la primera vez se instalan: necesita internet)…"))
+Arranque.fase("paquetes")
+try
+    Pkg.activate(RAIZ_CURSO; io = devnull)      # el entorno del libro: lo usa el proceso que ejecuta el código
+    Pkg.instantiate(; io = Arranque.salida(eco = true))
+    Pkg.activate(@__DIR__; io = devnull)        # el entorno del servidor (HTTP, JSON)
+    Pkg.instantiate(; io = Arranque.salida(eco = true))
+catch e
+    Arranque.fallo(e)
+    rethrow()
+end
 
 # La web pública del libro (libro.toml, [web] url). En el paquete de prácticas de los alumnos no están las
 # páginas (solo Julia/ y el entorno): al arrancar se abre esta web, cuyos bloques usan este servidor.
@@ -68,7 +81,6 @@ include(joinpath(@__DIR__, "src", "configuracion.jl"))
 const CONFIGURACION_CURSO = configuracion_libro(RAIZ_CURSO)
 const WEB_CURSO = dato(CONFIGURACION_CURSO, "web", "url")
 
-include(joinpath(@__DIR__, "src", "puertos.jl"))
 include(joinpath(@__DIR__, "src", "acompanantes.jl"))
 
 function abrir_navegador(url)
@@ -84,14 +96,15 @@ end
 # Con las páginas en esta carpeta (la copia completa del libro), se abren desde este servidor;
 # si no (el paquete de prácticas), se abre la web del libro
 const PAGINAS_LOCALES = isfile(joinpath(RAIZ_CURSO, "index.html"))
+Arranque.destino!(PAGINAS_LOCALES ? "/index.html" : WEB_CURSO)
 
 # El puerto, antes de nada. Sin puerto pedido: si el servidor de ESTA copia del códice ya está en marcha en el rango (lo
 # arrancó otra ventana o el panel; se reconoce por su identificador en /api/salud), se abre ese; si no, el primer puerto
 # libre. (Un servidor recién arrancado tarda unos segundos en contestar su primera petición: de ahí la espera.)
-const PUERTO_PEDIDO = isempty(ARGS) ? nothing : parse(Int, ARGS[1])
 function servidor_de_esta_copia()
     yo = identificador_libro(RAIZ_CURSO)
     for p in PUERTOS_LIBRO
+        p == Arranque.puerto() && continue      # (el de la página de arranque: es este)
         puerto_libre(p) || responde("http://127.0.0.1:$p/api/salud", yo; espera = 10) && return p
     end
     return nothing
@@ -100,10 +113,12 @@ const YA_EN_MARCHA = PUERTO_PEDIDO === nothing ? servidor_de_esta_copia() : noth
 if YA_EN_MARCHA !== nothing
     url = "http://127.0.0.1:$YA_EN_MARCHA"
     println(t("El servidor de este códice ya está en marcha en {url}: se usa ese (esta ventana se puede cerrar)."; url))
-    isempty(get(ENV, "CODICE_NO_NAVEGADOR", "")) && abrir_navegador(PAGINAS_LOCALES ? url * "/index.html" : WEB_CURSO)
+    destino = PAGINAS_LOCALES ? url * "/index.html" : WEB_CURSO
+    Arranque.abierta() ? Arranque.ir_a(destino) : isempty(get(ENV, "CODICE_NO_NAVEGADOR", "")) && abrir_navegador(destino)
     exit(0)
 end
-const PUERTO = PUERTO_PEDIDO === nothing ? primero_libre(PUERTOS_LIBRO) :
+const PUERTO = Arranque.puerto() != 0 ? Arranque.puerto() :      # (el de la página de arranque, que lo tiene hasta abrir el servidor)
+               PUERTO_PEDIDO === nothing ? primero_libre(PUERTOS_LIBRO) :
                puerto_libre(PUERTO_PEDIDO) ? PUERTO_PEDIDO : nothing
 if PUERTO === nothing
     println()
@@ -127,6 +142,7 @@ const URL = "http://127.0.0.1:$PUERTO"
 include(joinpath(@__DIR__, "src", "ServidorLibro.jl"))
 
 paso(t("[2/3] Arrancando Julia para ejecutar el código y cargando Plots…"))
+Arranque.fase("trabajador")
 t0 = time()
 fetch(ServidorLibro.preparar_trabajador())
 paso("      ", t("hecho ({s} s)"; s = round(Int, time() - t0)))
@@ -139,7 +155,10 @@ let (con_python, porque) = ServidorLibro.preparar_python()
         paso("      ", t("Los bloques de Python se ejecutarán en el navegador: para usar todos sus paquetes, instala uv (https://docs.astral.sh/uv/) y vuelve a arrancar"))
     end
 end
-# El puerto se abre cuando todo está listo: así ninguna página espera a medio arrancar
+# El puerto se abre cuando todo está listo: así ninguna página espera a medio arrancar (la de arranque lo deja justo antes)
+Arranque.fase("servidor")
+const PAGINA_ARRANQUE = Arranque.abierta()
+Arranque.terminar()
 servidor = ServidorLibro.iniciar(puerto = PUERTO, limite = LIMITE)
 
 const INICIO = PAGINAS_LOCALES ? URL * "/index.html" : WEB_CURSO
@@ -153,7 +172,7 @@ end
 isempty(ServidorLibro.VERSION_PAQUETE) || println("      ", t("Versión de las prácticas: {version}"; version = ServidorLibro.VERSION_PAQUETE))
 println("      ", t("Tu modelo de lenguaje (para que el asistente redacte respuestas): {direccion}"; direccion = URL * "/configurar-modelo"))
 paso("      ", t("Para pararlo: cierra esta ventana o pulsa Ctrl+C."))
-isempty(get(ENV, "CODICE_NO_NAVEGADOR", "")) && abrir_navegador(INICIO)
+isempty(get(ENV, "CODICE_NO_NAVEGADOR", "")) && !PAGINA_ARRANQUE && abrir_navegador(INICIO)   # (si no, la página de arranque se va sola)
 # Arrancado desde el panel de mantenimiento (CODICE_PANEL=1): el panel lo para escribiendo una línea en su entrada, y si
 # el panel se cierra (la entrada se acaba), se para también. Así se cierra con orden, con su proceso de trabajo.
 if get(ENV, "CODICE_PANEL", "") == "1"

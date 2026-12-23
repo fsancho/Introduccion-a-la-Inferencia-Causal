@@ -264,10 +264,13 @@
         ponerEstilo();
         var ls = leidas(CARPETA), n = 0;
         secciones.forEach(function (s) { if (s.ancla in ls) { n++; } });
-        // ✓ en el índice de la página
+        // ✓ en el índice de la página (una sección con subsecciones, cuando también están leídas todas ellas: la suya sola
+        //  es lo que va de su título al de la primera subsección, a veces una entradilla)
         Array.prototype.forEach.call(document.querySelectorAll('.longTOC a[href^="#"], .shortTOC a[href^="#"]'), function (a) {
             var ancla = a.getAttribute('href').slice(1);
-            a.classList.toggle('avance-leida', ancla in ls);
+            a.classList.toggle('avance-leida', ancla in ls && secciones.every(function (s) {
+                return s.ancla.indexOf(ancla + '/') !== 0 || s.ancla in ls;
+            }));
         });
         // el pie del capítulo
         var pie = document.querySelector('.avance-pie');
