@@ -32,6 +32,7 @@ using Sockets
 
 include(joinpath(@__DIR__, "idioma.jl"))
 using .Idioma: t
+include(joinpath(@__DIR__, "velocidad.jl"))       # (velocidad_normal: que Windows no frene lo que no tiene ventana)
 
 const RAIZ = Ref("")
 const PUERTO = Ref(0)
@@ -68,7 +69,7 @@ function plan()
         ("tareas", t("Cargar las tareas y las reglas del estado"), "", false),
         ("herramientas", t("Cargar las herramientas"), "", false),
         ("editor", t("Cargar el editor de capítulos"), "", false),
-        ("primera", t("Preparar la primera respuesta (la primera vez, se compila)"), "", false)] : [
+        ("primera", t("Preparar la primera respuesta"), "", false)] : [
         ("julia", t("Arrancar Julia"), "", false),
         ("paquetes", t("Comprobar los paquetes"), t("La primera vez se instalan (necesita internet) y se compilan: puede tardar varios minutos."), false),
         ("trabajador", t("Arrancar el Julia que ejecuta el código y cargar Plots"), "", false),
@@ -84,7 +85,7 @@ function consejos()
         VENTANA[] ? t("Para cerrar el Scriptorium, cierra esta ventana. Si tienes algún panel abierto, sigue en marcha hasta que lo cierres.") :
         t("Para cerrar el Scriptorium (y los paneles que hayas abierto desde él), cierra la ventana donde se arrancó.")] :
     p == :panel ? [
-        t("<b>¿Por qué tarda?</b> La primera vez que se abre un panel, Julia compila su código. Las siguientes veces tarda mucho menos."),
+        t("<b>¿Por qué tarda?</b> Julia se prepara cada vez que se abre un panel: unos segundos. Solo la primera vez, o si cambian los paquetes, son minutos: los descarga y los compila."),
         t("El panel vigila que todo lo que se deriva del códice (salidas de los bloques, mapa, portada, créditos…) siga al día con lo que escribes: mira la página <b>Estado</b>."),
         t("Nada de lo que propone un modelo de lenguaje se publica sin pasar por <b>Revisiones</b>."),
         t("Para cerrar el panel, cierra la ventana donde se arrancó.")] : [
@@ -249,6 +250,7 @@ la página, si no es el navegador de siempre (la ventana propia del Scriptorium;
 """
 function empezar(raiz, puerto; perfil, titulo = "", idioma_autor = false,
                  navegador = get(ENV, "CODICE_NO_NAVEGADOR", "") in ("", "0"), abridor = abrir, ventana = false)
+    velocidad_normal()
     VENTANA[] = ventana
     RAIZ[] = raiz; PERFIL[] = perfil; TITULO[] = titulo; PUERTO[] = puerto
     push!(FASES, ("julia", 0.0))

@@ -136,7 +136,7 @@ function calma(listo) {
   $('calma').hidden = !(quieto > 25 && !listo);
   $('calma').textContent = quieto > 300
     ? t('Lleva {s} s sin escribir nada. Puede seguir trabajando, pero si no avanza, mira los detalles y la ventana donde se arrancó.', {s: quieto})
-    : t('Sigue trabajando (lleva {s} s sin escribir nada: es normal la primera vez, mientras compila).', {s: quieto});
+    : t('Sigue trabajando (lleva {s} s sin escribir nada: es normal mientras compila).', {s: quieto});
 }
 
 function consultar() {

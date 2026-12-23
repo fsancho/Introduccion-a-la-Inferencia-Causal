@@ -128,6 +128,13 @@ idioma() = CODIGO[]
 
 function _rellenar(s, datos)
     isempty(datos) && return s
+    # (en un diccionario, siempre del mismo tipo: con los datos tal cual, Julia compilaba el reemplazo otra vez para cada
+    #  juego distinto de huecos, y al arrancar el panel eran un segundo)
+    huecos = Dict{Symbol, Any}()
+    for k in keys(datos); huecos[k] = datos[k]; end
+    return _reemplazar(s, huecos)
+end
+function _reemplazar(s, datos::Dict{Symbol, Any})
     return replace(s, r"\{(\w+)\}" => m -> begin
         k = Symbol(m[2:end-1])
         haskey(datos, k) ? string(datos[k]) : m

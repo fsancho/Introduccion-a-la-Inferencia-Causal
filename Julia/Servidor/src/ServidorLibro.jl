@@ -60,6 +60,7 @@ const EJECUTOR = joinpath(@__DIR__, "ejecutor.jl")
 include("configuracion.jl")                # libro.toml: título, web, orígenes… (PLAN_PANEL.md, fase 6 bis)
 const CONFIGURACION = configuracion_libro(RAIZ)
 include("idioma.jl")                       # los mensajes al lector, en el idioma del códice (t, tn)
+include("velocidad.jl")                    # velocidad_normal: que Windows no frene el proceso que ejecuta el código
 using .Idioma
 Idioma.cargar!(RAIZ)
 include("ejercicios.jl")                   # módulo Ejercicios: las pruebas de los ejercicios (/api/pruebas)
@@ -97,6 +98,7 @@ const PREPARADO = Ref{Task}()              # tarea que arranca el proceso de tra
 """Arranca un proceso de trabajo con el entorno del libro y le carga el ejecutor."""
 function arrancar_trabajador()
     w = only(addprocs(1; exeflags = `--project=$RAIZ`, env = ["GKSwstype" => "nul"]))
+    velocidad_normal(remotecall_fetch(getpid, w))
     # (`; nothing`: que no se devuelva el módulo, que el servidor no conoce)
     remotecall_fetch(Core.eval, w, Main, :(include($EJECUTOR); nothing))
     remotecall_fetch(Core.eval, w, Main, :(Ejecutor.ignorar_ctrl_c(); Ejecutor.Idioma.cargar!($RAIZ); Ejecutor.preparar(); nothing))
