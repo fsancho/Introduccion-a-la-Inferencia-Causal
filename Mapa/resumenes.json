@@ -57,21 +57,21 @@
  },
  "inferencia_causal_en_python.dowhy": {
   "fecha": "2026-12-08 14:36",
-  "huella": "30e2505365fe604c5b3be3d5f403b98e63fe66a931f6c9b21950e58a7bdd0e8e5791d5b059f32aa6181dc6cde266ea14438a3200ed64",
+  "huella": "30e2505365fe604c5b3be3d5ea323fe474a371ce6692ea276953c4ca32644cae65c2f1a759f32aa6181dc265340d7d8831feb9980ac5",
   "modelo": "claude-opus-5-5",
   "revisado": true,
   "texto": "*DoWhy* es el paquete del ecosistema *PyWhy* para realizar tareas de inferencia causal en Python. Ofrece una base teórica sólida: permite explicitar los supuestos estructurales asumidos durante la identificación, separa la identificación (causal, basada en grafos) de la estimación (estadística) y proporciona herramientas para evaluar la robustez y validez de las inferencias. Se integra de forma nativa con *causal-learn*, *EconML* o *scikit-learn*. Entre sus tareas están la estimación de efectos de tratamiento, con la API `CausalModel`, el muestreo de distribuciones intervencionales y el cálculo de contrafactuales, estas dos con su paquete experimental `gcm`."
  },
  "inferencia_causal_en_python.flujo_dowhy": {
   "fecha": "2026-12-08 14:36",
-  "huella": "604c5b3be3d5f403b98e63fe66a931f6c9b21950e58a7bdd0e8e5791d5b0",
+  "huella": "604c5b3be3d5ea323fe474a371ce6692ea276953c4ca32644cae65c2f1a7",
   "modelo": "claude-opus-5-5",
   "revisado": true,
   "texto": "Con la API `CausalModel`, *DoWhy* estima el efecto de un tratamiento en cuatro pasos. Modelizar: crear el `CausalModel` con los datos (un `DataFrame`), la variable de tratamiento, la de resultado y la estructura causal (un grafo). Identificar el estimando objetivo (`identify_effect`): expresar el efecto en función de los datos observacionales y la estructura causal, con el criterio *back-door*, el *front-door* o variables instrumentales. Estimar (`estimate_effect`): aplicar un método estadístico acorde con el criterio de identificación, como los basados en el *propensity score*, la regresión lineal o la regresión en dos etapas, para obtener por ejemplo el ATE con intervalos de confianza. Validar (`refute_estimate`): someter la estimación a pruebas de refutación. Combina los grafos, para identificar, con los *potential outcomes*, para estimar."
  },
  "inferencia_causal_en_python.pywhy": {
   "fecha": "2026-12-08 14:36",
-  "huella": "d32923adf48830e2505365fe604c5b3be3d5f403b98e63fe66a931f6c9b21950e58a7bdd0e8e5791d5b059f32aa6181dc6cde266ea14438a3200ed64d8ad401dad70d608f35307c2fb9b5a1c95b907eb1baf4ba5",
+  "huella": "d891c4d0fa3a30e2505365fe604c5b3be3d5ea323fe474a371ce6692ea276953c4ca32644cae65c2f1a759f32aa6181dc265340d7d8831feb9980ac5d8ad401dad7083f34a88cd02f35a33cc879807eb1baf4ba5",
   "modelo": "claude-opus-5-5",
   "revisado": true,
   "texto": "*PyWhy* es un proyecto de código abierto que busca crear un ecosistema de librerías de Python para el aprendizaje automático causal (*causal ML*), con el objetivo de avanzar en las técnicas de inferencia causal y hacerlas accesibles a investigadores y profesionales. Cuenta con el apoyo de Microsoft y AWS y ofrece herramientas interoperables, unidas por una API común, para abordar de forma integrada todo el proceso de análisis causal. Lo forman tres paquetes: *DoWhy*, orientado a la inferencia causal y que combina los modelos causales basados en grafos con los *potential outcomes*; *EconML*, orientado al aprendizaje automático causal; y *causal-learn*, orientado al descubrimiento causal."
@@ -92,7 +92,7 @@
  },
  "modelos_causales_basados_en_grafos.ajuste_lineal_gaussiano": {
   "fecha": "2026-12-16 08:03",
-  "huella": "90c1ffefde2e",
+  "huella": "9f3e9f3c0eef",
   "modelo": "claude-opus-5-5",
   "revisado": true,
   "texto": "Con $X$ e $Y$ continuas, el efecto de $X$ sobre $Y$ puede resumirse con $\\frac{\\partial}{\\partial x}\\,\\mathbb{E}^{\\mathcal{C};\\,do(X:=x)}[Y]$, una generalización del efecto causal medio. En general depende de $x$, pero en un sistema lineal gaussiano es una constante: si $\\mathbf{Z}$ es un conjunto de ajuste válido para $(X, Y)$ y $\\mathbb{E}[Y \\mid X=x, \\mathbf{Z}=\\mathbf{z}] = a x + \\mathbf{b}^\\top \\mathbf{z}$, la derivada vale $a$. Ese coeficiente puede calcularse de dos maneras: con los coeficientes de camino (el producto de los coeficientes de las aristas del único camino dirigido de $X$ a $Y$; $a = 0$ si no hay ninguno, y la fórmula de Wright si hay varios) o, con una muestra, ajustando una regresión lineal de $Y$ sobre $X$ y $\\mathbf{Z}$ y leyendo el coeficiente de $X$."
@@ -127,7 +127,7 @@
  },
  "modelos_causales_basados_en_grafos.conjunto_de_ajuste": {
   "fecha": "2026-12-16 08:03",
-  "huella": "90c1ffefde2e",
+  "huella": "9f3e9f3c0eef",
   "modelo": "claude-opus-5-5",
   "revisado": true,
   "texto": "Dados un SCM $\\mathcal{C}$ sobre $\\mathbf{V}$ y $X, Y \\in \\mathbf{V}$ con $Y \\notin \\mathbf{PA}_X$, un conjunto $\\mathbf{Z} \\subseteq \\mathbf{V} \\setminus \\{X, Y\\}$ es un conjunto de ajuste válido para el par ordenado $(X, Y)$ cuando la distribución intervencional puede calcularse con la **fórmula de ajuste**: $$ p^{\\mathcal{C}; \\mathrm{do}(X := x)}(y) = \\sum_{\\mathbf{z}} p^{\\mathcal{C}}(y \\mid x, \\mathbf{z}) \\, p^{\\mathcal{C}}(\\mathbf{z}), $$ donde el sumatorio (una integral, si $\\mathbf{Z}$ es continua) recorre el soporte de $\\mathbf{Z}$. Así, la distribución intervencional queda escrita en términos de la observacional. Los padres de $X$, $\\mathbf{Z} = \\mathbf{PA}_X$, siempre forman un conjunto de ajuste válido: es el *ajuste por padres*."
@@ -141,7 +141,7 @@
  },
  "modelos_causales_basados_en_grafos.criterio_backdoor": {
   "fecha": "2026-12-16 08:03",
-  "huella": "90c1ffefde2e",
+  "huella": "9f3e9f3c0eef",
   "modelo": "claude-opus-5-5",
   "revisado": true,
   "texto": "Permite reconocer un conjunto de ajuste válido mirando solo el grafo: todo conjunto $\\mathbf{Z} \\subseteq \\mathbf{V} \\setminus \\{X, Y\\}$ que no contiene descendientes de $X$ y bloquea todos los caminos entre $X$ e $Y$ que entran en $X$ (los caminos *back-door*, de la forma $X \\leftarrow \\dots$) es un conjunto de ajuste válido para el par $(X, Y)$, con $X \\neq Y$ e $Y \\notin \\mathbf{PA}_X$. Con él, la distribución intervencional se obtiene de la observacional mediante la fórmula de ajuste, $p^{\\mathcal{C}; \\mathrm{do}(X := x)}(y) = \\sum_{\\mathbf{z}} p^{\\mathcal{C}}(y \\mid x, \\mathbf{z}) \\, p^{\\mathcal{C}}(\\mathbf{z})$. Un criterio más general, el *toward necessity*, caracteriza todos los conjuntos de ajuste válidos."
@@ -204,7 +204,7 @@
  },
  "modelos_causales_basados_en_grafos.identificabilidad": {
   "fecha": "2026-12-16 08:03",
-  "huella": "90c1ffefde2e",
+  "huella": "9f3e9f3c0eef",
   "modelo": "claude-opus-5-5",
   "revisado": true,
   "texto": "Una consulta causal $\\mathcal{Q} = P^{\\mathcal{C}; \\mathrm{do}(X := x)}(Y)$ es **identificable** a partir de $(G, P^{\\mathcal{C}}_{\\mathbf{X}})$ si existe una expresión funcional $\\Phi$ tal que $\\mathcal{Q} = \\Phi\\big(P^{\\mathcal{C}}_{\\mathbf{X}}\\big)$ para toda distribución $P^{\\mathcal{C}}_{\\mathbf{X}}$ compatible con el grafo $G$. Es lo que permite calcular una distribución intervencional sin disponer de todas las condicionales del SCM: basta la distribución observacional y la estructura del grafo. Por ejemplo, si los padres de $X$ son observables, la consulta es identificable mediante el ajuste por padres, $P^{\\mathcal{C}; \\mathrm{do}(X := x)}(Y = y) = \\sum_{\\mathbf{z}} P^{\\mathcal{C}}(Y = y \\mid X = x, \\mathbf{Z} = \\mathbf{z}) \\, P^{\\mathcal{C}}(\\mathbf{Z} = \\mathbf{z})$, con $\\mathbf{Z} = \\mathbf{PA}_X$."
