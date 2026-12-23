@@ -42,11 +42,11 @@ html.presentando .md, .md .presentacion { margin: 0; padding: 0; }
 
 /* La barra de abajo a la derecha: discreta hasta que se pasa el ratón */
 .presentacion .pres-barra { position: fixed; right: 14px; bottom: 12px; display: flex; align-items: center; gap: 2px;
-    padding: 3px 6px; border-radius: 999px; background: rgba(30, 32, 36, .55); color: #eee; font: 14px/1.2 system-ui, sans-serif;
+    padding: 3px 6px; border-radius: 3px; background: rgba(30, 32, 36, .55); color: #eee; font: 14px/1.2 var(--lector-letra, Georgia, serif);
     opacity: .35; transition: opacity .2s; z-index: 3; }
 .presentacion .pres-barra:hover, .presentacion .pres-barra:focus-within { opacity: 1; }
 .presentacion .pres-barra button { border: none; background: none; color: inherit; font: inherit; font-size: 17px;
-    min-width: 30px; height: 28px; border-radius: 999px; cursor: pointer; }
+    min-width: 30px; height: 28px; border-radius: 3px; cursor: pointer; }
 .presentacion .pres-barra button:hover { background: rgba(255, 255, 255, .15); }
 .presentacion .pres-contador { min-width: 4.2em; text-align: center; font-variant-numeric: tabular-nums; }
 
@@ -57,21 +57,21 @@ html.presentando .md, .md .presentacion { margin: 0; padding: 0; }
 .presentacion.general .pres-marco .pres-diapositiva { pointer-events: none; }
 .presentacion.general .pres-marco.actual { outline: 4px solid var(--acento); outline-offset: 3px; }
 .presentacion.general .pres-marco::after { content: attr(data-n); position: absolute; right: 6px; bottom: 4px; color: #999;
-    font: 12px system-ui, sans-serif; }
+    font: 12px var(--lector-letra, Georgia, serif); }
 
 /* La vista del ponente: la diapositiva a la izquierda; a la derecha, la siguiente, y debajo las notas */
 html.ponente .presentacion .pres-marco.siguiente { display: block; opacity: .9; }
-.presentacion .pres-ponente { color: #ddd; font: 15px/1.4 system-ui, sans-serif; }
+.presentacion .pres-ponente { color: #ddd; font: 15px/1.4 var(--lector-letra, Georgia, serif); }
 .presentacion .pres-tiempos { position: fixed; left: 16px; top: 10px; display: flex; align-items: center; gap: 10px; }
 .presentacion .pres-reloj { font-size: 26px; font-variant-numeric: tabular-nums; color: #fff; }
 .presentacion .pres-hora { font-size: 18px; color: #aaa; margin-left: 14px; font-variant-numeric: tabular-nums; }
-.presentacion .pres-tiempos button { border: 1px solid #555; background: none; color: #ccc; border-radius: 999px; cursor: pointer;
+.presentacion .pres-tiempos button { border: 1px solid #555; background: none; color: #ccc; border-radius: 3px; cursor: pointer;
     font-size: 15px; width: 30px; height: 28px; }
 .presentacion .pres-rotulo { position: fixed; left: calc(60% + 8px); top: 56px; text-transform: uppercase; letter-spacing: .08em;
     font-size: 12px; color: #999; }
 .presentacion .pres-rotulo-notas { top: calc(var(--pres-notas-arriba, 400px) - 22px); }
 .presentacion .pres-notas { position: fixed; left: calc(60% + 8px); right: 16px; top: var(--pres-notas-arriba, 400px); bottom: 56px;
-    overflow-y: auto; padding: 12px 16px; background: #fff; color: #222; border-radius: 6px; font-size: 19px; line-height: 1.45; text-align: left; }
+    overflow-y: auto; padding: 12px 16px; background: #fff; color: #222; border-radius: 3px; font-size: 19px; line-height: 1.45; text-align: left; }
 .presentacion .pres-notas p { text-align: left; }
 .presentacion .pres-notas > :first-child { margin-top: 0; }
 .presentacion .pres-sin-notas { color: #999; font-style: italic; }

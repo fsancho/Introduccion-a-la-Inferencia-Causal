@@ -188,7 +188,7 @@ $('guardar').onclick = () => {
   ocupado(true);
   api('guardar', d).then(r => {
     $('clave').value = '';
-    aviso('ok', t('Guardado en <code>{fichero}</code>. Ya puedes volver al libro: el asistente ofrecerá «✍ Redactar una respuesta» (si tenías el libro abierto, recarga su página).', {fichero: esc(r.fichero)}));
+    aviso('ok', t('Guardado en <code>{fichero}</code>. Ya puedes volver al libro: el asistente ofrecerá «Redactar una respuesta» (si tenías el libro abierto, recarga su página).', {fichero: esc(r.fichero)}));
     return cargar();
   }).catch(e => aviso('error', esc(e.message))).finally(() => ocupado(false));
 };

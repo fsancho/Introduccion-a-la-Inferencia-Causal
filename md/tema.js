@@ -22,6 +22,9 @@
 // md/idiomas/<código>.js), que usan todos los demás
 document.write('<script src="' +
     document.currentScript.src.replace(/[^/]*$/, 'idioma.js') + '"><\/script>');
+// iconos.js: los iconos de línea (libroIcono('cuaderno')) que ponen los demás en las herramientas del lector
+document.write('<script src="' +
+    document.currentScript.src.replace(/[^/]*$/, 'iconos.js') + '"><\/script>');
 // markdeep-plus.js se carga de forma síncrona: así registra su preprocesado
 // antes de que markdeep2.min.js (que se carga después, abajo) lea el documento.
 document.write('<script src="' +
@@ -49,7 +52,7 @@ document.write('<script src="' +
 // pulsar, en el sitio de una imagen si se quiere (data-sobre-imagen); se ajusta a su alto si la página lo avisa
 document.write('<script src="' +
     document.currentScript.src.replace(/[^/]*$/, 'incrustados.js') + '"><\/script>');
-// movil.js: en pantallas estrechas (sin índice lateral), un botón «☰ Índice» con el índice de la página
+// movil.js: en pantallas estrechas (sin índice lateral), un botón «Índice» con el índice de la página
 document.write('<script src="' +
     document.currentScript.src.replace(/[^/]*$/, 'movil.js') + '"><\/script>');
 // creditos.js: «Imagen: autor · licencia» en un globo sobre las imágenes de terceros (registro
@@ -63,7 +66,7 @@ document.write('<script src="' +
 // copiar_formulas.js: al copiar un trozo de la página, las fórmulas salen en su TeX ($…$, $$…$$), no en glifos
 document.write('<script src="' +
     document.currentScript.src.replace(/[^/]*$/, 'copiar_formulas.js') + '"><\/script>');
-// almacen.js: lo que el lector hace en el códice (lo acertado, sus notas…), por códice y con sus copias («📓 Mi
+// almacen.js: lo que el lector hace en el códice (lo acertado, sus notas…), por códice y con sus copias («Mi
 // cuaderno»: un fichero de su ordenador, el servidor del códice). Antes que los scripts que guardan algo en él
 document.write('<script src="' +
     document.currentScript.src.replace(/[^/]*$/, 'almacen.js') + '"><\/script>');
@@ -84,10 +87,10 @@ if (PRESENTACION) {
         document.currentScript.src.replace(/[^/]*$/, 'presentacion.js') + '"><\/script>');
 }
 if (!PAGINA_DEL_SISTEMA && !PRESENTACION) {
-    // citar.js: «❝ Cómo citar» en el pie (la cita del códice y la del capítulo, en texto y en BibTeX). PLAN.md §10.10
+    // citar.js: «Cómo citar» en el pie (la cita del códice y la del capítulo, en texto y en BibTeX). PLAN.md §10.10
     document.write('<script src="' +
         document.currentScript.src.replace(/[^/]*$/, 'citar.js') + '"><\/script>');
-    // descargas.js: el PDF y el EPUB del códice en la portada ([web] edicion) y «🖨 Imprimir» al pie de un capítulo. §10.11
+    // descargas.js: el PDF y el EPUB del códice en la portada ([web] edicion) y «Imprimir» al pie de un capítulo. §10.11
     document.write('<script src="' +
         document.currentScript.src.replace(/[^/]*$/, 'descargas.js') + '"><\/script>');
     // asistente.js: «Pregunta al libro» (botón abajo a la derecha, o Ctrl+K): busca en el índice del libro
@@ -98,11 +101,11 @@ if (!PAGINA_DEL_SISTEMA && !PRESENTACION) {
     // herramientas/asistente/preguntas.jl; solo las revisadas; ?autor muestra también el borrador). PLAN_ASISTENTE.md, fase 5
     document.write('<script src="' +
         document.currentScript.src.replace(/[^/]*$/, 'autoevaluacion.js') + '"><\/script>');
-    // notas.js: el bloc de notas del lector («📝 A mis notas» al seleccionar un trozo; «📝 Mis notas»), en el almacén
+    // notas.js: el bloc de notas del lector («A mis notas» al seleccionar un trozo; «Mis notas»), en el almacén
     // del lector (almacen.js). PLAN.md §10.1
     document.write('<script src="' +
         document.currentScript.src.replace(/[^/]*$/, 'notas.js') + '"><\/script>');
-    // subrayados.js: cada nota subraya su trozo en el texto (y «🖍 Subrayar»), anclado por su texto y su contexto, no por
+    // subrayados.js: cada nota subraya su trozo en el texto (y «Subrayar»), anclado por su texto y su contexto, no por
     // su posición: sigue en su sitio aunque el autor cambie la página. PLAN.md §10.2
     document.write('<script src="' +
         document.currentScript.src.replace(/[^/]*$/, 'subrayados.js') + '"><\/script>');

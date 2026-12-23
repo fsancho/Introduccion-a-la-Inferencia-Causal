@@ -1,19 +1,20 @@
 /* citar.css — la ventana «Cómo citar» (md/citar.js; PLAN.md §10.10) */
-.citar-fondo { position: fixed; inset: 0; background: rgba(20, 25, 35, .45); z-index: 3000; display: flex;
+.citar-fondo { position: fixed; inset: 0; background: var(--lector-velo); z-index: 3000; display: flex;
                align-items: center; justify-content: center; padding: 1em; }
-.citar-caja { position: relative; background: #fff; border-radius: 8px; box-shadow: 0 10px 40px rgba(0, 0, 0, .3);
+.citar-caja { position: relative; background: #fff; border: 1px solid var(--lector-linea); border-top: 3px solid var(--acento, #1d3a5f);
+              border-radius: 3px; box-shadow: 0 6px 24px rgba(20, 30, 50, .16);
               max-width: 44em; width: 100%; max-height: 90vh; overflow: auto; padding: 1.1em 1.4em 1.2em;
-              font-family: system-ui, sans-serif; font-size: 14px; color: #333; text-align: left; }
-.citar-titulo { margin: 0 0 .6em; font-size: 1.15em; color: var(--acento, #1d3a5f); }
+              font-family: var(--lector-letra, Georgia, serif); font-size: 15px; color: var(--lector-tinta); text-align: left; }
+.citar-titulo { margin: 0 0 .6em; font-size: 1.3em; font-weight: normal; color: var(--acento, #1d3a5f); }
 .citar-cerrar { position: absolute; top: .4em; right: .6em; border: 0; background: none; font-size: 1.5em; color: #888;
                 cursor: pointer; line-height: 1; }
-.citar-rotulo { font-weight: 600; margin: .9em 0 .3em; color: var(--acento, #1d3a5f); }
+.citar-rotulo { border-bottom: 1px solid var(--lector-linea); margin: .9em 0 .3em; color: var(--acento, #1d3a5f); }
 .citar-fila { display: grid; grid-template-columns: 4.5em 1fr auto; gap: .5em; align-items: start; margin: .3em 0; }
 .citar-formato { font-size: .85em; color: #777; padding-top: .35em; }
 .citar-fila textarea { width: 100%; box-sizing: border-box; font: 12.5px/1.4 ui-monospace, Consolas, monospace; resize: vertical;
-                       border: 1px solid #d5d9e0; border-radius: 4px; padding: .35em .5em; background: #fafbfc; color: #333; }
-.citar-fila button { border: 1px solid var(--acento, #1d3a5f); color: var(--acento, #1d3a5f); background: #fff;
-                     border-radius: 4px; padding: .3em .8em; cursor: pointer; font: inherit; white-space: nowrap; }
-.citar-fila button:hover { background: var(--acento, #1d3a5f); color: #fff; }
+                       border: 1px solid var(--lector-linea); border-radius: 3px; padding: .35em .5em; background: #fff; color: var(--lector-tinta); }
+.citar-fila button { border: 1px solid var(--lector-linea); color: var(--acento, #1d3a5f); background: #fff;
+                     border-radius: 3px; padding: .3em .8em; cursor: pointer; font: inherit; white-space: nowrap; }
+.citar-fila button:hover { background: var(--lector-fondo); border-color: var(--acento, #1d3a5f); }
 .citar-nota { margin: .9em 0 0; font-size: .85em; color: #888; }
 @media print { .citar-fondo { display: none; } }

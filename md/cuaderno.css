@@ -1,4 +1,4 @@
-/* cuaderno.css — «📓 Mi cuaderno» (md/almacen.js): el botón de la barra de arriba y su recuadro */
+/* cuaderno.css — «Mi cuaderno» (md/almacen.js): el botón de la barra de arriba y su recuadro */
 
 .lector-barra {
     position: absolute;
@@ -7,71 +7,91 @@
     transform: translateY(-50%);
     z-index: 2;
     display: flex;
-    gap: 6px;
+    gap: 20px;
 }
 .lector-barra.suelta {
     position: fixed; left: 16px; right: auto; bottom: 16px; top: auto; transform: none; z-index: 1400;
 }
 .lector-boton {
-    padding: 0.2em 0.75em;
-    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    padding: 0.15em 0;
+    font-family: var(--lector-letra, Georgia, serif);
     font-size: 14px;
     font-weight: normal;
     line-height: 1.3;
     letter-spacing: normal;
     text-transform: none;
     color: var(--acento, #1d3a5f);
-    background: rgba(255, 255, 255, 0.7);
-    border: 1px solid rgba(0, 0, 0, 0.18);
-    border-radius: 999px;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    border-radius: 0;
     cursor: pointer;
     white-space: nowrap;
 }
-.lector-boton:hover { border-color: var(--acento, #1d3a5f); }
-.lector-barra.suelta .lector-boton { background: #fffdf6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); }
+.lector-boton:hover, .lector-boton:focus-visible { border-bottom-color: var(--acento, #1d3a5f); outline: none; }
+/* (cuántas tocan hoy, cuántas notas: entre paréntesis, como en el texto) */
+.repaso-cuantas, .notas-cuantas { color: var(--acento, #1d3a5f); font-size: 0.9em; }
+.repaso-cuantas::before, .notas-cuantas::before { content: "("; }
+.repaso-cuantas::after, .notas-cuantas::after { content: ")"; }
+.lector-barra.suelta {
+    gap: 1em; padding: 0.35em 0.8em; background: #fff; border: 1px solid var(--lector-linea); border-radius: 3px;
+    box-shadow: var(--lector-sombra);
+}
 .lector-boton[hidden] { display: none; }
 .cuaderno-punto {
-    display: inline-block; width: 0.55em; height: 0.55em; margin-left: 0.4em;
-    border-radius: 50%; background: #d9822b; vertical-align: middle;
+    display: inline-block; width: 0.42em; height: 0.42em; margin-left: 0.4em;
+    border-radius: 50%; background: var(--lector-ocre); vertical-align: middle;
 }
 .cuaderno-punto[hidden] { display: none; }
-@media (max-width: 700px) { .lector-boton .lector-texto { display: none; } }
+@media (max-width: 700px) {
+    .lector-boton .lector-texto { display: none; }
+    .lector-boton { font-size: 16px; }
+    .lector-boton svg.ico { margin-right: 0; }
+}
 @media print { .lector-barra { display: none; } }
 
 .cuaderno-dialogo {
     width: min(560px, calc(100vw - 32px));
-    padding: 1.2em 1.5em 1em;
-    background: #fffdf6;
-    border: 1px solid rgba(0, 0, 0, 0.15);
-    border-radius: 10px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+    padding: 1.4em 1.8em 1.2em;
+    background: #fff;
+    border: 1px solid var(--lector-linea);
+    border-top: 3px solid var(--acento, #1d3a5f);
+    border-radius: 3px;
+    box-shadow: 0 6px 24px rgba(20, 30, 50, 0.16);
+    text-align: left;
     font-size: 0.95rem;
     line-height: 1.45;
-    color: #222;
+    color: var(--lector-tinta);
 }
-.cuaderno-dialogo::backdrop { background: rgba(0, 0, 0, 0.3); }
-.cuaderno-dialogo h2.cuaderno-h { margin: 0 0 0.4em; font-size: 1.3em; border: none; padding: 0; }
-.cuaderno-dialogo h3 { margin: 1em 0 0.3em; font-size: 1em; color: var(--acento, #1d3a5f); border: none; padding: 0; }
+.cuaderno-dialogo :is(p, li) { text-align: left; hyphens: manual; }
+.cuaderno-dialogo::backdrop { background: var(--lector-velo); }
+.cuaderno-dialogo h2.cuaderno-h { margin: 0 0 0.4em; font-size: 1.3em; font-weight: normal; color: var(--acento, #1d3a5f); border: none; padding: 0; }
+.cuaderno-dialogo h2 svg.ico, .notas-dialogo h2 svg.ico { width: 0.9em; height: 0.9em; vertical-align: -0.08em; stroke-width: 1.2; }
+.cuaderno-dialogo h3 { margin: 1.1em 0 0.4em; font-size: 1.08em; font-weight: normal; color: var(--acento, #1d3a5f); border: none;
+    border-bottom: 1px solid var(--lector-linea); padding: 0 0 0.15em; }
 .cuaderno-dialogo ul { margin: 0.2em 0; padding-left: 1.2em; }
 .cuaderno-dialogo li { margin: 0.25em 0; }
 .cuaderno-dialogo button {
     font: inherit; font-size: 0.9em; padding: 0.2em 0.7em; margin: 0.1em 0.2em;
-    border: 1px solid var(--acento, #1d3a5f); border-radius: 6px;
+    border: 1px solid var(--lector-linea); border-radius: 3px;
     background: #fff; color: var(--acento, #1d3a5f); cursor: pointer;
 }
-.cuaderno-dialogo button:hover { background: var(--acento, #1d3a5f); color: #fff; }
+.cuaderno-dialogo button:hover { background: var(--lector-fondo); border-color: var(--acento, #1d3a5f); }
 .cuaderno-dialogo .cuaderno-cerrar {
     float: right; border: none; font-size: 1.4em; line-height: 1; padding: 0 0.2em; margin: -0.3em -0.5em 0 0;
-    background: transparent; color: #666;
+    background: transparent; color: #8a8a8a;
 }
 .cuaderno-dialogo .cuaderno-cerrar:hover { background: transparent; color: #000; }
-.cuaderno-falta { color: #9a5310; }
-.cuaderno-ok { color: #2a6b2a; }
-.cuaderno-error { color: #b00020; }
-.cuaderno-nada, .cuaderno-nota { color: #666; }
+.cuaderno-falta::marker { color: var(--lector-ocre); }
+.cuaderno-ok { color: var(--acento, #1d3a5f); }
+.cuaderno-error { color: var(--lector-vino); }
+.cuaderno-nada, .cuaderno-nota { color: var(--lector-gris); }
 .cuaderno-nota { font-size: 0.85em; margin-top: 1em; }
 .cuaderno-acciones { margin-top: 1em; display: flex; flex-wrap: wrap; gap: 0.3em; }
 .cuaderno-acciones button { margin: 0; }
-.cuaderno-dialogo .cuaderno-borrar { border-color: #b00020; color: #b00020; margin-left: auto; }
-.cuaderno-dialogo .cuaderno-borrar:hover { background: #b00020; color: #fff; }
+.cuaderno-dialogo .cuaderno-borrar {
+    border-color: transparent; background: none; color: var(--lector-vino); margin-left: auto;
+    text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--lector-vino) 35%, transparent); text-underline-offset: 0.2em;
+}
+.cuaderno-dialogo .cuaderno-borrar:hover { background: none; border-color: transparent; text-decoration-color: currentColor; }
 .cuaderno-mensaje:empty { display: none; }

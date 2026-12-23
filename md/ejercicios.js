@@ -30,9 +30,9 @@
    'ejercicios', con lo resuelto) y pulsa «✓ Comprobar»: la página ejecuta su código (y antes, los bloques anteriores)
    y después las pruebas, en la misma sesión, y dice cuáles pasa. Las de Julia las prepara y las lee el servidor del
    códice (Julia/Servidor/src/ejercicios.jl, /api/pruebas); las de JavaScript y Python, esta página, con las MISMAS
-   reglas y las mismas marcas. Si no las pasa: «🛟 ¿Por qué no pasa?» (una pista del modelo del lector, sin la
-   solución, si su servidor tiene uno) y «📋 Copiar para un chat» (lo mismo, para pegarlo en el chat que use). Tras
-   el primer intento, «💡 Ver una solución», si el ejercicio la tiene.
+   reglas y las mismas marcas. Si no las pasa: «¿Por qué no pasa?» (una pista del modelo del lector, sin la
+   solución, si su servidor tiene uno) y «Copiar para un chat» (lo mismo, para pegarlo en el chat que use). Tras
+   el primer intento, «Ver una solución», si el ejercicio la tiene.
    ===================================================================== */
 
 (function () {
@@ -217,7 +217,7 @@
             if (!intentados && !resueltos) { return ''; }
             return {texto: tn(resueltos, '{n} ejercicio resuelto', '{n} ejercicios resueltos') + ' (' +
                            tn(intentados, '{n} intentado', '{n} intentados') + ')',
-                    boton: t('⬇ Mis ejercicios (Markdown)'), alPulsar: descargar};
+                    boton: t('Mis ejercicios (Markdown)'), alPulsar: descargar};
         });
     }
 
@@ -304,8 +304,9 @@
     function el(etiqueta, atributos, hijos) {
         var e = document.createElement(etiqueta);
         Object.keys(atributos || {}).forEach(function (k) {
-            if (k === 'texto') { e.textContent = atributos[k]; } else { e.setAttribute(k, atributos[k]); }
+            if (k === 'texto') { e.textContent = atributos[k]; } else if (k !== 'icono') { e.setAttribute(k, atributos[k]); }
         });
+        if (atributos && atributos.icono) { e.insertAdjacentHTML('afterbegin', window.libroIcono(atributos.icono)); }   // (md/iconos.js)
         (hijos || []).forEach(function (h) { if (h) { e.append(typeof h === 'string' ? document.createTextNode(h) : h); } });
         return e;
     }
@@ -347,7 +348,7 @@
         // Se abre ya para escribir: con la versión del lector, si la hay
         api.ponerCodigo(b, g && g.codigo && g.codigo !== b.original ? g.codigo : b.original);
         if (g && g.codigo && g.codigo !== b.original) {
-            caja.insertBefore(el('div', {class: 'ej-tuya', texto: t('Tu última versión (con «↶ Original» vuelves a la del libro).')}), caja.firstChild);
+            caja.insertBefore(el('div', {class: 'ej-tuya', texto: t('Tu última versión (con «Original» vuelves a la del libro).')}), caja.firstChild);
         }
         var espera = null;
         b.editor.addEventListener('input', function () {
@@ -425,7 +426,7 @@
             ofrecerSolucion();
         }
 
-        // «🛟 ¿Por qué no pasa?» (el modelo del servidor del lector) y «📋 Copiar para un chat» (cualquier lector)
+        // «¿Por qué no pasa?» (el modelo del servidor del lector) y «Copiar para un chat» (cualquier lector)
         function ofrecerPista(r, codigo) {
             var As = window.LibroAsistente;
             if (!As || !As.botonCopiarParaChat) { return; }
@@ -465,7 +466,7 @@
             }
             var zona = el('div', {class: 'ej-explicacion'});
             if (api.conAsistente()) {
-                var pedir = el('button', {type: 'button', class: 'ej-explicar', texto: t('🛟 ¿Por qué no pasa?')});
+                var pedir = el('button', {type: 'button', class: 'ej-explicar', icono: 'ayuda', texto: t('¿Por qué no pasa?')});
                 zona.append(pedir, el('span', {class: 'ej-explicar-nota', texto: t(' una pista del modelo de tu servidor del libro (tu llm.toml), sin la solución')}), ' ');
                 pedir.addEventListener('click', function () {
                     var respuesta = el('div', {class: 'ej-pista'}), t0 = Date.now();
@@ -496,7 +497,7 @@
 
         function ofrecerSolucion() {
             if (!solucion || resultado.querySelector('.ej-ver-solucion') || caja.querySelector('.ej-solucion')) { return; }
-            var ver = el('button', {type: 'button', class: 'ej-boton ej-ver-solucion', texto: t('💡 Ver una solución'),
+            var ver = el('button', {type: 'button', class: 'ej-boton ej-ver-solucion', icono: 'bombilla', texto: t('Ver una solución'),
                                     title: t('Antes, inténtalo: equivocarse también enseña')});
             ver.addEventListener('click', function () {
                 ver.remove();

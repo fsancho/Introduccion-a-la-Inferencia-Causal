@@ -551,10 +551,10 @@
             entrada.addEventListener('input', function () { valor.textContent = entrada.value; cambio(Number(entrada.value)); });
             if (d.datos.botones) {                      // (◀ y ▶: un paso en cada dirección, y el deslizador los sigue)
                 var atras = document.createElement('button'), adelante = document.createElement('button');
-                [[atras, '◀', t('Un paso atrás'), -1], [adelante, '▶', t('Un paso adelante'), 1]].forEach(function (b) {
+                [[atras, 'atras', t('Un paso atrás'), -1], [adelante, 'ejecutar', t('Un paso adelante'), 1]].forEach(function (b) {
                     b[0].type = 'button';
                     b[0].className = 'ej-paso';
-                    b[0].textContent = b[1];
+                    window.libroIcono.poner(b[0], b[1]);
                     b[0].title = b[2];
                     b[0].setAttribute('aria-label', b[2]);
                     b[0].addEventListener('click', function () {

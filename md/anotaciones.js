@@ -5,7 +5,7 @@
    No las hacemos nosotros (necesitarían cuentas, un servidor y moderación): las pone Hypothesis, que es un servicio
    EXTERNO. Por eso:
      - solo si el códice lo activa: libro.toml, [anotaciones] hypothesis = "sí" (→ LIBRO.hypothesis, en md/tema.js);
-     - y solo si el LECTOR lo acepta: el botón «💬 Anotaciones» de la barra explica qué es y no carga nada de fuera
+     - y solo si el LECTOR lo acepta: el botón «Anotaciones» de la barra explica qué es y no carga nada de fuera
        hasta que el lector dice que sí; desde entonces se carga en todas las páginas del códice (lo recuerda el almacén
        del lector, md/almacen.js, módulo 'hypothesis'), hasta que lo desactiva (Hypothesis no se puede descargar de una
        página: se vuelve a abrir sin él).
@@ -96,7 +96,7 @@
     }
     function pintar() {
         if (!boton) { return; }
-        boton.innerHTML = '💬 <span class="lector-texto">' + esc(t('Anotaciones')) + '</span>';
+        boton.innerHTML = window.libroIcono('globo') + '<span class="lector-texto">' + esc(t('Anotaciones')) + '</span>';
         boton.title = activo() ? t('Anotaciones públicas y de grupo (Hypothesis): activadas') : t('Anotaciones públicas y de grupo, con Hypothesis');
         boton.classList.toggle('activo', activo());
     }
@@ -118,7 +118,7 @@
         }
         var c = curso(), h = [];
         h.push('<button type="button" class="cuaderno-cerrar" data-a="cerrar" title="' + esc(t('Cerrar')) + '">×</button>');
-        h.push('<h2 class="cuaderno-h">💬 ' + esc(t('Anotaciones públicas y de grupo')) + '</h2>');
+        h.push('<h2 class="cuaderno-h">' + window.libroIcono('globo') + esc(t('Anotaciones públicas y de grupo')) + '</h2>');
         h.push('<p>' + esc(t('Con Hypothesis, un servicio abierto y gratuito, puedes anotar el texto y leer y responder lo que anotan otros lectores: en público o en un grupo (por ejemplo, el de tu asignatura). Para escribir hace falta una cuenta suya; para leer, no.')) + '</p>');
         if (c) { h.push('<p class="cuaderno-ok">' + esc(t('Vienes del curso «{curso}»: se abrirán las anotaciones de su grupo.', {curso: c.corto || c.id})) + '</p>'); }
         h.push('<p class="cuaderno-nota">' + esc(t('Hypothesis es un servicio externo (hypothes.is): al activarlo, se carga su programa en las páginas de este códice y lo que anotes allí se guarda en sus servidores, con su política de privacidad. Tus notas y subrayados de «Mis notas» no se le envían: siguen solo en tu ordenador.')) + '</p>');

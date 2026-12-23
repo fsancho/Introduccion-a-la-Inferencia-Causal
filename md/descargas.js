@@ -1,7 +1,7 @@
 /* =====================================================================
    descargas.js — el códice para LLEVÁRSELO (PLAN.md §10.11): en la portada, en «Recursos», el códice entero en PDF
    (para imprimirlo) y en EPUB (para un lector de libros electrónicos), si libro.toml los pide ([web] edicion, que
-   «Aplicar la configuración del códice» pone en window.LIBRO.descargas); y al pie de cada capítulo, «🖨 Imprimir», que
+   «Aplicar la configuración del códice» pone en window.LIBRO.descargas); y al pie de cada capítulo, «Imprimir», que
    lo imprime (o lo guarda en PDF) con el estilo de impresión de las páginas.
 
    Los ficheros, en descargas/<nombre en clave>.pdf y .epub: los hace herramientas/edicion/edicion.jl (tarea «Preparar
@@ -53,7 +53,7 @@
             a.className = 'tarjeta tarjeta-descarga';
             a.href = url;
             a.setAttribute('download', '');
-            a.innerHTML = '<span class="num">⬇</span><span class="tit"></span><span class="desc"></span>';
+            a.innerHTML = '<span class="num">' + window.libroIcono('bajar', true) + '</span><span class="tit"></span><span class="desc"></span>';
             a.querySelector('.tit').textContent = textos[f][0];
             a.querySelector('.desc').textContent = textos[f][1];
             // (en el orden de libro.toml, aunque las respuestas lleguen en otro)
@@ -66,7 +66,7 @@
         }
     }
 
-    // Al pie de un capítulo: «🖨 Imprimir» (md/cursos.js pone el pie al dibujar la página: se espera a que esté)
+    // Al pie de un capítulo: «Imprimir» (md/cursos.js pone el pie al dibujar la página: se espera a que esté)
     function imprimir(intentos) {
         var pie = document.querySelector('.pie-licencia');
         if (!pie) { if (intentos > 0) { setTimeout(function () { imprimir(intentos - 1); }, 250); } return; }
@@ -74,7 +74,7 @@
         var a = document.createElement('a');
         a.href = '#';
         a.className = 'pie-imprimir';
-        a.textContent = t('🖨 Imprimir');
+        window.libroIcono.poner(a, 'imprimir', t('Imprimir'));
         a.title = t('Imprime el capítulo, o guárdalo en PDF, sin los botones de la pantalla');
         a.addEventListener('click', function (e) { e.preventDefault(); window.print(); });
         pie.append(' · ', a);

@@ -10,7 +10,7 @@
      - codigo:   lo mismo, con un fragmento de Julia («¿qué devuelve?»);
      - numerica: una casilla (admite coma decimal) con su tolerancia; tras un fallo, se puede ver la solución.
    Cada explicación enlaza al principio de la sección («Repasa la sección»). Lo acertado se recuerda en el almacén del
-   lector (md/almacen.js, con sus copias: «📓 Mi cuaderno»), para mostrar «2 de 3» en el recuadro.
+   lector (md/almacen.js, con sus copias: «Mi cuaderno»), para mostrar «2 de 3» en el recuadro.
 
    MODO AUTOR (?autor en la dirección; ?autor=0 lo quita; se recuerda, igual que en el mapa): carga además el
    BORRADOR (herramientas/asistente/preguntas/<carpeta>.js, que no se publica) y muestra todas, con su estado
@@ -369,7 +369,7 @@
         var resumen = document.createElement('summary');
         caja.appendChild(resumen);
         if (o.autor && o.desfasada) {
-            caja.appendChild(nodo('<p class="autoeval-autor">' + t('⚠ Sección cambiada desde que se generaron: preguntas DESFASADAS.') + '</p>'));
+            caja.appendChild(nodo('<p class="autoeval-autor">' + t('Sección cambiada desde que se generaron: preguntas DESFASADAS.') + '</p>'));
         }
         function actualizarResumen() {
             var bien = preguntas.filter(function (q) { return progreso[q.id] === true; }).length;
@@ -428,7 +428,7 @@
         return (Math.round(x * 1e6) / 1e6).toLocaleString(I18N ? I18N.codigo : 'es', {maximumFractionDigits: 6, useGrouping: false});
     }
 
-    var ETIQUETAS_ESTADO = {ok: t('✔ comprobada'), dudosa: t('⚠ dudosa'), fallo: t('✗ fallo')};
+    var ETIQUETAS_ESTADO = {ok: t('✓ comprobada'), dudosa: t('dudosa'), fallo: t('✗ fallo')};
     // (el tipo y el nivel de una pregunta se guardan con su nombre en español; al autor, en su idioma)
     var TIPOS = {opcion: t('opción múltiple'), numerica: t('numérica'), codigo: t('de código')};
     var NIVELES = {recordar: t('recordar'), comprender: t('comprender'), aplicar: t('aplicar'), analizar: t('analizar'),

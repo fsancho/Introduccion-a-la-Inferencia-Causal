@@ -111,7 +111,8 @@
         var boton = document.createElement('button');
         boton.type = 'button';
         boton.className = 'incrustado-boton';
-        boton.textContent = '▶ ' + (div.getAttribute('data-boton') || t('Abrir aquí'));
+        // (el icono ya lo pone la página: sin el ▶ que traiga el rótulo del autor)
+        window.libroIcono.poner(boton, 'ejecutar', (div.getAttribute('data-boton') || t('Abrir aquí')).replace(/^\s*▶\s*/, ''));
         if (titulo) { boton.title = titulo; }
         cartel.appendChild(boton);
         div.appendChild(cartel);

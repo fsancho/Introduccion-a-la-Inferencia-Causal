@@ -41,6 +41,24 @@
     --acento-suave: #b9c4d2;    /* líneas finas del mismo tono */
     --color-enlace: var(--color-enlace, #1d5a8e);    /* los enlaces del texto (sección 2) */
 
+    /* LAS HERRAMIENTAS DEL LECTOR (la barra de arriba, sus ventanas y globos, «Pregunta al libro», los botones del
+       código…): papel blanco, líneas finas del acento y su letra de siempre. Un solo sitio para todas: ninguna hoja de
+       md/ lleva sus propios colores. Bien y mal, apagados: informan, no adornan */
+    --lector-tinta:   #2b2b2b;
+    --lector-gris:    #6b6b6b;                 /* lo secundario: fechas, notas, pistas */
+    --lector-linea:   var(--acento-suave);     /* bordes y separadores */
+    --lector-fondo:   color-mix(in srgb, var(--acento) 5%, white);    /* al pasar el ratón, y los recuadros */
+    --lector-sombra:  0 3px 12px rgba(20, 30, 50, .14);
+    --lector-velo:    rgba(245, 246, 248, .78);  /* detrás de una ventana */
+    --lector-letra:   Georgia, 'Times New Roman', serif;
+    --lector-bien:    #3f6f4b;
+    --lector-bien-fondo: #f3f8f4;
+    --lector-mal:     #98392f;
+    --lector-mal-fondo:  #fbf4f3;
+    --lector-vino:    #7d2f2f;                 /* borrar, y los avisos de error */
+    --lector-ocre:    #a9843f;                 /* lo que espera algo del lector (la copia pendiente, lo desfasado) */
+    --lector-ocre-fondo: #fbf8f0;
+
     /* Color de la franja izquierda de cada tipo de bloque !!! */
     --adnote:      rgba(128, 174, 253, 0.4);   /* note (azul)        */
     --adteorema:   rgba(0, 0, 200, .5);        /* teorema            */
@@ -210,15 +228,15 @@ img {
 }
 /* Bajo el título, las presentaciones del capítulo (md/cursos.js; PLAN.md §10.8) */
 .md .cap-presentaciones { text-align: center; margin: -.2em 0 1.2em; display: flex; justify-content: center; flex-wrap: wrap; gap: .5em; }
-.md .cap-presentaciones a { font-size: 14px; padding: .2em .9em; border: 1px solid var(--acento-suave); border-radius: 999px;
+.md .cap-presentaciones a { font-size: 14px; padding: .2em .9em; border: 1px solid var(--lector-linea); border-radius: 3px;
     color: var(--acento); text-decoration: none; background: #fff; }
-.md .cap-presentaciones a:hover { background: var(--acento); color: #fff; border-color: var(--acento); }
+.md .cap-presentaciones a:hover { background: var(--lector-fondo); border-color: var(--acento); }
 @media print { .md .cap-presentaciones { display: none; } }
 /* …y en su tarjeta de la portada (o de la página de un curso) */
 .tarjeta .tarjeta-pres { grid-column: 2; display: flex; flex-wrap: wrap; gap: .35em; margin-top: .35em; }
 .tarjeta .tarjeta-pres-boton { font-size: .75em; line-height: 1.5; padding: 0 .7em; border: 1px solid var(--acento-suave);
-    border-radius: 999px; color: var(--acento); background: #fff; cursor: pointer; }
-.tarjeta .tarjeta-pres-boton:hover, .tarjeta .tarjeta-pres-boton:focus-visible { background: var(--acento); color: #fff;
+    border-radius: 3px; color: var(--acento); background: #fff; cursor: pointer; }
+.tarjeta .tarjeta-pres-boton:hover, .tarjeta .tarjeta-pres-boton:focus-visible { background: var(--lector-fondo);
     border-color: var(--acento); outline: none; }
 
 
@@ -494,10 +512,26 @@ img {
     background-size: contain;
     background-repeat: no-repeat;
 }
+.md .live.ejercicio {            /* (el bloque ejecutable del ejercicio lleva también esa clase: sin otro recuadro dentro) */
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+.md .live.ejercicio::before { display: none; }
 .md .ejercicio::before {
-    content: "📑";
+    content: "";                /* una hoja con líneas, de trazo fino (como md/iconos.js) */
     position: absolute;
     margin-left: 0;
+    width: 24px;
+    height: 24px;
+    background: #444;
+    --hoja: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.6 2.4h8.8v11.2H3.6zM5.8 5.4h4.4M5.8 8h4.4M5.8 10.6h2.6'/%3E%3C/svg%3E");
+    -webkit-mask: var(--hoja) center / contain no-repeat;
+    mask: var(--hoja) center / contain no-repeat;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
 }
 
 
@@ -648,7 +682,7 @@ img {
     padding-right: 2rem;
     user-select: none;
 }
-/* la flecha es un elemento propio (el ::after del título ya lo usa la píldora «▶ live» de ejecutable.css) */
+/* la flecha es un elemento propio (el ::after del título ya lo usa la píldora «live» de ejecutable.css) */
 .md .code.plegable .plegable-flecha {
     position: absolute;
     right: .2rem;
@@ -895,11 +929,11 @@ details[open]::details-content {
     user-select: none;
     padding: .2em .85em;
     font-size: .95em;
-    font-weight: 600;
+    font-weight: normal;
     color: var(--acento);
-    background: color-mix(in srgb, var(--acento, #1d3a5f) 4%, transparent);
-    border: 1px solid var(--acento-suave);
-    border-radius: 999px;
+    background: transparent;
+    border: 1px solid var(--lector-linea);
+    border-radius: 3px;
     transition: background-color .15s;
 }
 .md details > summary:not(.plegable-avance)::-webkit-details-marker { display: none; }
@@ -1057,7 +1091,7 @@ html.cabecera-oculta {
 .md .imagen-creditada:hover .credito-marca, .md .credito-imagen:focus .credito-marca { opacity: 1; }
 .md .credito-globo { display: none; position: absolute; right: -5px; bottom: 100%; width: max-content; max-width: 280px;
     padding: .45em .65em; margin-bottom: 6px; background: #fff; color: #555; font-size: 12px;
-    border: 1px solid #c9d3de; border-radius: 6px; box-shadow: 0 3px 10px rgba(0, 0, 0, .15); }
+    border: 1px solid var(--lector-linea); border-radius: 3px; box-shadow: var(--lector-sombra); }
 .md .credito-globo::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 8px; }  /* puente al globo */
 .md .credito-imagen.hacia-la-derecha .credito-globo { right: auto; left: -5px; }
 .md .credito-imagen:hover .credito-globo, .md .credito-imagen:focus .credito-globo,
@@ -1070,7 +1104,7 @@ html.cabecera-oculta {
 .md .cita a, .md .cita a:hover { color: inherit !important; text-decoration: none !important; border-bottom: 1px dotted #9fb3c8; }
 .md .cita a:hover { border-bottom-color: var(--color-enlace, #1d5a8e); background: color-mix(in srgb, var(--color-enlace, #1d5a8e) 6%, transparent); }
 .md .cita a::after { content: none !important; }
-.md .cita-error { color: #c0392b; font-weight: bold; }
+.md .cita-error { color: var(--lector-mal); font-weight: bold; }
 .md .referencias { margin-top: .5em; }
 .md .referencias .ref-grupo { font-variant: small-caps; letter-spacing: .04em; color: var(--acento, #1d3a5f); font-size: 1.02em;
     margin: 1.1em 0 .4em; border-bottom: 1px solid #d5dbe3; padding-bottom: 2px; }
@@ -1079,7 +1113,7 @@ html.cabecera-oculta {
     text-align: left; hyphens: none; }
 .md .referencias .ref-lista li:target { background: #fdf6dd; transition: background 1s; }
 .md .referencias .ref-nota { text-indent: 0; color: #777; font-size: .92em; font-style: italic; margin-top: .1em; }
-.md .referencias .ref-abierta { font-size: .78em; color: #2e7d32; border: 1px solid #a5d6a7; border-radius: 8px; padding: 0 .4em;
+.md .referencias .ref-abierta { font-size: .78em; color: var(--lector-bien); border: 1px solid var(--lector-linea); border-radius: 3px; padding: 0 .4em;
     white-space: nowrap; text-indent: 0; }
 .md .referencias .ref-vacia { color: #999; font-style: italic; }
 .md .imagen-creditada img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
@@ -1141,8 +1175,8 @@ html.cabecera-oculta {
 .md .incrustado-cartel.con-imagen { display: block; border: none; background: none; }
 .md .incrustado-cartel.con-imagen img { display: block; margin: 0 auto; transition: filter .2s; }
 .md .incrustado-cartel.con-imagen:hover img { filter: brightness(.85); }
-.md .incrustado-boton { font: inherit; font-size: 15px; padding: .55em 1.2em; border-radius: 999px; cursor: pointer;
-    border: 1px solid var(--acento); background: var(--acento); color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+.md .incrustado-boton { font: inherit; font-size: 15px; padding: .45em 1.1em; border-radius: 3px; cursor: pointer;
+    border: 1px solid var(--acento); background: #fff; color: var(--acento); box-shadow: var(--lector-sombra);
     transition: transform .12s; }
 .md .incrustado-cartel.con-imagen .incrustado-boton { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .md .incrustado-cartel:hover .incrustado-boton { transform: scale(1.04); }
@@ -1188,15 +1222,16 @@ html.cabecera-oculta {
    abre un panel lateral con el índice de la página */
 .indice-boton {
     position: fixed; left: 12px; bottom: 12px; z-index: 1500;
-    font: 600 14px Palatino, Georgia, serif; color: #fff; background: var(--acento);
-    border: none; border-radius: 999px; padding: .5em 1.1em; cursor: pointer;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, .25);
+    font: 14px/1.2 var(--lector-letra); color: var(--acento); background: #fff;
+    border: 1px solid var(--acento); border-radius: 3px; padding: .45em .9em; cursor: pointer;
+    box-shadow: var(--lector-sombra);
 }
+.indice-boton:hover { background: var(--lector-fondo); }
 .indice-boton[hidden] { display: none; }
-.indice-fondo { display: none; position: fixed; inset: 0; z-index: 1600; background: rgba(0, 0, 0, .3); }
+.indice-fondo { display: none; position: fixed; inset: 0; z-index: 1600; background: var(--lector-velo); }
 .indice-panel {
     position: fixed; top: 0; bottom: 0; left: 0; z-index: 1700; width: min(85vw, 340px);
-    overflow-y: auto; background: #fff; box-shadow: 4px 0 18px rgba(0, 0, 0, .2);
+    overflow-y: auto; background: #fff; border-right: 1px solid var(--lector-linea); box-shadow: 4px 0 18px rgba(20, 30, 50, .12);
     padding: 0 1.1em 2em; transform: translateX(-105%); transition: transform .25s ease;
     font-family: Palatino, Georgia, serif;
 }
@@ -1207,7 +1242,7 @@ html.indice-abierto .indice-fondo { display: block; }
     padding: .8em 0 .5em; border-bottom: 1px solid var(--acento-suave); margin-bottom: .4em;
     color: var(--acento); font-variant: small-caps; letter-spacing: .04em; font-weight: 600; font-size: 1.1em;
 }
-.indice-cerrar { border: none; background: none; font-size: 1.1em; color: #888; cursor: pointer; }
+.indice-cerrar { border: none; background: none; font-size: 1.4em; line-height: 1; color: #888; cursor: pointer; }
 .indice-lista ol { list-style: none; margin: 0; padding: 0; }
 .indice-lista a { display: block; padding: .3em 0; color: #444; text-decoration: none; line-height: 1.3; }
 .indice-lista li.level2 > a { color: var(--acento); font-variant: small-caps; letter-spacing: .03em; font-weight: 600; margin-top: .5em; }
@@ -1233,7 +1268,7 @@ html.indice-abierto .indice-fondo { display: block; }
     .md #site_header, .md #main_nav, .indice-boton, .indice-panel, .indice-fondo,
     .ej-aviso, .md .ej-barra, .md .ej-guardado, .md .ej-editor, .ayuda-pop, .md .markdeepFooter { display: none !important; }
     .md .ayuda-nombre { text-decoration: none !important; border: none !important; }
-    .md .admonition:has(.ej) > .admonition-title::after, .md .plegable-flecha { display: none !important; }   /* «▶ live», ▸ */
+    .md .admonition:has(.ej) > .admonition-title::after, .md .plegable-flecha { display: none !important; }   /* «live», ▸ */
     /* El texto ocupa la página entera (sin la rejilla índice | texto | notas de la pantalla) */
     .md { display: block !important; --ancho-texto: 100%; overflow: visible !important; }
     .md #article { width: auto !important; max-width: none !important; padding: 0 !important; margin: 0 !important; }

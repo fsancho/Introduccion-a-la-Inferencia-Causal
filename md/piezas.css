@@ -13,14 +13,14 @@
 .md .pieza-nombre sub, .md .pieza-leyenda sub { font-style: normal; font-variant-numeric: lining-nums; }
 .md .pieza-control input[type=range] { width: 11em; accent-color: var(--acento); }
 .md .pieza-control output { min-width: 3em; font-family: monospace; color: #555; }
-.md .pieza-boton { font: inherit; font-size: .9em; padding: .15em .8em; border: 1px solid #c9ccd2; border-radius: 1em;
+.md .pieza-boton { font: inherit; font-size: .9em; line-height: 1.5; padding: .15em .8em; border: 1px solid var(--lector-linea); border-radius: 3px;
                    background: #fff; color: var(--acento); cursor: pointer; }
-.md .pieza-boton:hover { border-color: var(--acento); }
+.md .pieza-boton:hover { border-color: var(--acento); background: var(--lector-fondo); }
 .md .pieza-leyenda { display: flex; flex-wrap: wrap; justify-content: center; gap: .2em 1.2em; font-size: .85em;
                      color: #444; margin: .3em 0; }
 .md .pieza-leyenda .pieza-muestra { display: inline-block; width: 1.4em; height: 3px; margin-right: .4em; vertical-align: middle;
                        border-radius: 2px; }
-.md .pieza-aviso { border-left: 3px solid #c0392b; background: #fdf2f1; color: #7b241c; padding: .4em .8em;
+.md .pieza-aviso { border-left: 3px solid var(--lector-mal); background: var(--lector-mal-fondo); color: var(--lector-vino); padding: .4em .8em;
                    font-size: .9em; margin: .5em 0; }
 /* (una pieza propia con su tabla de datos al lado —libroPiezas.crear con tabla—: debajo si no cabe) */
 .md .pieza.pieza-con-tabla { max-width: 62em; }
@@ -38,7 +38,7 @@
 .md .pieza-tabla .pieza-tabla-ordenable:hover, .md .pieza-tabla .pieza-tabla-ordenable:focus-visible { color: var(--acento); }
 .md .pieza-tabla-flecha { font-size: .8em; color: var(--acento); }
 .md .pieza-tabla-buscar { display: flex; align-items: center; justify-content: center; gap: 1em; margin: .3em 0; font-size: .9em; }
-.md .pieza-tabla-buscar input { flex: 0 1 18em; font: inherit; padding: .2em .6em; border: 1px solid #c9ccd2; border-radius: 1em; }
+.md .pieza-tabla-buscar input { flex: 0 1 18em; font: inherit; padding: .2em .6em; border: 1px solid var(--lector-linea); border-radius: 3px; }
 .md .pieza-tabla-cuenta { color: #777; }
 .md .pieza[data-pieza="tabla"], .md .pieza[data-pieza="table"] { max-width: none; margin: .3em 0; }
 /* (el editor de grafos: la información debajo, la línea copiada, la ayuda) */

@@ -1,29 +1,30 @@
 /* avance.css — tu avance (md/avance.js): las secciones leídas en el índice, el pie del capítulo y la portada */
 
 .longTOC a.avance-leida::after, .shortTOC a.avance-leida::after {
-    content: " ✓";
-    color: #2e7d32;
+    content: "✓";
+    margin-left: 0.3em;
+    color: var(--acento, #1d3a5f);
     font-weight: normal;
     font-variant: normal;
 }
 
 .avance-barra {
     display: inline-block; vertical-align: middle;
-    width: 7em; height: 6px; border-radius: 3px; background: rgba(0, 0, 0, 0.1); overflow: hidden;
+    width: 7em; height: 3px; background: #e6eaf0; overflow: hidden;
 }
-.avance-barra > span { display: block; height: 100%; background: #2e7d32; }
+.avance-barra > span { display: block; height: 100%; background: var(--acento, #1d3a5f); }
 
 .avance-pie {
     display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em 0.8em;
     margin: 2.5em 0 1em; padding: 0.6em 0.9em;
-    border-top: 1px solid rgba(0, 0, 0, 0.12);
+    border-top: 1px solid var(--lector-linea);
     font-size: 0.85em; color: #555;
 }
 .avance-pie button {
     font: inherit; padding: 0.15em 0.7em; margin: 0;
-    border: 1px solid rgba(0, 0, 0, 0.25); border-radius: 6px; background: #fff; color: #444; cursor: pointer;
+    border: 1px solid var(--lector-linea); border-radius: 3px; background: #fff; color: var(--acento, #1d3a5f); cursor: pointer;
 }
-.avance-pie button:hover { background: #f0f0f0; }
+.avance-pie button:hover { background: var(--lector-fondo); border-color: var(--acento, #1d3a5f); }
 
 /* (en la tarjeta de un capítulo de la portada, abajo y a todo lo ancho) */
 a.tarjeta { position: relative; }

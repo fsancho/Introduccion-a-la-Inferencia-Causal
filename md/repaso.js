@@ -18,7 +18,7 @@
    (fechas: proxima y alta, «AAAA-MM-DD» del lector; ultima, ISO). Al juntar dos copias, de cada tarjeta y de cada
    capítulo, lo más reciente.
 
-   El botón «🔁 Repaso» de la barra del lector dice cuántas tocan hoy. API: window.libroRepaso = {abrir, respondida}.
+   El botón «Repaso» de la barra del lector dice cuántas tocan hoy. API: window.libroRepaso = {abrir, respondida}.
    ===================================================================== */
 
 (function () {
@@ -270,7 +270,7 @@
                 var tj = o.tarjetas[k];
                 return (tj.proxima || '') <= hoy && (!F || F.vale(tj.carpeta, tj.ancla));
             }).length;
-            boton.innerHTML = '🔁 <span class="lector-texto">' + esc(t('Repaso')) + '</span>' + (n ? ' <span class="repaso-cuantas">' + n + '</span>' : '');
+            boton.innerHTML = window.libroIcono('repaso') + '<span class="lector-texto">' + esc(t('Repaso')) + '</span>' + (n ? ' <span class="repaso-cuantas">' + n + '</span>' : '');
             boton.title = n ? tn(n, '{n} tarjeta para repasar hoy', '{n} tarjetas para repasar hoy') : t('Repaso espaciado de lo que has leído');
         });
     }
@@ -296,7 +296,7 @@
     }
     function cabecera() {
         return '<button type="button" class="notas-cerrar" data-a="cerrar" title="' + esc(t('Cerrar')) + '">×</button>' +
-               '<h2 class="notas-h">🔁 ' + esc(t('Repaso')) + '</h2>';
+               '<h2 class="notas-h">' + window.libroIcono('repaso') + esc(t('Repaso')) + '</h2>';
     }
     function pintarInicio() {
         dialogo.innerHTML = cabecera() + '<p class="repaso-hoy">' + esc(t('Preparando el repaso…')) + '</p>';
@@ -312,7 +312,7 @@
                 h.push('<p class="repaso-hoy">' + (S.nuevas
                     ? tn(n, 'Hoy te toca <strong>{n}</strong> tarjeta ({nuevas} nueva).', 'Hoy te tocan <strong>{n}</strong> tarjetas ({nuevas} nuevas).', {nuevas: S.nuevas})
                     : tn(n, 'Hoy te toca <strong>{n}</strong> tarjeta.', 'Hoy te tocan <strong>{n}</strong> tarjetas.')) + '</p>');
-                h.push('<div class="notas-acciones"><button type="button" class="notas-principal" data-a="empezar">▶ ' + esc(t('Empezar')) + '</button></div>');
+                h.push('<div class="notas-acciones"><button type="button" class="notas-principal" data-a="empezar">' + window.libroIcono('ejecutar') + esc(t('Empezar')) + '</button></div>');
             } else {
                 var manana = Object.keys(o.tarjetas).filter(function (k) { return (o.tarjetas[k].proxima || '') <= dentroDe(1); }).length;
                 h.push('<p class="repaso-hoy">' + esc(S.elegidos.length || Object.keys(o.tarjetas).length

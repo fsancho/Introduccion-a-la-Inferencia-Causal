@@ -8,8 +8,8 @@
 .md .ej {
     width: 100%;
     margin: 1em 0;
-    border: 1px solid #dcdce2;
-    border-radius: 6px;
+    border: 1px solid var(--lector-linea);
+    border-radius: 3px;
     overflow: hidden;
     background: #fff;
 }
@@ -25,19 +25,14 @@
 /* Un bloque !!! (p. ej. !!!code) que contiene bloques ejecutables lo dice en su título, a la
    derecha, aunque el contenido esté plegado en un <details> */
 .md .admonition:has(.ej) > .admonition-title::after {
-    content: "▶ live";
+    content: "▶\FE0E  live";      /* (FE0E: el triángulo como texto, no como emoji) */
     float: right;
     margin-left: .8em;
-    padding: .05em .6em;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: normal;
-    font-style: normal;
+    font-style: italic;
     line-height: 1.6;
-    letter-spacing: .3px;
-    color: #9558b2;
-    background: #f5eff8;
-    border: 1px solid #c9b3d6;
-    border-radius: 10px;
+    color: var(--lector-gris);
 }
 
 /* Aviso de prácticas desactualizadas: fijo abajo a la derecha (el primer bloque ejecutable
@@ -50,14 +45,14 @@
     max-width: 380px;
     padding: .7em 2em .7em 1em;
     font: 14px/1.45 Georgia, serif;
-    color: #333;
-    background: #fff8e1;
-    border: 1px solid #e0c060;
-    border-left: 5px solid #9558b2;
-    border-radius: 4px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, .15);
+    color: var(--lector-tinta);
+    background: #fff;
+    border: 1px solid var(--lector-linea);
+    border-top: 2px solid var(--lector-ocre);
+    border-radius: 3px;
+    box-shadow: var(--lector-sombra);
 }
-.ej-aviso a { color: #7d4498; }
+.ej-aviso a { color: var(--color-enlace); }
 .ej-aviso-cerrar {
     position: absolute;
     top: .2em;
@@ -91,15 +86,15 @@ details[open]:has(.ej)::details-content { max-height: none; overflow: visible; }
     overflow-x: auto;
     resize: vertical;
     color: #222;
-    background-color: #fffdf3;      /* algo más cálido que el listado: se nota que se está editando */
+    background-color: #fff;         /* más claro que el listado: se nota que se está editando */
     border: none;
-    border-bottom: 1px solid #e3d9a8;
+    border-bottom: 1px solid var(--lector-linea);
     border-radius: 0;
     outline: none;
 }
-.md .ej-editor:focus { box-shadow: inset 0 0 0 1px #9558b2; }
+.md .ej-editor:focus { box-shadow: inset 0 0 0 1px var(--acento); }
 
-/* Barra de botones, pegada bajo el código: «▶ Ejecutar» destaca; «Editar» es discreto;
+/* Barra de botones, pegada bajo el código: «Ejecutar» destaca, con su borde; «Editar» es discreto;
    «Reiniciar», que afecta a toda la página, a la derecha */
 .md .ej-barra {
     display: flex;
@@ -115,24 +110,24 @@ details[open]:has(.ej)::details-content { max-height: none; overflow: visible; }
 .md .ej-boton {
     font: inherit;
     padding: .12em .65em;
-    color: #7d4498;                 /* el morado de Julia (como !!!code) */
+    color: var(--acento);
     background: transparent;
     border: 1px solid transparent;
-    border-radius: 4px;
+    border-radius: 3px;
     cursor: pointer;
 }
-.md .ej-boton:hover { background: #ece4f2; }
-.md .ej-boton:first-child { color: #fff; background: #9558b2; border-color: #9558b2; }
-.md .ej-boton:first-child:hover { background: #7d4498; }
+.md .ej-boton:hover { background: var(--lector-fondo); }
+.md .ej-boton:first-child { background: #fff; border-color: var(--lector-linea); }
+.md .ej-boton:first-child:hover { background: var(--lector-fondo); border-color: var(--acento); }
 .md .ej-barra .ej-boton:nth-child(3) { order: 9; margin-left: auto; color: #888; }   /* ↺ Reiniciar */
-.md .ej-barra .ej-boton:nth-child(3):hover { color: #7d4498; }
+.md .ej-barra .ej-boton:nth-child(3):hover { color: var(--acento); }
 .md .ej-boton:disabled { opacity: .55; cursor: progress; }
-/* "▶ Ejecutar" convertido en "■ Detener" mientras el bloque trabaja */
+/* "Ejecutar" convertido en "Detener" mientras el bloque trabaja */
 .md .ej-boton.ej-detener,
-.md .ej-boton.ej-detener:hover { color: #fff; background: #c0392b; border-color: #c0392b; }
-.md .ej-boton.ej-detener:hover { background: #a93226; }
+.md .ej-boton.ej-detener:hover { color: var(--lector-mal); background: #fff; border-color: var(--lector-mal); }
+.md .ej-boton.ej-detener:hover { background: var(--lector-mal-fondo); }
 .md .ej-estado { margin-left: .4em; color: #888; font-style: italic; }
-.md .ej-estado.ej-ocupado { color: #9558b2; }
+.md .ej-estado.ej-ocupado { color: var(--acento); }
 .md .ej-estado a.ej-ir { color: inherit; text-decoration: underline dotted; }
 
 /* El círculo punteado que gira mientras el bloque trabaja (o espera a los anteriores) */
@@ -142,14 +137,14 @@ details[open]:has(.ej)::details-content { max-height: none; overflow: visible; }
     height: .85em;
     margin-right: .45em;
     vertical-align: -.1em;
-    border: 2px dotted #9558b2;
+    border: 1.5px dotted var(--acento);
     border-radius: 50%;
     animation: ej-girar 1.2s linear infinite;
 }
 @keyframes ej-girar { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .md .ej-giro { animation-duration: 4s; } }
-.md .ej-estado.ej-bien { color: #2e7d32; font-style: normal; }
-.md .ej-estado.ej-mal  { color: #c0392b; font-style: normal; }
+.md .ej-estado.ej-bien { color: var(--lector-bien); font-style: normal; }
+.md .ej-estado.ej-mal  { color: var(--lector-mal); font-style: normal; }
 
 /* Salida: al final de la celda, sobre blanco y con un pequeño rótulo, para que no se
    confunda con el código */
@@ -189,7 +184,7 @@ details[open]:has(.ej)::details-content { max-height: none; overflow: visible; }
 .md .ej-entrada:first-child { margin-top: .2em; }
 .md .ej-prompt { color: #389826; font-weight: bold; }     /* el verde de Julia */
 .md .ej-texto { color: #555; }
-.md .ej-error { color: #c0392b; }
+.md .ej-error { color: var(--lector-mal); }
 .md .ej-figura {
     display: block;
     max-width: 100%;
@@ -220,27 +215,27 @@ details[open]:has(.ej)::details-content { max-height: none; overflow: visible; }
 .md .ej-explicacion {
     margin: .4em 0;
     padding: .5em .7em;
-    border-left: 3px solid var(--acento, #1d3a5f);
-    background: color-mix(in srgb, var(--acento, #1d3a5f) 5%, white);
+    border-left: 2px solid var(--acento);
+    background: var(--lector-fondo);
     font-size: .95em;
 }
 .md .ej-explicar {
     font: inherit;
     padding: .2em .7em;
-    border: 1px solid var(--acento, #1d3a5f);
-    border-radius: 4px;
+    border: 1px solid var(--lector-linea);
+    border-radius: 3px;
     background: #fff;
-    color: var(--acento, #1d3a5f);
+    color: var(--acento);
     cursor: pointer;
 }
-.md .ej-explicar:hover { background: var(--acento, #1d3a5f); color: #fff; }
+.md .ej-explicar:hover { background: var(--lector-fondo); border-color: var(--acento); }
 .md .ej-explicar-nota { color: #666; font-size: .88em; }
 .md .ej-explicacion pre.asis-firma {           /* el arreglo propuesto: un bloque de código visible */
     margin: .4em 0;
     padding: .4em .6em;
     background: #fff;
-    border: 1px solid #d8dee8;
-    border-radius: 4px;
+    border: 1px solid var(--lector-linea);
+    border-radius: 3px;
     font-size: 13px;
     white-space: pre-wrap;
 }
@@ -249,43 +244,42 @@ details[open]:has(.ej)::details-content { max-height: none; overflow: visible; }
 .md .ej-control { display: inline-flex; align-items: center; gap: .5em; }
 .md .ej-control input[type=range] { width: 11em; accent-color: var(--acento); }
 .md .ej-control output { min-width: 3em; font-family: monospace; color: #555; }
-.md .ej-control button { font: inherit; padding: .15em .8em; cursor: pointer; }
+.md .ej-control button { font: inherit; padding: .15em .8em; cursor: pointer; border: 1px solid var(--lector-linea);
+    border-radius: 3px; background: #fff; color: var(--acento); }
+.md .ej-control button:hover { background: var(--lector-fondo); border-color: var(--acento); }
 .md .ej-control button.ej-paso { padding: .1em .45em; line-height: 1.2; }
 .md .ej-controles .ej-error { flex-basis: 100%; margin: 0; }
 /* Lo que puede haber quedado desfasado (no hay actualización en cascada): la salida, apagada, con su aviso */
 .md .ej-viejo > :not(.ej-desfasado) { opacity: .5; }
-.md .ej-desfasado { font-size: .8em; color: #8a5a00; margin: 0 0 .4em; }
+.md .ej-desfasado { font-size: .8em; color: var(--lector-ocre); margin: 0 0 .4em; }
 .md .ej-siguientes { font-size: .8em; color: #666; margin: .5em 0 0; }
 .md .ej-siguientes .ej-boton { font-size: 1em; margin-left: .3em; }
 
 /* ── Los ejercicios que se corrigen solos (md/ejercicios.js) ─────────────────────────────────── */
-.md .ej.ej-ejercicio { border-color: #b9d7bb; }
-.md .ej-barra .ej-comprobar { order: -1; color: #fff; background: #2e7d32; border-color: #2e7d32; }
-.md .ej-barra .ej-comprobar:hover { background: #1b5e20; }
+.md .ej-barra .ej-comprobar { order: -1; color: #fff; background: var(--acento); border-color: var(--acento); }
+.md .ej-barra .ej-comprobar:hover { background: color-mix(in srgb, var(--acento) 85%, white); }
 .md .ej-tuya { padding: .25em .9em; font-size: 12.5px; color: #777; background: #f5f5f7; border-bottom: 1px solid #ececf0; }
 .md .ej-pruebas { padding: .5em .9em .6em; border-top: 1px solid #ececf0; font-size: .95em; }
-.md .ej-pruebas.ej-comprobando { color: #9558b2; font-style: italic; }
-.md .ej-pruebas-titulo { margin: .1em 0 .3em; font-weight: 600; }
-.md .ej-pruebas-bien { background: #f1f8f1; }
-.md .ej-pruebas-bien .ej-pruebas-titulo { color: #2e7d32; }
-.md .ej-pruebas-mal .ej-pruebas-titulo { color: #b03a2e; }
+.md .ej-pruebas.ej-comprobando { color: var(--acento); font-style: italic; }
+.md .ej-pruebas-titulo { margin: .1em 0 .3em; }
+.md .ej-pruebas-bien { background: var(--lector-bien-fondo); }
+.md .ej-pruebas-bien .ej-pruebas-titulo { color: var(--lector-bien); }
+.md .ej-pruebas-mal .ej-pruebas-titulo { color: var(--lector-mal); }
 .md .ej-pruebas-lista { list-style: none; margin: .2em 0 .4em; padding: 0; }
 .md .ej-pruebas-lista li { margin: .15em 0; }
 .md .ej-pruebas-lista code { white-space: pre-wrap; font-size: 13px; }
 .md .ej-prueba-marca { display: inline-block; width: 1.1em; font-weight: bold; }
-.md .ej-prueba-bien .ej-prueba-marca { color: #2e7d32; }
-.md .ej-prueba-mal .ej-prueba-marca { color: #c0392b; }
+.md .ej-prueba-bien .ej-prueba-marca { color: var(--lector-bien); }
+.md .ej-prueba-mal .ej-prueba-marca { color: var(--lector-mal); }
 .md .ej-prueba-nombre { color: #777; }
-.md .ej-prueba-detalle { margin-left: 1.5em; color: #8a3a2e; font-family: monospace; font-size: 12.5px; white-space: pre-wrap; word-break: break-word; }
+.md .ej-prueba-detalle { margin-left: 1.5em; color: var(--lector-vino); font-family: monospace; font-size: 12.5px; white-space: pre-wrap; word-break: break-word; }
 .md .ej-pista { margin-top: .5em; }
-.md .ej-explicacion .asis-copiar button { font: inherit; padding: .2em .7em; border: 1px solid #c9c9d2; border-radius: 4px; background: #fff; cursor: pointer; }
+.md .ej-explicacion .asis-copiar button { font: inherit; padding: .2em .7em; border: 1px solid var(--lector-linea); border-radius: 3px; background: #fff; color: var(--acento); cursor: pointer; }
 .md .ej-solucion-zona { margin-top: .4em; }
-.md .ej-solucion { padding: .4em .9em .6em; border-top: 1px dashed #c9b3d6; background: #fbf9fc; }
-.md .ej-solucion-titulo { margin: .1em 0 .3em; color: #7d4498; font-size: .9em; }
+.md .ej-solucion { padding: .4em .9em .6em; border-top: 1px solid var(--lector-linea); background: #fff; }
+.md .ej-solucion-titulo { margin: .1em 0 .3em; color: var(--acento); font-size: .9em; }
 .md .ej-solucion pre.listing { background: #fff; border: 1px solid #ececf0; }
 .md .admonition-title .ej-resuelto {
-    display: inline-block; margin-left: .4em; padding: 0 .55em; font-size: 12px; font-weight: normal; font-style: normal;
-    line-height: 1.6; color: #fff; background: #2e7d32; border-radius: 10px; vertical-align: middle;
+    display: inline-block; margin-left: .4em; font-size: 13px; font-weight: normal; font-style: italic;
+    line-height: 1.6; color: var(--lector-bien); vertical-align: middle;
 }
-.md .ej-solucion-zona .ej-boton:first-child { color: #7d4498; background: #fff; border-color: #c9b3d6; }
-.md .ej-solucion-zona .ej-boton:first-child:hover { background: #f5eff8; }

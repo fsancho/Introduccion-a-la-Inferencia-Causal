@@ -1,6 +1,6 @@
 /* =====================================================================
    almacen.js — LO DEL LECTOR, A SALVO: el almacén común de lo que el lector hace en un códice (lo acertado en
-   «¿Lo has entendido?» y, más adelante, sus notas y subrayados) y «📓 Mi cuaderno», con sus copias.
+   «¿Lo has entendido?» y, más adelante, sus notas y subrayados) y «Mi cuaderno», con sus copias.
    Lo carga md/tema.js en todas las páginas, antes que los scripts que lo usan. PLAN.md §10.0.
 
    window.libroAlmacen:
@@ -344,7 +344,7 @@
     });
     var recuperado = false;
 
-    // ── «📓 Mi cuaderno» ─────────────────────────────────────────────────────────
+    // ── «Mi cuaderno» ─────────────────────────────────────────────────────────
     var estiloPuesto = false;
     function ponerEstilo() {
         if (estiloPuesto) { return; }
@@ -404,7 +404,7 @@
         boton = document.createElement('button');
         boton.type = 'button';
         boton.className = 'lector-boton cuaderno-boton';
-        boton.innerHTML = '📓 <span class="lector-texto">' + esc(t('Mi cuaderno')) + '</span><span class="cuaderno-punto" hidden></span>';
+        boton.innerHTML = window.libroIcono('cuaderno') + '<span class="lector-texto">' + esc(t('Mi cuaderno')) + '</span><span class="cuaderno-punto" hidden></span>';
         boton.addEventListener('click', abrir);
         barra().appendChild(boton);
         pintarBoton();
@@ -440,7 +440,7 @@
         if (!dialogo) { return; }
         var e = cargar(), h = [];
         h.push('<button type="button" class="cuaderno-cerrar" data-accion="cerrar" title="' + esc(t('Cerrar')) + '">×</button>');
-        h.push('<h2 class="cuaderno-h">📓 ' + esc(t('Mi cuaderno')) + '</h2>');
+        h.push('<h2 class="cuaderno-h">' + window.libroIcono('cuaderno') + esc(t('Mi cuaderno')) + '</h2>');
         h.push('<p class="cuaderno-intro">' + esc(t('Lo que haces en este códice se guarda en este navegador. Si se borran sus datos (al limpiar la caché o el historial), se perdería: guarda una copia en tu ordenador y lo recuperarás.')) + '</p>');
         if (recuperado) { h.push('<p class="cuaderno-ok">' + esc(t('Se ha recuperado lo que tenías de la copia del servidor del códice.')) + '</p>'); }
 

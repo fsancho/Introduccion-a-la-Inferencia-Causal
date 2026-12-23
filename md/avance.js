@@ -5,7 +5,7 @@
    su final y la ha tenido en pantalla un rato razonable para su longitud (una cuarta parte de lo que se tarda en leerla
    a 250 palabras por minuto, entre 4 y 90 segundos). Las marca con ✓ en el índice de la página y, al final del
    capítulo, dice cuántas lleva («Marcar todo como leído» / «Desmarcar»). En la portada, una barrita en cada capítulo
-   visitado. En «📓 Mi cuaderno», el resumen y su descarga en Markdown.
+   visitado. En «Mi cuaderno», el resumen y su descarga en Markdown.
 
    En el MAPA (Mapa/mapa.js), window.libroAvance.dominio() dice de cada concepto si se DOMINA (2: una pregunta suya
    acertada, en «¿Lo has entendido?» o en el repaso, su tarjeta del repaso recordada al menos dos veces seguidas, o
@@ -88,7 +88,7 @@
         });
         if (!n) { return ''; }
         return {texto: tn(n, '{n} sección leída', '{n} secciones leídas') + ' (' + tn(caps, '{n} capítulo', '{n} capítulos') + ')',
-                boton: t('⬇ Mi avance (Markdown)'), alPulsar: descargar};
+                boton: t('Mi avance (Markdown)'), alPulsar: descargar};
     });
 
     function marcar(carpeta, ancla, titulo, si, i) {

@@ -157,8 +157,9 @@
     function el(etiqueta, atributos, hijos) {
         var e = document.createElement(etiqueta);
         Object.keys(atributos || {}).forEach(function (k) {
-            if (k === 'texto') { e.textContent = atributos[k]; } else { e.setAttribute(k, atributos[k]); }
+            if (k === 'texto') { e.textContent = atributos[k]; } else if (k !== 'icono') { e.setAttribute(k, atributos[k]); }
         });
+        if (atributos && atributos.icono) { e.insertAdjacentHTML('afterbegin', window.libroIcono(atributos.icono)); }   // (md/iconos.js)
         (hijos || []).forEach(function (h) { if (h) { e.append(h); } });
         return e;
     }
@@ -276,7 +277,7 @@
         }
         b.salida.hidden = !b.salida.childNodes.length;
         // En modo consola el código ya aparece en la salida (tras "julia>", ">>>"…): el bloque original
-        // se oculta mientras haya resultado (el editor y "↺ Reiniciar" lo vuelven a mostrar)
+        // se oculta mientras haya resultado (el editor y "Reiniciar" lo vuelven a mostrar)
         if (b.consola) {
             b.conResultado = !!r.consola;
             if (!b.editando) { b.pre.hidden = b.conResultado; }
@@ -392,7 +393,7 @@
     // siguientes que ya se ejecutaron conservan su salida. Se marcan (los de su lenguaje, que usan su sesión; y
     // todos, si el bloque ha compartido algo en la pizarra) y el bloque ofrece ejecutarlos. Al editar un bloque, su
     // salida avisa de que el código ha cambiado.
-    function marcarDesfasado(x, motivo) {
+    function marcarDesfasado(x, motivo, icono) {
         var aviso = x.salida.querySelector(':scope > .ej-desfasado');
         if (!motivo) {
             if (aviso) { aviso.remove(); }
@@ -400,7 +401,8 @@
             return;
         }
         if (!aviso) { aviso = el('div', {class: 'ej-desfasado'}); x.salida.prepend(aviso); }
-        aviso.textContent = motivo;
+        aviso.dataset.icono = icono;
+        window.libroIcono.poner(aviso, icono, motivo);
         x.salida.classList.add('ej-viejo');
     }
     function marcarSiguientes(b, r) {
@@ -409,15 +411,15 @@
             return x.indice > b.indice && x.ejecutable && ejecutados.has(x.indice) && (x.lenguaje === b.lenguaje || comparte);
         });
         siguientes.forEach(function (x) {
-            if (!x.enLote) { marcarDesfasado(x, t('⚠ Un bloque anterior se ha vuelto a ejecutar: este resultado puede haber quedado desfasado.')); }
+            if (!x.enLote) { marcarDesfasado(x, t('Un bloque anterior se ha vuelto a ejecutar: este resultado puede haber quedado desfasado.'), 'aviso'); }
         });
         if (!siguientes.length || b.enLote) { return; }
         var n = siguientes.length;
-        var boton = el('button', {type: 'button', class: 'ej-boton', texto: tn(n, '▶ Ejecutarlo', '▶ Ejecutarlos'),
+        var boton = el('button', {type: 'button', class: 'ej-boton', icono: 'ejecutar', texto: tn(n, 'Ejecutarlo', 'Ejecutarlos'),
                                   title: t('Volver a ejecutar, en orden, los bloques siguientes que ya se habían ejecutado')});
         var aviso = el('div', {class: 'ej-siguientes'}, [
-            document.createTextNode(tn(n, '⤵ El bloque siguiente, que ya se había ejecutado, puede haber quedado desfasado (no se actualizan solos). ',
-                                          '⤵ Los {n} bloques siguientes, que ya se habían ejecutado, pueden haber quedado desfasados (no se actualizan solos). ')),
+            document.createTextNode(tn(n, 'El bloque siguiente, que ya se había ejecutado, puede haber quedado desfasado (no se actualizan solos). ',
+                                          'Los {n} bloques siguientes, que ya se habían ejecutado, pueden haber quedado desfasados (no se actualizan solos). ')),
             boton]);
         boton.addEventListener('click', function () {
             aviso.remove();
@@ -431,8 +433,8 @@
         if (b.codigoEjecutado === undefined || !b.salida.childNodes.length) { return; }
         var viejo = b.salida.querySelector(':scope > .ej-desfasado');
         if (codigoDe(b) !== b.codigoEjecutado) {
-            marcarDesfasado(b, t('✎ Has cambiado el código: esta salida es la del código de antes (ejecútalo para ver la nueva).'));
-        } else if (viejo && /^✎/.test(viejo.textContent)) {
+            marcarDesfasado(b, t('Has cambiado el código: esta salida es la del código de antes (ejecútalo para ver la nueva).'), 'notas');
+        } else if (viejo && viejo.dataset.icono === 'notas') {
             marcarDesfasado(b, null);
         }
     }
@@ -603,7 +605,7 @@
         // (la ayuda de las librerías y las instrucciones de «¿Por qué falla?» son, hoy, de Julia)
         if (b.lenguaje !== 'julia') { return; }
         if (!error || !conAsistente || !window.LibroAsistente || !window.LibroAsistente.pintarRespuesta) { return; }
-        var boton = el('button', {type: 'button', class: 'ej-explicar', texto: t('🛟 ¿Por qué falla?')});
+        var boton = el('button', {type: 'button', class: 'ej-explicar', icono: 'ayuda', texto: t('¿Por qué falla?')});
         var caja = el('div', {class: 'ej-explicacion'}, [boton,
             el('span', {class: 'ej-explicar-nota', texto: t(' lo explica el modelo de tu servidor del libro (tu llm.toml)')})]);
         b.salida.append(caja);
@@ -723,9 +725,9 @@
         return cola;
     }
 
-    /** Mientras un bloque trabaja, su botón "▶ Ejecutar" pasa a ser "■ Detener". */
+    /** Mientras un bloque trabaja, su botón "Ejecutar" pasa a ser "Detener". */
     function botonComoDetener(b, si) {
-        b.botonEjecutar.textContent = si ? t('■ Detener') : t('▶ Ejecutar');
+        window.libroIcono.poner(b.botonEjecutar, si ? 'detener' : 'ejecutar', si ? t('Detener') : t('Ejecutar'));
         b.botonEjecutar.title = si ? t('Cortar la ejecución (se reinicia {lenguaje} y la sesión de la página empieza de cero)',
                                        {lenguaje: infoLenguaje(b.lenguaje).nombre}) : TITULO_EJECUTAR;
         b.botonEjecutar.disabled = false;
@@ -773,13 +775,13 @@
             b.editor.hidden = false;
             ajustarAltura(b.editor);
             if (!sinFoco) { b.editor.focus(); }
-            b.botonEditar.textContent = t('↶ Original');
+            window.libroIcono.poner(b.botonEditar, 'deshacer', t('Original'));
             b.botonEditar.title = t('Volver al código original');
         } else {
             b.editando = false;
             b.pre.hidden = !!(b.consola && b.conResultado);     // en modo consola, el código ya está en la salida
             b.editor.hidden = true;
-            b.botonEditar.textContent = t('✎ Editar');
+            window.libroIcono.poner(b.botonEditar, 'notas', t('Editar'));
             b.botonEditar.title = t('Modificar el código');
         }
         revisarEdicion(b);
@@ -798,8 +800,8 @@
     // ── Montar los bloques ───────────────────────────────────────────────────────
     var TITULO_EJECUTAR = t('Ejecutar (Ctrl+Enter en el editor). Si hace falta, antes se ejecutan los bloques anteriores');
 
-    function boton(texto, titulo, accion) {
-        var b = el('button', {type: 'button', class: 'ej-boton', title: titulo, texto: texto});
+    function boton(icono, texto, titulo, accion) {
+        var b = el('button', {type: 'button', class: 'ej-boton', title: titulo, icono: icono, texto: texto});
         b.addEventListener('click', accion);
         return b;
     }
@@ -825,13 +827,13 @@
             b.editor.hidden = true;
             b.editor.addEventListener('input', function () { ajustarAltura(b.editor); revisarEdicion(b); });
             b.editor.addEventListener('keydown', function (e) { teclasEditor(b, e); });
-            b.botonEditar = boton(t('✎ Editar'), t('Modificar el código'), function () { editar(b); });
-            b.botonEjecutar = boton(t('▶ Ejecutar'), TITULO_EJECUTAR,
+            b.botonEditar = boton('notas', t('Editar'), t('Modificar el código'), function () { editar(b); });
+            b.botonEjecutar = boton('ejecutar', t('Ejecutar'), TITULO_EJECUTAR,
                 function () { if (b.ocupado) { detener(b); } else { ejecutar(indice); } });
             var barra = el('div', {class: 'ej-barra'}, [
                 b.botonEjecutar,
                 b.botonEditar,
-                boton(t('↺ Reiniciar'), t('Empezar de cero la sesión de {lenguaje} de esta página', {lenguaje: infoLenguaje(lenguaje).nombre}),
+                boton('reiniciar', t('Reiniciar'), t('Empezar de cero la sesión de {lenguaje} de esta página', {lenguaje: infoLenguaje(lenguaje).nombre}),
                       function () { reiniciar(lenguaje); }),
                 b.estado]);
             // En modo consola la salida (que repite el código, tras "julia>") ocupa el sitio del
@@ -940,7 +942,7 @@
                         normalizar(g0.codigo) === b.original && !ejecutados.has(b.indice) && b.salida.hidden) {
                         mostrar(b, g0.resultado, false);
                         var nota = soloConServidor(b) ? notaSoloServidor(b, true)
-                            : el('div', {class: 'ej-guardado', texto: t('Resultado guardado: ▶ Ejecutar lo calcula de nuevo en tu navegador.')});
+                            : el('div', {class: 'ej-guardado', texto: t('Resultado guardado: «Ejecutar» lo calcula de nuevo en tu navegador.')});
                         if (soloConServidor(b)) { nota.classList.add('ej-solo-servidor'); }
                         b.salida.prepend(nota);
                     }
@@ -960,7 +962,7 @@
                                 : t('Bloque de {lenguaje}: este códice todavía no ejecuta este lenguaje.',
                                     {lenguaje: infoLenguaje(b.lenguaje).nombre})}));
                     } else if (!(g && g.resultado && normalizar(g.codigo) === b.original)) {
-                        b.salida.append(notaSinServidor(t('▶ Bloque ejecutable: para probarlo (y modificarlo), ')));
+                        b.salida.append(notaSinServidor(t('Bloque ejecutable: para probarlo (y modificarlo), ')));
                     }
                 });
             });

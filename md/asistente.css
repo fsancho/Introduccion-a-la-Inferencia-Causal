@@ -1,5 +1,5 @@
 /* asistente.css — «Pregunta al libro» (md/asistente.js)
-   Abajo a la DERECHA: abajo a la izquierda está el botón «☰ Índice» (md/movil.js) cuando no hay índice lateral.
+   Abajo a la DERECHA: abajo a la izquierda está el botón «Índice» (md/movil.js) cuando no hay índice lateral.
    Si aparece el aviso de paquete nuevo (ejecutable.js, también abajo a la derecha), el botón sube por encima. */
 
 .asis-boton {
@@ -8,27 +8,15 @@
     bottom: 16px;
     z-index: 1500;
     padding: 0.45em 0.9em;
-    background: var(--acento, #1d3a5f);
-    color: #fff;
-    border: none;
-    border-radius: 999px;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
-    font: 14px/1.2 Georgia, 'Times New Roman', serif;
-    cursor: pointer;
-}
-.asis-boton span {
-    display: inline-block;
-    width: 1.2em;
-    height: 1.2em;
-    margin-right: 0.3em;
-    border-radius: 50%;
     background: #fff;
     color: var(--acento, #1d3a5f);
-    font-weight: bold;
-    text-align: center;
-    line-height: 1.2em;
+    border: 1px solid var(--acento, #1d3a5f);
+    border-radius: 3px;
+    box-shadow: var(--lector-sombra);
+    font: 14px/1.2 var(--lector-letra, Georgia, serif);
+    cursor: pointer;
 }
-.asis-boton:hover { background: #2a5288; }
+.asis-boton:hover { background: var(--lector-fondo); }
 .asis-boton[hidden] { display: none; }
 
 .asis-panel {
@@ -40,12 +28,13 @@
     flex-direction: column;
     width: min(460px, calc(100vw - 32px));
     max-height: min(78vh, 720px);
-    background: #fffdf6;
-    color: #222;
-    border: 1px solid #c9c2a6;
-    border-radius: 8px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
-    font: 15px/1.45 Georgia, 'Times New Roman', serif;
+    background: #fff;
+    color: var(--lector-tinta);
+    border: 1px solid var(--lector-linea);
+    border-top: 3px solid var(--acento, #1d3a5f);
+    border-radius: 3px;
+    box-shadow: 0 6px 24px rgba(20, 30, 50, 0.16);
+    font: 15px/1.45 var(--lector-letra, Georgia, serif);
     text-align: left;
 }
 .asis-panel[hidden] { display: none; }
@@ -54,27 +43,26 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.5em 0.8em;
-    background: var(--acento, #1d3a5f);
-    color: #fff;
-    border-radius: 7px 7px 0 0;
+    padding: 0.6em 0.8em 0.2em;
+    color: var(--acento, #1d3a5f);
+    font-size: 1.12em;
 }
 .asis-cerrar {
     background: none;
     border: none;
-    color: #fff;
-    font-size: 1.4em;
+    color: #8a8a8a;
+    font-size: 1.25em;
     line-height: 1;
     cursor: pointer;
 }
 
-.asis-form { display: flex; gap: 0.4em; padding: 0.6em 0.8em; border-bottom: 1px solid #e4ddc4; }
+.asis-form { display: flex; gap: 0.4em; padding: 0.6em 0.8em; border-bottom: 1px solid var(--lector-linea); }
 .asis-entrada {
     flex: 1;
     min-width: 0;
     padding: 0.35em 0.5em;
     border: 1px solid var(--acento-suave, #b9c4d2);
-    border-radius: 4px;
+    border-radius: 3px;
     font: inherit;
 }
 .asis-form button {
@@ -82,7 +70,7 @@
     background: var(--acento, #1d3a5f);
     color: #fff;
     border: none;
-    border-radius: 4px;
+    border-radius: 3px;
     font: inherit;
     cursor: pointer;
 }
@@ -90,32 +78,34 @@
 .asis-zona { flex: 1; overflow-y: auto; padding: 0.2em 0.8em 0.6em; }
 .asis-grupo {
     margin: 0.8em 0 0.3em;
-    color: #8a7a4a;
-    font-size: 0.8em;
+    color: var(--acento, #1d3a5f);
+    font-size: 1em;
     font-weight: normal;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-variant: small-caps;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--lector-linea);
 }
+h4.asis-grupo { font-style: normal; color: var(--acento, #1d3a5f); }
 .asis-res { margin: 0 0 0.7em; }
 .asis-tit { color: var(--acento, #1d3a5f); font-weight: bold; text-decoration: none; }
 .asis-tit:hover { text-decoration: underline; }
 .asis-ruta { color: #777; font-size: 0.82em; }
 .asis-txt { font-size: 0.9em; }
-.asis-txt mark, .asis-mas mark { background: rgba(255, 220, 120, 0.6); color: inherit; padding: 0 1px; }
+.asis-txt mark, .asis-mas mark { background: rgba(214, 184, 96, 0.32); color: inherit; padding: 0 1px; }
 .asis-req { color: #555; font-size: 0.82em; font-style: italic; }
 .asis-mas { font-size: 0.88em; margin-top: 0.2em; }
 /* Itinerarios (el mapa): el enlace bajo cada concepto y el destacado cuando la pregunta pide un camino */
 .asis-itinerario { font-size: 0.85em; margin-top: 0.25em; }
-.asis-itin { color: #1d6b5f; font-weight: 600; text-decoration: none; }
+.asis-itin { color: var(--color-enlace, #1d5a8e); text-decoration: none; }
 .asis-itin:hover { text-decoration: underline; }
-.asis-ruta-destacada { background: #eef7f5; border-left: 3px solid #1d6b5f; padding: 0.5em 0.7em;
+.asis-ruta-destacada { background: var(--lector-fondo); border-left: 2px solid var(--acento, #1d3a5f); padding: 0.5em 0.7em;
                        margin: 0.4em 0 0.8em; font-size: 0.92em; line-height: 1.45; }
 .asis-mas summary { color: var(--acento, #1d3a5f); cursor: pointer; font-size: 0.92em; }
 .asis-firma {
     margin: 0.2em 0;
     padding: 0.3em 0.5em;
-    background: #f3efe2;
-    border-radius: 4px;
+    background: #f5f6f8;
+    border-radius: 3px;
     font-size: 12px;
     white-space: pre-wrap;
 }
@@ -123,16 +113,16 @@
 .asis-ejemplo {
     margin: 0.15em 0.1em;
     padding: 0.15em 0.55em;
-    background: color-mix(in srgb, var(--acento, #1d3a5f) 8%, white);
+    background: #fff;
     color: var(--acento, #1d3a5f);
-    border: 1px solid var(--acento-suave, #b9c4d2);
-    border-radius: 999px;
+    border: 1px solid var(--lector-linea);
+    border-radius: 3px;
     font: 0.88em Georgia, serif;
     cursor: pointer;
 }
 .asis-pie {
     padding: 0.4em 0.8em;
-    border-top: 1px solid #e4ddc4;
+    border-top: 1px solid var(--lector-linea);
     color: #777;
     font-size: 0.78em;
 }
@@ -145,13 +135,13 @@
 @media print { .asis-boton, .asis-panel { display: none !important; } }
 
 /* Motor con modelo (fase 2): el botón de redactar y la respuesta, encima de los resultados */
-.asis-redactar { margin: 0.7em 0 0.4em; padding: 0.5em 0.6em; background: color-mix(in srgb, var(--acento, #1d3a5f) 8%, white); border-radius: 6px; }
+.asis-redactar { margin: 0.7em 0 0.4em; padding: 0.5em 0.6em; background: var(--lector-fondo); border-radius: 3px; }
 .asis-redactar button {
     padding: 0.3em 0.8em;
     background: var(--acento, #1d3a5f);
     color: #fff;
     border: none;
-    border-radius: 4px;
+    border-radius: 3px;
     font: inherit;
     font-size: 0.92em;
     cursor: pointer;
@@ -167,12 +157,10 @@
 .asis-respuesta mjx-container { font-size: 105% !important; }
 
 /* Preguntar sobre un trozo seleccionado: el botón junto a la selección y, en el panel, el fragmento */
-.asis-flotante { position: absolute; z-index: 1001; font: 600 13px/1.2 system-ui, sans-serif; color: #fff;
-                 background: var(--acento, #1d3a5f); border: 0; border-radius: 14px; padding: 5px 11px; cursor: pointer;
-                 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
-.asis-flotante span { display: inline-block; width: 1.15em; height: 1.15em; line-height: 1.15em; text-align: center;
-                      border-radius: 50%; background: #fff; color: var(--acento, #1d3a5f); margin-right: 0.3em; }
-.asis-flotante:hover { background: #274d7d; }
+.asis-flotante { position: absolute; z-index: 1001; font: 13px/1.2 var(--lector-letra, Georgia, serif); color: var(--acento, #1d3a5f);
+                 background: #fff; border: 1px solid var(--acento, #1d3a5f); border-radius: 3px; padding: 5px 10px; cursor: pointer;
+                 box-shadow: var(--lector-sombra); }
+.asis-flotante:hover { background: var(--lector-fondo); }
 .asis-contexto { display: flex; gap: 0.5em; align-items: flex-start; margin: 0.6em 0.8em 0; padding: 0.45em 0.6em;
                  background: color-mix(in srgb, var(--acento, #1d3a5f) 5%, white); border-left: 3px solid var(--acento, #1d3a5f); font-size: 0.86em; line-height: 1.4; }
 .asis-contexto[hidden] { display: none; }
@@ -190,18 +178,23 @@
     background: #fff;
     color: var(--acento, #1d3a5f);
     border: 1px solid var(--acento-suave, #b9c4d2);
-    border-radius: 12px;
+    border-radius: 3px;
     font: inherit;
     font-size: 0.88em;
     cursor: pointer;
 }
 .asis-seguir button:hover { background: color-mix(in srgb, var(--acento, #1d3a5f) 10%, white); }
-.asis-respuesta p.asis-fuera { margin: 0.5em 0; padding: 0.3em 0.6em; background: #fbf6e6; border-left: 3px solid #c9a227; }
+.asis-respuesta p.asis-fuera { margin: 0.5em 0; padding: 0.3em 0.6em; background: var(--lector-ocre-fondo); border-left: 2px solid var(--lector-ocre); }
 
-/* «📋 Copiar para un chat»: un botón secundario junto a «Redactar» (o solo, sin modelo), y debajo el aviso con lo copiado */
+/* «Copiar para un chat»: un botón secundario junto a «Redactar» (o solo, sin modelo), y debajo el aviso con lo copiado */
 .asis-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35em; }
 .asis-redactar .asis-copiar button { background: #fff; color: var(--acento, #1d3a5f); border: 1px solid var(--acento-suave, #b9c4d2); }
 .asis-redactar .asis-copiar button:hover { background: color-mix(in srgb, var(--acento, #1d3a5f) 10%, white); }
 .asis-copiado { margin-top: 0.45em; line-height: 1.4; }
 .asis-copiado summary { cursor: pointer; margin-top: 0.3em; }
 .asis-copiado textarea { width: 100%; box-sizing: border-box; margin-top: 0.3em; font: 12px/1.35 ui-monospace, Consolas, monospace; }
+.asis-llevar button {
+    padding: 0.15em 0.6em; background: #fff; color: var(--acento, #1d3a5f); border: 1px solid var(--lector-linea);
+    border-radius: 3px; font: inherit; cursor: pointer;
+}
+.asis-llevar button:hover { background: var(--lector-fondo); border-color: var(--acento, #1d3a5f); }

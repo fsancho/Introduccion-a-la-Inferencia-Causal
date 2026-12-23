@@ -1,27 +1,24 @@
 /* notas.css — el bloc de notas del lector (md/notas.js): su botón de la barra, el recuadro de una nota y «Mis notas» */
 
-.notas-cuantas {
-    display: inline-block; min-width: 1.3em; padding: 0 0.35em; margin-left: 0.15em;
-    border-radius: 999px; background: var(--acento, #1d3a5f); color: #fff;
-    font-size: 0.8em; line-height: 1.4; text-align: center;
-}
-
 .notas-dialogo {
     width: min(640px, calc(100vw - 32px));
     max-height: calc(100vh - 64px);
-    padding: 1.2em 1.5em 1em;
-    background: #fffdf6;
-    border: 1px solid rgba(0, 0, 0, 0.15);
-    border-radius: 10px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+    padding: 1.4em 1.8em 1.2em;
+    background: #fff;
+    border: 1px solid var(--lector-linea);
+    border-top: 3px solid var(--acento, #1d3a5f);
+    border-radius: 3px;
+    box-shadow: 0 6px 24px rgba(20, 30, 50, 0.16);
+    text-align: left;
     font-size: 0.95rem;
     line-height: 1.45;
-    color: #222;
+    color: var(--lector-tinta);
 }
-.notas-dialogo::backdrop { background: rgba(0, 0, 0, 0.3); }
-.notas-dialogo h2.notas-h { margin: 0 0 0.4em; font-size: 1.3em; border: none; padding: 0; }
-.notas-dialogo h3 { margin: 1.1em 0 0.2em; font-size: 1.05em; border: none; padding: 0; }
-.notas-dialogo h4 { margin: 0.9em 0 0.3em; font-size: 0.95em; border: none; padding: 0; color: #555; }
+.notas-dialogo :is(p, li) { text-align: left; hyphens: manual; }
+.notas-dialogo::backdrop { background: var(--lector-velo); }
+.notas-dialogo h2.notas-h { margin: 0 0 0.4em; font-size: 1.3em; font-weight: normal; color: var(--acento, #1d3a5f); border: none; padding: 0; }
+.notas-dialogo h3 { margin: 1.1em 0 0.2em; font-size: 1.08em; font-weight: normal; border: none; border-bottom: 1px solid var(--lector-linea); padding: 0 0 0.15em; }
+.notas-dialogo h4 { margin: 0.9em 0 0.3em; font-size: 0.95em; font-weight: normal; font-style: italic; border: none; padding: 0; color: #555; }
 .notas-dialogo h3 a, .notas-dialogo h4 a { color: var(--acento, #1d3a5f); text-decoration: none; }
 .notas-dialogo h3 a:hover, .notas-dialogo h4 a:hover { text-decoration: underline; }
 .notas-donde { margin: 0 0 0.5em; color: #666; font-size: 0.9em; }
@@ -29,12 +26,12 @@
 .nota-cita {
     margin: 0.3em 0;
     padding: 0.35em 0.8em;
-    border-left: 3px solid var(--acento, #1d3a5f);
-    background: rgba(0, 0, 0, 0.03);
+    border-left: 2px solid var(--lector-linea);
+    background: none;
     white-space: pre-wrap;
     max-height: 14em;
     overflow: auto;
-    font-style: normal;
+    font-style: italic;
 }
 .notas-editor .nota-cita { max-height: 9em; }
 .nota { margin: 0.4em 0 0.9em; }
@@ -44,28 +41,30 @@
 
 .notas-comentario {
     width: 100%; box-sizing: border-box; margin: 0.5em 0; padding: 0.4em 0.5em;
-    font: inherit; border: 1px solid rgba(0, 0, 0, 0.25); border-radius: 6px; resize: vertical;
+    font: inherit; border: 1px solid var(--lector-linea); border-radius: 3px; resize: vertical;
 }
 .notas-dialogo button {
     font: inherit; font-size: 0.9em; padding: 0.2em 0.7em; margin: 0;
-    border: 1px solid var(--acento, #1d3a5f); border-radius: 6px;
+    border: 1px solid var(--lector-linea); border-radius: 3px;
     background: #fff; color: var(--acento, #1d3a5f); cursor: pointer;
 }
-.notas-dialogo button:hover, .notas-dialogo button.notas-principal { background: var(--acento, #1d3a5f); color: #fff; }
-.nota-pie button { font-size: 1em; padding: 0.05em 0.5em; border-color: rgba(0, 0, 0, 0.2); color: #555; }
-.nota-pie button:hover { background: #eee; color: #000; }
+.notas-dialogo button:hover { background: var(--lector-fondo); border-color: var(--acento, #1d3a5f); }
+.notas-dialogo button.notas-principal { background: var(--acento, #1d3a5f); border-color: var(--acento, #1d3a5f); color: #fff; }
+.notas-dialogo button.notas-principal:hover { background: color-mix(in srgb, var(--acento, #1d3a5f) 85%, white); }
+.nota-pie button { font-size: 1em; padding: 0.05em 0.5em; color: #555; }
+.nota-pie button:hover { color: var(--acento, #1d3a5f); }
 .notas-dialogo .notas-cerrar {
     float: right; border: none; font-size: 1.4em; line-height: 1; padding: 0 0.2em; margin: -0.3em -0.5em 0 0;
-    background: transparent; color: #666;
+    background: transparent; color: #8a8a8a;
 }
 .notas-dialogo .notas-cerrar:hover { background: transparent; color: #000; }
 .notas-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em; margin-top: 0.8em; }
 .notas-pista { color: #888; font-size: 0.8em; margin-left: auto; }
-.notas-pestanas { display: flex; gap: 0.3em; border-bottom: 1px solid #ddd; margin: 0.3em 0 0.5em; }
+.notas-pestanas { display: flex; gap: 0.3em; border-bottom: 1px solid var(--lector-linea); margin: 0.3em 0 0.5em; }
 .notas-dialogo .notas-pestanas button {
     border: none; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: #666; padding: 0.3em 0.6em;
 }
-.notas-dialogo .notas-pestanas button[aria-selected="true"] { color: var(--acento, #1d3a5f); border-bottom-color: var(--acento, #1d3a5f); font-weight: 600; }
+.notas-dialogo .notas-pestanas button[aria-selected="true"] { color: var(--acento, #1d3a5f); border-bottom-color: var(--acento, #1d3a5f); }
 .notas-vacio, .notas-nota { color: #666; }
 .notas-nota { font-size: 0.85em; margin-top: 1em; }
 .notas-mensaje:empty { display: none; }
@@ -73,34 +72,34 @@
 
 /* Los subrayados del texto (md/subrayados.js) */
 mark.subrayado {
-    background: var(--subrayado, rgba(255, 214, 64, 0.45));
+    background: var(--subrayado, rgba(214, 184, 96, 0.32));
     color: inherit;
     padding: 0;
     border-radius: 2px;
     cursor: pointer;
     transition: background 0.3s;
 }
-mark.subrayado.con-comentario { border-bottom: 2px dotted var(--acento, #1d3a5f); }
-mark.subrayado.subrayado-destello { background: rgba(255, 170, 0, 0.8); }
-mark.subrayado mark.subrayado { background: var(--subrayado-doble, rgba(255, 190, 40, 0.5)); }
+mark.subrayado.con-comentario { border-bottom: 1px dotted var(--acento, #1d3a5f); }
+mark.subrayado.subrayado-destello { background: rgba(200, 155, 60, 0.6); }
+mark.subrayado mark.subrayado { background: var(--subrayado-doble, rgba(200, 165, 75, 0.38)); }
 html.subrayados-ocultos mark.subrayado { background: none; border-bottom: none; cursor: auto; }
 @media print { mark.subrayado { background: none; border-bottom: 1px solid #999; } }
 .subrayado-menu {
     position: absolute; z-index: 1700; max-width: 360px;
-    padding: 0.5em 0.6em; background: #fffdf6; border: 1px solid rgba(0, 0, 0, 0.15); border-radius: 8px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-    font: 14px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #222;
+    padding: 0.5em 0.6em; background: #fff; border: 1px solid var(--lector-linea);
+    border-top: 2px solid var(--acento, #1d3a5f); border-radius: 3px; box-shadow: var(--lector-sombra);
+    font: 14px/1.4 var(--lector-letra, Georgia, serif); color: var(--lector-tinta); text-align: left;
 }
 .subrayado-menu[hidden] { display: none; }
 .subrayado-comentario { margin: 0 0 0.5em; }
 .subrayado-botones { display: flex; flex-wrap: wrap; gap: 0.3em; }
 .subrayado-menu button {
-    font: inherit; font-size: 0.92em; padding: 0.15em 0.6em; border: 1px solid rgba(0, 0, 0, 0.2);
-    border-radius: 6px; background: #fff; color: #333; cursor: pointer;
+    font: inherit; font-size: 0.92em; padding: 0.15em 0.6em; border: 1px solid var(--lector-linea);
+    border-radius: 3px; background: #fff; color: var(--acento, #1d3a5f); cursor: pointer;
 }
-.subrayado-menu button:hover { border-color: var(--acento, #1d3a5f); color: var(--acento, #1d3a5f); }
-.nota-huerfana .nota-cita { border-left-color: #c77; opacity: 0.85; }
-.nota-aviso { margin: 0.2em 0; color: #9a5310; font-size: 0.88em; }
+.subrayado-menu button:hover { border-color: var(--acento, #1d3a5f); background: var(--lector-fondo); }
+.nota-huerfana .nota-cita { border-left-color: var(--lector-ocre); opacity: 0.85; }
+.nota-aviso { margin: 0.2em 0; color: var(--lector-ocre); font-size: 0.88em; }
 .nota-pie a.nota-ir { color: var(--acento, #1d3a5f); padding: 0.05em 0.5em; text-decoration: none; }
 .nota-pie a.nota-ir:hover { text-decoration: underline; }
 .notas-ver { margin-left: auto; font-size: 0.85em; color: #555; cursor: pointer; }

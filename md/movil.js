@@ -4,7 +4,7 @@
 
    Markdeep oculta el índice lateral (#main_nav) cuando la ventana es estrecha
    (un móvil, o una ventana pequeña). Entonces aparece abajo a la izquierda un
-   botón «☰ Índice» que abre un panel con el mismo índice; al pulsar una sección,
+   botón «Índice» que abre un panel con el mismo índice; al pulsar una sección,
    el panel se cierra. El botón solo se ve mientras el índice lateral está
    oculto (se comprueba al cambiar el tamaño de la ventana).
    Estilos: sección 16 de newsmag2.css.
@@ -45,7 +45,7 @@
         var boton = document.createElement('button');
         boton.type = 'button';
         boton.className = 'indice-boton';
-        boton.textContent = t('☰ Índice');
+        window.libroIcono.poner(boton, 'indice', t('Índice'));
         boton.setAttribute('aria-expanded', 'false');
 
         var fondo = document.createElement('div');
@@ -56,7 +56,7 @@
         panel.setAttribute('aria-label', t('Índice de la página'));
         var cabecera = document.createElement('div');
         cabecera.className = 'indice-cabecera';
-        cabecera.innerHTML = '<span>' + t('Índice') + '</span><button type="button" class="indice-cerrar" aria-label="' + t('Cerrar') + '">✕</button>';
+        cabecera.innerHTML = '<span>' + t('Índice') + '</span><button type="button" class="indice-cerrar" aria-label="' + t('Cerrar') + '">×</button>';
         var copia = toc.cloneNode(true);
         copia.className = 'indice-lista';
         panel.append(cabecera, copia);

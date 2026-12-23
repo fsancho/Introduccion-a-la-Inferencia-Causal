@@ -1,10 +1,10 @@
 /* =====================================================================
    notas.js — EL BLOC DE NOTAS DEL LECTOR (PLAN.md §10.1). Lo carga md/tema.js en las páginas del códice.
 
-   Al seleccionar un trozo del texto, el globo de «Pregunta sobre esto» (md/asistente.js) trae también «📝 A mis
+   Al seleccionar un trozo del texto, el globo de «Pregunta sobre esto» (md/asistente.js) trae también «A mis
    notas»: el trozo se guarda tal cual (con las fórmulas en su TeX, como al copiar: md/copiar_formulas.js), con su
-   capítulo, su sección y el texto de alrededor, y el lector le añade un comentario si quiere. «📝 Mis notas», en la
-   barra de arriba (y en «📓 Mi cuaderno»), las muestra: las de este capítulo o las del códice entero, por capítulo y
+   capítulo, su sección y el texto de alrededor, y el lector le añade un comentario si quiere. «Mis notas», en la
+   barra de arriba (y en «Mi cuaderno»), las muestra: las de este capítulo o las del códice entero, por capítulo y
    sección, con su enlace al texto; se editan, se borran, y se descargan o se copian en Markdown (para un resumen, o
    para llevárselas a un chat con un modelo de lenguaje).
 
@@ -117,7 +117,7 @@
         return n;
     }
     (window.libroAccionesSeleccion = window.libroAccionesSeleccion || []).push({
-        que: 'nota', icono: '📝', texto: t('A mis notas'), max: 20000,
+        que: 'nota', icono: 'notas', texto: t('A mis notas'), max: 20000,
         alPulsar: function (el) { nueva(el, true); }
     });
 
@@ -145,7 +145,7 @@
             editor.addEventListener('click', function (ev) { if (ev.target === editor) { editor.close(); } });
         }
         editor.innerHTML =
-            '<h2 class="notas-h">📝 ' + esc(nueva ? t('Nota nueva') : t('Tu nota')) + '</h2>' +
+            '<h2 class="notas-h">' + window.libroIcono('notas') + esc(nueva ? t('Nota nueva') : t('Tu nota')) + '</h2>' +
             '<p class="notas-donde">' + esc(n.capitulo) + (n.seccion ? ' › ' + esc(n.seccion) : '') + '</p>' +
             '<blockquote class="nota-cita">' + citaHtml(n.cita) + '</blockquote>' +
             '<textarea class="notas-comentario" rows="4" placeholder="' + esc(t('Tu comentario (opcional): con tus palabras, una duda, qué relacionas con esto…')) + '"></textarea>' +
@@ -163,7 +163,7 @@
         ta.focus();
     }
 
-    // ── «📝 Mis notas» ───────────────────────────────────────────────────────────
+    // ── «Mis notas» ───────────────────────────────────────────────────────────
     var estiloPuesto = false;
     function ponerEstilo() {
         if (estiloPuesto) { return; }
@@ -244,14 +244,14 @@
         var enEste = todasV.filter(function (n) { return n.pagina === aqui; }).length;
         var h = [];
         h.push('<button type="button" class="notas-cerrar" data-a="cerrar" title="' + esc(t('Cerrar')) + '">×</button>');
-        h.push('<h2 class="notas-h">📝 ' + esc(t('Mis notas')) + '</h2>');
+        h.push('<h2 class="notas-h">' + window.libroIcono('notas') + esc(t('Mis notas')) + '</h2>');
         h.push('<div class="notas-pestanas" role="tablist">' +
                '<button type="button" role="tab" data-a="este" aria-selected="' + soloEste + '">' + esc(t('Este capítulo')) + ' (' + enEste + ')</button>' +
                '<button type="button" role="tab" data-a="todo" aria-selected="' + !soloEste + '">' + esc(t('Todo el códice')) + ' (' + todasV.length + ')</button></div>');
         var grupos = agrupadas();
         if (!grupos.length) {
             h.push('<p class="notas-vacio">' + esc(soloEste || !todasV.length
-                ? t('Todavía no tienes notas aquí. Selecciona un trozo del texto y pulsa «📝 A mis notas».')
+                ? t('Todavía no tienes notas aquí. Selecciona un trozo del texto y pulsa «A mis notas».')
                 : t('No hay notas.')) + '</p>');
         }
         grupos.forEach(function (g) {
@@ -262,7 +262,7 @@
                 s.notas.forEach(function (n) {
                     var perdida = n.pagina === aqui && window.libroSubrayados && window.libroSubrayados.huerfana(n.id);
                     h.push('<article class="nota' + (perdida ? ' nota-huerfana' : '') + '" data-id="' + esc(n.id) + '">' +
-                           (perdida ? '<p class="nota-aviso">⚠ ' + esc(t('Ya no se encuentra en el texto (el autor lo ha cambiado): la nota se conserva.')) + '</p>' : '') +
+                           (perdida ? '<p class="nota-aviso">' + window.libroIcono('aviso') + esc(t('Ya no se encuentra en el texto (el autor lo ha cambiado): la nota se conserva.')) + '</p>' : '') +
                            '<blockquote class="nota-cita">' + citaHtml(n.cita) + '</blockquote>' +
                            (n.comentario ? '<p class="nota-comentario">' + esc(n.comentario).replace(/\n/g, '<br>') + '</p>' : '') +
                            '<div class="nota-pie"><span class="nota-fecha">' + esc(new Date(n.creada).toLocaleDateString()) + '</span>' +
@@ -276,7 +276,7 @@
         h.push('<div class="notas-acciones">' +
                (grupos.length ? '<button type="button" data-a="markdown">' + esc(t('Descargar en Markdown')) + '</button>' +
                                 '<button type="button" data-a="copiar">' + esc(t('Copiar en Markdown')) + '</button>' : '') +
-               '<button type="button" data-a="cuaderno">📓 ' + esc(t('Mi cuaderno')) + '</button>' +
+               '<button type="button" data-a="cuaderno">' + window.libroIcono('cuaderno') + esc(t('Mi cuaderno')) + '</button>' +
                (window.libroSubrayados ? '<label class="notas-ver"><input type="checkbox" data-a="ver"' +
                     (window.libroSubrayados.visibles() ? ' checked' : '') + '> ' + esc(t('Ver los subrayados en el texto')) + '</label>' : '') +
                (window.libroGlosario ? '<label class="notas-ver"><input type="checkbox" data-a="glosario"' +
@@ -359,7 +359,7 @@
             var aqui = paginaActual(), vs = vivas();
             var n = vs.filter(function (x) { return x.pagina === aqui; }).length;
             boton.hidden = !vs.length;                // (sin ninguna nota, el botón no estorba: se empieza seleccionando)
-            boton.innerHTML = '📝 <span class="lector-texto">' + esc(t('Mis notas')) + '</span>' + (n ? ' <span class="notas-cuantas">' + n + '</span>' : '');
+            boton.innerHTML = window.libroIcono('notas') + '<span class="lector-texto">' + esc(t('Mis notas')) + '</span>' + (n ? ' <span class="notas-cuantas">' + n + '</span>' : '');
             boton.title = n ? tn(n, '{n} nota en este capítulo', '{n} notas en este capítulo') : t('Tus notas del códice');
         }
         if (dialogo && dialogo.open) { pintarDialogo(); }

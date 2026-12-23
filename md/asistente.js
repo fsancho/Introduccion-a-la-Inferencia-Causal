@@ -6,7 +6,7 @@
    secciones, las funciones de las librerías y los enunciados de ejercicios y proyectos, SIN las pistas de
    solución) y muestra lo que mejor responde a la pregunta, con enlaces.
 
-   · Botón fijo «Pregunta al libro» (abajo a la derecha: a la izquierda está el «☰ Índice» de movil.js) o
+   · Botón fijo «Pregunta al libro» (abajo a la derecha: a la izquierda está el «Índice» de movil.js) o
      Ctrl/⌘ + K; Esc cierra. Si aparece el aviso de paquete nuevo de ejecutable.js, el botón sube por encima.
    · El índice (~3 MB) se descarga solo la primera vez que se abre.
    · Búsqueda léxica BM25 (sin modelo): títulos, alias y nombres de función pesan más; lo de la página
@@ -19,7 +19,7 @@
      con lo que lo rodea, su forma original y el orden de lectura (el de su CURSO, si llegó desde la página de uno:
      cuál es, y qué capítulos no lleva) (explicarSeleccion), y deja seguir con «Más
      sencillo», «Con un ejemplo» y «¿Qué necesito saber antes?».
-   · Con modelo («✍ Redactar una respuesta», fase 2), de los conceptos que NOMBRA la pregunta se mandan, delante de los
+   · Con modelo («Redactar una respuesta», fase 2), de los conceptos que NOMBRA la pregunta se mandan, delante de los
      demás fragmentos, su ficha, la sección donde se explica y sus requisitos según el MAPA DE CONCEPTOS, con el porqué
      de cada relación (fase 6: fragmentosConMapa).
    · El núcleo (LibroAsistente.crearBuscador) no toca la página: se puede probar con Node.
@@ -362,9 +362,10 @@
         priv.className = 'asis-nota asis-privacidad';
         zona.appendChild(priv);
         hayModelo().catch(function () { return false; }).then(function (si) {
-            priv.textContent = !si ? t('🔒 La búsqueda se hace en tu navegador: lo que escribes no sale de él, y el asistente no guarda nada.')
-                : destinoModelo ? t('🔒 La búsqueda se hace en tu navegador. «✍ Redactar» y «Explícame esto» mandan tu pregunta y los fragmentos del libro, a través de tu servidor del códice, al modelo que has configurado ({destino}); lo que haga con ellos depende de ese servicio. El asistente no guarda las conversaciones.', {destino: destinoModelo})
-                : t('🔒 La búsqueda se hace en tu navegador. «✍ Redactar» y «Explícame esto» mandan tu pregunta y los fragmentos del libro, a través de tu servidor del códice, al modelo que has configurado; lo que haga con ellos depende de ese servicio. El asistente no guarda las conversaciones.');
+            var texto = !si ? t('La búsqueda se hace en tu navegador: lo que escribes no sale de él, y el asistente no guarda nada.')
+                : destinoModelo ? t('La búsqueda se hace en tu navegador. «Redactar» y «Explícame esto» mandan tu pregunta y los fragmentos del libro, a través de tu servidor del códice, al modelo que has configurado ({destino}); lo que haga con ellos depende de ese servicio. El asistente no guarda las conversaciones.', {destino: destinoModelo})
+                : t('La búsqueda se hace en tu navegador. «Redactar» y «Explícame esto» mandan tu pregunta y los fragmentos del libro, a través de tu servidor del códice, al modelo que has configurado; lo que haga con ellos depende de ese servicio. El asistente no guarda las conversaciones.');
+            window.libroIcono.poner(priv, 'candado', texto);
         });
     }
 
@@ -374,7 +375,7 @@
     // El enlace al curso que monta el mapa (Mapa/curso.html) con un itinerario hasta el concepto
     function itinerarioDe(d) {
         if (!d.id || !d.it || d.it[0] < 2) return '';
-        return a('Mapa/curso.html#o=' + encodeURIComponent(d.id), 'asis-itin', t('🧭 Itinerario para llegar aquí'),
+        return a('Mapa/curso.html#o=' + encodeURIComponent(d.id), 'asis-itin', window.libroIcono('brujula') + t('Itinerario para llegar aquí'),
                  t('Un curso montado con lo que hace falta para «{concepto}»', {concepto: d.ti})) +
                ' <span class="asis-ruta">' + tn(d.it[1], '{conceptos} conceptos de {n} capítulo', '{conceptos} conceptos de {n} capítulos',
                                                {conceptos: d.it[0]}) + '</span>';
@@ -430,7 +431,7 @@
                 '</div>';
         }));
         html += grupo(t('Itinerarios'), por.i.map(function (d) {
-            return '<div class="asis-res">' + a(d.u, 'asis-tit', '🧭 ' + esc(d.ti)) +
+            return '<div class="asis-res">' + a(d.u, 'asis-tit', window.libroIcono('brujula') + esc(d.ti)) +
                 '<div class="asis-ruta">' + esc(d.ru) + ' · ' +
                 tn(d.it[1], '{conceptos} conceptos de {n} capítulos', '{conceptos} conceptos de {n} capítulos', {conceptos: d.it[0]}) + '</div>' +
                 '<div class="asis-txt">' + resaltar(d.tx, q) + '</div></div>';
@@ -881,7 +882,7 @@
         });
     }
 
-    // ------------------------------------------------------------ «📋 Copiar para un chat»
+    // ------------------------------------------------------------ «Copiar para un chat»
     // Para cualquier lector (con modelo, sin él y sin servidor): la misma petición que el servidor manda al modelo
     // —las instrucciones de md/asistente_instrucciones.js, que son las suyas, y el mismo mensaje— en UN texto que se
     // pega en el chat que use. Los fragmentos llevan su enlace a la web del códice (libro.toml, [web] url), para que
@@ -969,7 +970,7 @@
     function paraChat(I, clave, mensaje) {
         return rellenar(I[clave]) + '\n\n' + rellenar(I.chat) + '\n\n----------\n\n' + mensaje;
     }
-    // Para otros scripts (md/ejercicios.js): el botón «📋 Copiar para un chat» de una petición con las instrucciones
+    // Para otros scripts (md/ejercicios.js): el botón «Copiar para un chat» de una petición con las instrucciones
     // `clave` y el mensaje que devuelve `obtener` (o su promesa)
     nucleo.botonCopiarParaChat = function (clave, obtener) {
         return botonCopiar(function () {
@@ -1001,7 +1002,7 @@
         caja.className = 'asis-copiar';
         caja.innerHTML = '<button type="button" title="' +
             esc(t('Copia la pregunta, con los fragmentos del libro, para pegarla en el chat de un modelo de lenguaje')) + '">' +
-            t('📋 Copiar para un chat') + '</button>';
+            window.libroIcono('copiar') + t('Copiar para un chat') + '</button>';
         caja.querySelector('button').addEventListener('click', function () {
             var aviso = caja.parentNode.querySelector('.asis-copiado') || document.createElement('div');
             aviso.className = 'asis-copiado asis-ruta';
@@ -1012,7 +1013,7 @@
                           t('Ver lo que se copia ({n} caracteres)', {n: texto.length.toLocaleString(I18N ? I18N.codigo : 'es')}) + '</summary>' +
                           '<textarea readonly rows="8">' + esc(texto) + '</textarea></details>';
                 return copiarTexto(texto).then(function () {
-                    aviso.innerHTML = t('✔ Copiada. Pégala en el chat que uses (ChatGPT, Claude, Gemini, Copilot, el de tu universidad…). Si sigues preguntando allí, seguirá las mismas reglas. Puede equivocarse: comprueba las citas [n] en sus enlaces.') + ver;
+                    aviso.innerHTML = t('✓ Copiada. Pégala en el chat que uses (ChatGPT, Claude, Gemini, Copilot, el de tu universidad…). Si sigues preguntando allí, seguirá las mismas reglas. Puede equivocarse: comprueba las citas [n] en sus enlaces.') + ver;
                 }, function () {
                     aviso.innerHTML = t('El navegador no ha dejado copiarla: selecciónala aquí y cópiala con Ctrl+C.') + ver;
                     var d = aviso.querySelector('details'); d.open = true; d.querySelector('textarea').select();
@@ -1080,8 +1081,8 @@
         var p = document.createElement('p'), cap = capituloActual(), L = window.LIBRO || {};
         p.className = 'asis-nota asis-llevar';
         p.innerHTML = t('¿Prefieres estudiar con tu propio chat (ChatGPT, Claude, Gemini, NotebookLM…)? Llévate el texto, con el enlace de cada sección y unas instrucciones, y súbelo una vez a una conversación o a un proyecto:') + ' ' +
-            (cap ? '<button type="button" data-todo="0">' + t('📥 Este capítulo') + '</button> ' : '') +
-            '<button type="button" data-todo="1">' + t('📥 El libro entero') + '</button>';
+            (cap ? '<button type="button" data-todo="0">' + window.libroIcono('bajar') + t('Este capítulo') + '</button> ' : '') +
+            '<button type="button" data-todo="1">' + window.libroIcono('bajar') + t('El libro entero') + '</button>';
         p.querySelectorAll('button').forEach(function (bt) {
             bt.addEventListener('click', function () {
                 var todo = bt.dataset.todo === '1';
@@ -1095,8 +1096,8 @@
                     //  muchos chats: mejor un proyecto, NotebookLM o los capítulos por separado)
                     var cifra = texto.length.toLocaleString(I18N ? I18N.codigo : 'es');
                     aviso.textContent = ' ' + (texto.length > 300000
-                        ? t('✔ Descargado ({n} caracteres). Es mucho texto para una conversación normal: súbelo a un proyecto (ChatGPT, Claude) o a NotebookLM, o llévate los capítulos por separado. Citará cada sección con su enlace; puede equivocarse: compruébalo en el libro.', {n: cifra})
-                        : t('✔ Descargado ({n} caracteres). Súbelo a tu chat y pregúntale: citará cada sección con su enlace. Puede equivocarse: compruébalo en el libro.', {n: cifra}));
+                        ? t('✓ Descargado ({n} caracteres). Es mucho texto para una conversación normal: súbelo a un proyecto (ChatGPT, Claude) o a NotebookLM, o llévate los capítulos por separado. Citará cada sección con su enlace; puede equivocarse: compruébalo en el libro.', {n: cifra})
+                        : t('✓ Descargado ({n} caracteres). Súbelo a tu chat y pregúntale: citará cada sección con su enlace. Puede equivocarse: compruébalo en el libro.', {n: cifra}));
                 }).catch(function (e) { aviso.textContent = ' ' + t('No se ha podido preparar: {error}', {error: e.message}); });
             });
         });
@@ -1143,7 +1144,7 @@
                         '</span>');
                     return;
                 }
-                acciones.innerHTML = '<button type="button" class="asis-pedir">✍ ' + (c && !texto ? t('Explícamelo') : t('Redactar una respuesta')) + '</button> ' +
+                acciones.innerHTML = '<button type="button" class="asis-pedir">' + window.libroIcono('pluma') + (c && !texto ? t('Explícamelo') : t('Redactar una respuesta')) + '</button> ' +
                     '<span class="asis-ruta">' + t('con tu modelo de lenguaje ({enlace})', {enlace: enlaceModelo(t('cambiarlo'))}) + '</span> ';
                 acciones.appendChild(botonCopiar(paraCopiar));
                 var salida = document.createElement('div');
@@ -1188,16 +1189,17 @@
     // Al seleccionar un trozo del texto (de 4 a 600 caracteres) aparecen, junto a él, «Pregunta sobre esto» y
     // «Explícame esto»: con modelo de lenguaje, pide la explicación sin más; sin él, la prepara para copiarla a un chat.
     // Otros scripts añaden sus botones al mismo globo (no dos globos encima del texto):
-    //     (window.libroAccionesSeleccion ||= []).push({que: 'nota', icono: '📝', texto: '…', max: 20000,
+    //     (window.libroAccionesSeleccion ||= []).push({que: 'nota', icono: 'notas', texto: '…', max: 20000,
     //                                                  alPulsar: function (elegido) { … }})   // elegido: {rango, nodo, texto}
+    // (icono: uno de md/iconos.js)
     function preguntarSobreSeleccion(abrir) {
         var flotante = document.createElement('div');
         flotante.className = 'asis-flotantes';
         flotante.hidden = true;
         flotante.innerHTML = '<button type="button" class="asis-flotante" data-que="preguntar">' +
-            '<span aria-hidden="true">?</span> ' + t('Pregunta sobre esto') + '</button>' +
+            window.libroIcono('pregunta') + t('Pregunta sobre esto') + '</button>' +
             '<button type="button" class="asis-flotante" data-que="explicar">' +
-            '<span aria-hidden="true">✍</span> ' + t('Explícame esto') + '</button>';
+            window.libroIcono('pluma') + t('Explícame esto') + '</button>';
         document.body.appendChild(flotante);
         var elegido = null, espera = null;
         var acciones = function () { return window.libroAccionesSeleccion || []; };
@@ -1207,7 +1209,7 @@
                 if (!b) {
                     b = document.createElement('button');
                     b.type = 'button'; b.className = 'asis-flotante'; b.setAttribute('data-que', a.que);
-                    b.innerHTML = '<span aria-hidden="true">' + esc(a.icono || '') + '</span> ' + esc(a.texto);
+                    b.innerHTML = (a.icono ? window.libroIcono(a.icono) : '') + esc(a.texto);
                     flotante.appendChild(b);
                 }
                 b.hidden = largo > (a.max || 600);
@@ -1274,7 +1276,7 @@
         boton.type = 'button';
         boton.className = 'asis-boton';
         boton.title = t('Pregunta al libro (Ctrl+K)');
-        boton.innerHTML = '<span aria-hidden="true">?</span> ' + t('Pregunta al libro');
+        boton.innerHTML = window.libroIcono('pregunta') + t('Pregunta al libro');
         document.body.appendChild(boton);
 
         panel = document.createElement('div');

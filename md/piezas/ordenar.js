@@ -1,12 +1,12 @@
 /* =====================================================================
    La pieza «ordenar» (md/piezas.js; PLAN.md §10.9): un algoritmo de ORDENACIÓN, PASO A PASO. Los datos son barras; en
    cada paso se ven las que se comparan y las que se mueven, lo que ya está en su sitio y, en una frase, lo que hace el
-   algoritmo, con la cuenta de comparaciones y de intercambios. Se avanza con el reproductor (⏮ ◀ ▶ «▶ Animar»).
+   algoritmo, con la cuenta de comparaciones y de intercambios. Se avanza con el reproductor (⏮ ◀ ▶ «Animar»).
 
        :::pieza ordenar datos="5 2 8 1 9 3 7" algoritmo=burbuja
        :::pieza ordenar n=12 algoritmo=rapida
 
-   - datos="…": los números, separados por espacios; o n=…: los números del 1 al n, desordenados (con «🔀 Otros
+   - datos="…": los números, separados por espacios; o n=…: los números del 1 al n, desordenados (con «Otros
      datos», otros). Si no hay ni uno ni otro, n=10. Hasta 60 números.
    - algoritmo=burbuja, insercion, seleccion, mezcla o rapida (en inglés, algorithm=bubble, insertion, selection,
      merge, quick). La rápida toma como pivote el último de cada tramo; la mezcla, de arriba abajo.
@@ -55,7 +55,7 @@
         if (!dDatos) {
             var otros = document.createElement('button');
             otros.type = 'button'; otros.className = 'pieza-boton';
-            otros.textContent = t('🔀 Otros datos');
+            window.libroIcono.poner(otros, 'mezclar', t('Otros datos'));
             otros.addEventListener('click', function () { datos = barajar(); calcular(); });
             div.lastChild.append(otros);
         }

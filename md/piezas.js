@@ -344,22 +344,22 @@
         return l;
     }
 
-    // Un REPRODUCTOR de pasos (para las piezas que cuentan un algoritmo paso a paso): ⏮ ◀ ▶ y «▶ Animar», con «Paso k de
+    // Un REPRODUCTOR de pasos (para las piezas que cuentan un algoritmo paso a paso): ⏮ ◀ ▶ y «Animar», con «Paso k de
     // n». mostrar(k) dibuja el paso k (de 0 a n - 1). Devuelve {total(n) (otra cuenta de pasos; vuelve al primero),
     // ir(k), paso() (el de ahora), parar()}. Con el foco en sus botones, las flechas también avanzan y retroceden.
     function pasos(div, mostrar, opciones) {
         opciones = opciones || {};
         var pie = document.createElement('div');
         pie.className = 'pieza-controles pieza-pasos';
-        var boton = function (texto, titulo) {
+        var boton = function (icono, titulo, texto) {
             var b = document.createElement('button');
-            b.type = 'button'; b.className = 'pieza-boton'; b.textContent = texto;
+            b.type = 'button'; b.className = 'pieza-boton'; window.libroIcono.poner(b, icono, texto);
             if (titulo) { b.title = titulo; b.setAttribute('aria-label', titulo); }
             pie.append(b);
             return b;
         };
-        var bInicio = boton('⏮', t('Al principio')), bAtras = boton('◀', t('Paso anterior')),
-            bAdelante = boton('▶', t('Paso siguiente')), bAnimar = boton(t('▶ Animar'));
+        var bInicio = boton('inicio', t('Al principio')), bAtras = boton('atras', t('Paso anterior')),
+            bAdelante = boton('ejecutar', t('Paso siguiente')), bAnimar = boton('ejecutar', '', t('Animar'));
         var cuenta = document.createElement('span');
         cuenta.className = 'pieza-pasos-cuenta';
         pie.append(cuenta);
@@ -372,14 +372,14 @@
             cuenta.textContent = t('Paso {k} de {n}', {k: k + 1, n: n});
             mostrar(k);
         }
-        function parar() { if (reloj) { clearInterval(reloj); reloj = null; } bAnimar.textContent = t('▶ Animar'); }
+        function parar() { if (reloj) { clearInterval(reloj); reloj = null; } window.libroIcono.poner(bAnimar, 'ejecutar', t('Animar')); }
         bInicio.addEventListener('click', function () { parar(); ir(0); });
         bAtras.addEventListener('click', function () { parar(); ir(k - 1); });
         bAdelante.addEventListener('click', function () { parar(); ir(k + 1); });
         bAnimar.addEventListener('click', function () {
             if (reloj) { parar(); return; }
             if (k >= n - 1) { ir(0); }
-            bAnimar.textContent = t('⏸ Parar');
+            window.libroIcono.poner(bAnimar, 'pausa', t('Parar'));
             reloj = setInterval(function () {
                 if (!div.isConnected || k >= n - 1) { parar(); return; }
                 ir(k + 1);
@@ -514,7 +514,7 @@
         var duracion = pd && pd.numero > 0 ? pd.numero : 5, bucle = !(pb && /^(no|false|0)$/i.test(pb.texto));
         var r = p[nombre].rango, boton = document.createElement('button'), andando = false, pos = 0, antes = 0;
         boton.type = 'button'; boton.className = 'pieza-boton pieza-animar';
-        var rotulo = function () { boton.textContent = andando ? '⏸' : '▶'; boton.title = andando ? t('Parar') : t('Animar'); };
+        var rotulo = function () { boton.classList.toggle('andando', andando); window.libroIcono.poner(boton, andando ? 'pausa' : 'ejecutar'); boton.title = andando ? t('Parar') : t('Animar'); };
         rotulo();
         etiqueta.insertBefore(boton, etiqueta.firstChild);
         function paso(ahora) {

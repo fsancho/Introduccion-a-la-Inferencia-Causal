@@ -1,5 +1,5 @@
 /* =====================================================================
-   citar.js — CÓMO CITAR el códice (PLAN.md §10.10): «❝ Citar» en el pie de las páginas abre la cita del códice y, en
+   citar.js — CÓMO CITAR el códice (PLAN.md §10.10): «Citar» en el pie de las páginas abre la cita del códice y, en
    un capítulo, la del capítulo, en texto y en BibTeX, para copiarlas.
 
    Los datos, de window.LIBRO (md/tema.js, que escribe «Aplicar la configuración del códice» desde libro.toml): el
@@ -140,7 +140,7 @@
         var a = document.createElement('a');
         a.href = '#';
         a.className = 'pie-citar';
-        a.textContent = t('❝ Cómo citar');
+        window.libroIcono.poner(a, 'citar', t('Cómo citar'));
         a.addEventListener('click', function (e) { e.preventDefault(); abrir(); });
         pie.append(' · ', a);
     }

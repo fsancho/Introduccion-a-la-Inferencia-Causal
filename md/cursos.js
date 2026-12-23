@@ -127,7 +127,7 @@
     }
 
     /** Bajo el título del capítulo, sus PRESENTACIONES (las que apunta el manifiesto: herramientas/cursos/actualizar_cursos.jl;
-        PLAN.md §10.8): «▶ Ver la presentación», o una por título si tiene varias. */
+        PLAN.md §10.8): «Ver la presentación», o una por título si tiene varias. */
     function presentacionesDe(u, titulo) {
         var lista = u.presentaciones || [];
         if (!lista.length || document.querySelector('.cap-presentaciones')) { return; }
@@ -136,7 +136,7 @@
         lista.forEach(function (p) {
             var a = document.createElement('a');
             a.href = RAIZ + p.pagina;
-            a.textContent = lista.length === 1 ? t('▶ Ver la presentación') : '▶ ' + p.titulo;
+            window.libroIcono.poner(a, 'ejecutar', lista.length === 1 ? t('Ver la presentación') : p.titulo);
             a.title = t('Presentación: {titulo}', {titulo: p.titulo});
             div.append(a);
         });
@@ -301,7 +301,7 @@
     }
 
     /** En la PORTADA y en la página de un CURSO: en la tarjeta de cada capítulo que tiene presentaciones (el manifiesto,
-        libro.js; PLAN.md §10.8), «▶ Presentación» (o una por título, si tiene varias), que lleva a ella. La tarjeta es un
+        libro.js; PLAN.md §10.8), «Presentación» (o una por título, si tiene varias), que lleva a ella. La tarjeta es un
         enlace al capítulo: la píldora va dentro y, al pulsarla, lleva a la presentación en vez de al capítulo. */
     function presentacionesEnTarjetas(L) {
         if (!L || !L.unidades) { return; }
@@ -324,7 +324,7 @@
                 b.className = 'tarjeta-pres-boton';
                 b.setAttribute('role', 'link');
                 b.tabIndex = 0;
-                b.textContent = lista.length === 1 ? t('▶ Presentación') : '▶ ' + p.titulo;
+                window.libroIcono.poner(b, 'ejecutar', lista.length === 1 ? t('Presentación') : p.titulo);
                 b.title = t('Presentación: {titulo}', {titulo: p.titulo});
                 var ir = function (e) { e.preventDefault(); e.stopPropagation(); location.href = RAIZ + p.pagina; };
                 b.addEventListener('click', ir);
@@ -339,7 +339,7 @@
     function dibujarRegistro(div, R) {
         if (!R || !R.cursos.length) { div.textContent = t('Todavía no hay cursos registrados.'); return; }
         div.innerHTML = R.cursos.map(function (c) {
-            return '<a class="tarjeta curso" href="' + esc(RAIZ + c.pagina) + '"><span class="num">🎓</span>' +
+            return '<a class="tarjeta curso" href="' + esc(RAIZ + c.pagina) + '"><span class="num">' + window.libroIcono('curso', true) + '</span>' +
                    '<span class="tit">' + esc(c.titulo) + ' <span class="corto">' + esc(c.corto) + '</span></span>' +
                    '<span class="desc">' + esc(c.titulacion) + ' · ' + esc(c.institucion) + '</span>' +
                    '<span class="rel">' + esc(c.periodo) + ' · ' + esc(c.estado) + ' · ' + tn(c.unidades, '{n} capítulo del libro', '{n} capítulos del libro') + '</span></a>';
@@ -405,7 +405,7 @@
             '<div class="apendices">' + lista.map(function (it) {
                 var proyecto = it.grupo === 'proyectos';
                 return '<a class="apendice" href="' + esc(RAIZ + 'Mapa/curso.html#' + it.enlace) + '">' +
-                       '<span class="ico">' + (proyecto ? '🛠' : '🧭') + '</span><span class="tit">' + esc(sinFormulas(it.titulo)) + '</span>' +
+                       '<span class="ico">' + window.libroIcono(proyecto ? 'proyecto' : 'brujula', true) + '</span><span class="tit">' + esc(sinFormulas(it.titulo)) + '</span>' +
                        '<span class="rel">' + (proyecto ? t('antes del proyecto') : t('itinerario')) + '</span>' +
                        '<span class="desc">' + esc(it.descripcion || '') + '</span></a>';
             }).join('') + '</div>';

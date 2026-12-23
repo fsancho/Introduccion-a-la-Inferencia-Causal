@@ -68,7 +68,7 @@
     let viendoItinerario = false;        // «Ver como grafo»: solo los conceptos del itinerario, en capas
     let explorados = new Set();
     let raiz = null;                     // el concepto desde el que empezó la exploración
-    let pasosAtras = 0;                  // enfoques apilados en el historial del navegador («↶ Anterior»)
+    let pasosAtras = 0;                  // enfoques apilados en el historial del navegador («Anterior»)
     let vista = 'unidades';
 
     // ------------------------------------------------------------------ carga
@@ -878,7 +878,7 @@
     }
 
     // ------------------------------------------------------------------ el itinerario como grafo
-    // «🕸 Ver como grafo» (panel de itinerario): solo los conceptos del itinerario, en capas según sus
+    // «Ver como grafo» (panel de itinerario): solo los conceptos del itinerario, en capas según sus
     // dependencias (la misma disposición que la exploración), con su número de orden de estudio y su
     // clase en el curso: completos (llenos, borde marcado), en resumen (claros, borde discontinuo) y
     // objetivos (con halo). Se redibuja solo si cambia el itinerario o la marca de un concepto.
@@ -926,7 +926,7 @@
 
     // ------------------------------------------------------------------ volver al mapa completo
     // Una barra sobre el lienzo mientras se enfoca o se explora: «← Mapa completo» (o Esc) y, en el
-    // enfoque, «↶ Anterior» (o «atrás» del navegador: cada enfoque es una entrada del historial).
+    // enfoque, «Anterior» (o «atrás» del navegador: cada enfoque es una entrada del historial).
     function actualizarBarra() {
         const barra = $('barra-vuelta');
         if (!barra) return;
@@ -961,7 +961,7 @@
                 return;
             }
         }
-        if (p.get('it')) {                                  // un itinerario compartido (botón «🔗 Copiar enlace»)
+        if (p.get('it')) {                                  // un itinerario compartido (botón «Copiar enlace»)
             cargarItinerario({ enlace: p.get('it') });
             return;
         }
@@ -1002,7 +1002,7 @@
         mostrarDetalle(id);
         const hash = '#c=' + encodeURIComponent(id);
         if (!desdeHistorial && location.hash !== hash) {
-            // Cada enfoque nuevo es una entrada del historial: «atrás» (o «↶ Anterior») vuelve al anterior
+            // Cada enfoque nuevo es una entrada del historial: «atrás» (o «Anterior») vuelve al anterior
             if (enfocarActivo() && anterior && enfocado) { history.pushState(null, '', hash); pasosAtras++; }
             else history.replaceState(null, '', hash);
         }
@@ -1090,7 +1090,7 @@
         const reqs = requisitosDe(id);
         let listas = seccionPlegable('necesita', t('Necesita'), reqs.length, reqs.length ? '<ul>' + reqs.map(r => '<li>' + enlaceConcepto(r.id) +
             (r.fuerza === 'recomendable' ? ' <span class="rol">' + t('(recomendable)') + '</span>' : '') +
-            (esAdelante(r.id, id) ? ' <span class="adelante">' + t('⏭ unidad posterior') + '</span>' : '') +
+            (esAdelante(r.id, id) ? ' <span class="adelante">' + t('unidad posterior') + '</span>' : '') +
             (r.por_que ? '<span class="porque">' + formatear(r.por_que) + '</span>' : '') + '</li>').join('') + '</ul>'
             : '<p class="rol">' + t('Ningún requisito dentro del mapa.') + '</p>');
         const deps = dependientes[id];
@@ -1109,7 +1109,7 @@
         // Las acciones, en una barra fija abajo (separadas de la información)
         h += '<div class="barra-acciones"><button class="boton-accion principal" id="boton-itinerario">' +
             (enRuta ? t('− Quitar del itinerario') : t('＋ Añadir al itinerario')) + '</button>' +
-            '<button class="boton-accion" id="boton-enlace" title="' + t('Copiar un enlace a este concepto') + '">' + t('🔗 Copiar enlace') + '</button>' +
+            '<button class="boton-accion" id="boton-enlace" title="' + t('Copiar un enlace a este concepto') + '">' + libroIcono('enlace') + t('Copiar enlace') + '</button>' +
             (explorando ? '' : '<button class="boton-accion" id="boton-explorar" title="' + t('Pasar al modo «Explorar paso a paso» empezando por este concepto') + '">' + t('Explorar desde aquí') + '</button>') +
             '</div>';
         $('detalle').innerHTML = h;
@@ -1368,7 +1368,7 @@
         const ord = xs => [...(xs || [])].sort();
         return Itinerario.enlace(ord(objs), { recomendables: op.recomendables, completos: ord(op.completos), resumidos: ord(op.resumidos) });
     };
-    // MIS ITINERARIOS: los que guarda el lector («💾 Guardar» en la pestaña Itinerario). Viven SOLO en su navegador
+    // MIS ITINERARIOS: los que guarda el lector («Guardar» en la pestaña Itinerario). Viven SOLO en su navegador
     // (localStorage: la web es estática); se cargan, se renombran y se borran desde la pestaña Catálogo.
     function misItinerarios() {
         try { return JSON.parse(localStorage.getItem('mapa-mis-itinerarios') || '[]'); } catch (e) { return []; }
@@ -1390,7 +1390,7 @@
         mios.unshift({ titulo: titulo.trim() || propuesto, enlace, fecha: new Date().toISOString().slice(0, 10) });
         if (!guardarMisItinerarios(mios)) { alert(t('No se ha podido guardar: este navegador no permite guardar datos de la página.')); return; }
         dibujarPropuestos();
-        if ($('guardar-itinerario')) $('guardar-itinerario').textContent = t('💾 Guardado');
+        if ($('guardar-itinerario')) libroIcono.poner($('guardar-itinerario'), 'guardar', t('Guardado'));
     }
 
     function dibujarPropuestos() {
@@ -1405,14 +1405,14 @@
         // Mis itinerarios (si hay)
         if (mios.length) {
             h += '<h3 class="apartado-catalogo">' + t('Mis itinerarios') + ' <span class="cuenta-seccion">' + mios.length + '</span></h3>' +
-                 '<p class="rol">' + t('Guardados en este navegador (no se comparten ni se suben a ningún sitio: para compartir uno, cárgalo y usa «🔗 Copiar enlace»).') + '</p><ul>' +
+                 '<p class="rol">' + t('Guardados en este navegador (no se comparten ni se suben a ningún sitio: para compartir uno, cárgalo y usa «Copiar enlace»).') + '</p><ul>' +
                  mios.map((m, k) => {
                      const activo = esActual(m.enlace);
                      return '<li class="' + (activo ? 'activo' : '') + '"><a class="propuesto" data-mio="' + k + '" title="' + t('Cargarlo como itinerario actual') + '">' +
                          escapar(m.titulo) + '</a>' + (activo ? ' <span class="rol">' + t('(cargado)') + '</span>' : '') +
                          '<span class="porque">' + tex(Itinerario.leerEnlace(m.enlace).objetivos.filter(id => porId[id]).map(id => porId[id].nombre).join(' · ')) +
                          (m.fecha ? ' · ' + t('guardado el {fecha}', { fecha: escapar(m.fecha) }) : '') + '</span>' +
-                         '<span class="acciones-propuesto"><a href="curso.html#' + escapar(m.enlace) + '" target="_blank">' + t('📖 curso') + '</a> · ' +
+                         '<span class="acciones-propuesto"><a href="curso.html#' + escapar(m.enlace) + '" target="_blank">' + t('curso') + '</a> · ' +
                          '<a href="#" data-renombrar="' + k + '">' + t('renombrar') + '</a> · <a href="#" data-borrar="' + k + '">' + t('borrar') + '</a></span></li>';
                  }).join('') + '</ul>';
         }
@@ -1422,13 +1422,13 @@
             return '<li class="' + (activo ? 'activo' : '') + '"><a class="propuesto" data-k="' + k + '" title="' + t('Cargarlo como itinerario actual') + '">' +
                 escapar(it.titulo) + '</a>' + (activo ? ' <span class="rol">' + t('(cargado)') + '</span>' : '') +
                 (it.descripcion ? '<span class="porque">' + escapar(it.descripcion) + '</span>' : '') +
-                '<span class="acciones-propuesto"><a href="curso.html#' + escapar(it.enlace) + '" target="_blank">' + t('📖 curso') + '</a></span></li>';
+                '<span class="acciones-propuesto"><a href="curso.html#' + escapar(it.enlace) + '" target="_blank">' + t('curso') + '</a></span></li>';
         };
         const tematicos = [], deProyectos = [];
         lista.forEach((it, k) => (it.grupo === 'proyectos' ? deProyectos : tematicos).push(elemento(it, k)));
         if (lista.length) {
             h += (mios.length || deProyectos.length ? '<h3 class="apartado-catalogo">' + t('Del libro') + ' <span class="cuenta-seccion">' + tematicos.length + '</span></h3>' : '') +
-                '<p class="rol">' + t('Itinerarios preparados sobre el mapa. Pulsa uno para cargarlo como itinerario actual (y verlo como grafo, cambiarlo, guardarlo o compartirlo), o «📖 curso» para abrir directamente su curso.') + '</p>' +
+                '<p class="rol">' + t('Itinerarios preparados sobre el mapa. Pulsa uno para cargarlo como itinerario actual (y verlo como grafo, cambiarlo, guardarlo o compartirlo), o «curso» para abrir directamente su curso.') + '</p>' +
                 (MODO_AUTOR ? '<p class="nota-autor">' + t('Modo autor: el catálogo es <code>Mapa/itinerarios.json</code>. Para añadir uno: «＋ Añadir al catálogo» en la pestaña Itinerario, pégalo en el fichero y ejecuta <code>actualizar_mapa.py</code>. (Se desactiva abriendo el mapa con <code>?autor=0</code>.)') + '</p>' : '') +
                 '<ul>' + tematicos.join('') + '</ul>';
             if (deProyectos.length)
@@ -1491,7 +1491,7 @@
         $('cuenta-itinerario').textContent = orden.length;
         const nCompletos = orden.filter(id => clase[id] === 'completo').length;
         let h = '';
-        h += '<div class="objetivos">' + t('Objetivos: {objetivos}', { objetivos: objetivos.map(o => '<span>' + tex(porId[o].nombre) + '<a data-quitar="' + escapar(o) + '" title="' + t('Quitar') + '">✕</a></span>').join('') }) + '</div>';
+        h += '<div class="objetivos">' + t('Objetivos: {objetivos}', { objetivos: objetivos.map(o => '<span>' + tex(porId[o].nombre) + '<a data-quitar="' + escapar(o) + '" title="' + t('Quitar') + '">×</a></span>').join('') }) + '</div>';
         h += '<p class="rol">' + t('{n} conceptos de {cuantas}: {unidades}. En el curso, {c} con su sección completa y {r} en resumen (pulsa la marca de cada uno para cambiarlo).',
              { n: orden.length, cuantas: tn(unidades.length, '{n} unidad', '{n} unidades'), unidades: unidades.map(nombreUnidad).map(escapar).join(', '), c: nCompletos, r: orden.length - nCompletos }) + '</p>';
         h += '<label class="opcion opcion-itinerario" title="' + t('Por defecto el itinerario sigue solo los requisitos necesarios; con los recomendables, la cadena crece mucho') + '">' +
@@ -1512,11 +1512,11 @@
         // Las acciones, en una barra fija abajo: arriba las principales (curso y grafo); debajo, las demás
         h += '<div class="barra-acciones"><div class="fila-acciones">' +
              '<a class="boton-accion principal" id="ver-curso" target="_blank" href="curso.html#' + Itinerario.enlace(objetivos, opcionesItinerario()) +
-             '" title="' + t('Abrir el curso montado con este itinerario: las secciones de los conceptos completos, en orden de estudio, y un resumen de los demás') + '">' + t('📖 Ver como curso') + '</a>' +
-             '<button class="boton-accion principal" id="ver-grafo" title="' + t('Ver en el lienzo solo los conceptos del itinerario, en capas, con su orden de estudio y si van completos o en resumen') + '">' + t('🕸 Ver como grafo') + '</button></div>' +
+             '" title="' + t('Abrir el curso montado con este itinerario: las secciones de los conceptos completos, en orden de estudio, y un resumen de los demás') + '">' + libroIcono('libro') + t('Ver como curso') + '</a>' +
+             '<button class="boton-accion principal" id="ver-grafo" title="' + t('Ver en el lienzo solo los conceptos del itinerario, en capas, con su orden de estudio y si van completos o en resumen') + '">' + libroIcono('grafo') + t('Ver como grafo') + '</button></div>' +
              '<div class="fila-acciones secundarias">' +
-             '<button class="boton-accion" id="guardar-itinerario" title="' + t('Guardarlo en «Mis itinerarios» (pestaña Catálogo), solo en este navegador') + '">' + t('💾 Guardar') + '</button>' +
-             '<button class="boton-accion" id="enlace-itinerario" title="' + t('Copiar un enlace al mapa con este itinerario cargado, para compartirlo o guardarlo') + '">' + t('🔗 Copiar enlace') + '</button>' +
+             '<button class="boton-accion" id="guardar-itinerario" title="' + t('Guardarlo en «Mis itinerarios» (pestaña Catálogo), solo en este navegador') + '">' + libroIcono('guardar') + t('Guardar') + '</button>' +
+             '<button class="boton-accion" id="enlace-itinerario" title="' + t('Copiar un enlace al mapa con este itinerario cargado, para compartirlo o guardarlo') + '">' + libroIcono('enlace') + t('Copiar enlace') + '</button>' +
              '<button class="boton-accion" id="copiar-itinerario" title="' + t('Copiar la lista de conceptos en orden, como texto') + '">' + t('Copiar como texto') + '</button>' +
              '<button class="boton-accion" id="vaciar-itinerario">' + t('Vaciar') + '</button>' +
              (MODO_AUTOR ? '<button class="boton-accion autor" id="copiar-catalogo" title="' + t('Modo autor: copia la entrada de este itinerario para pegarla en Mapa/itinerarios.json (solo falta ponerle id, título y descripción) y después ejecutar actualizar_mapa.py') + '">' + t('＋ Añadir al catálogo') + '</button>' : '') +
@@ -1545,7 +1545,7 @@
         if ($('enlace-itinerario')) $('enlace-itinerario').onclick = () => {
             const url = location.href.split('#')[0] + '#it=' + encodeURIComponent(clavePedido(objetivos, opcionesItinerario()));
             navigator.clipboard && navigator.clipboard.writeText(url);
-            $('enlace-itinerario').textContent = t('🔗 Copiado');
+            libroIcono.poner($('enlace-itinerario'), 'enlace', t('Copiado'));
         };
         if ($('copiar-catalogo')) $('copiar-catalogo').onclick = () => {
             const entrada = { id: 'pon-un-id', titulo: t('Título del itinerario'), descripcion: t('Una o dos frases: a dónde lleva y por dónde pasa.'),

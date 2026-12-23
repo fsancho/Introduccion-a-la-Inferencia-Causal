@@ -287,8 +287,9 @@
         window.open(url, 'ponente:' + location.pathname, 'width=1200,height=760');
     }
 
-    function boton(texto, titulo, accion) {
-        var b = el('button', {type: 'button', title: titulo, 'aria-label': titulo, texto: texto});
+    function boton(texto, titulo, accion, icono) {
+        var b = el('button', {type: 'button', title: titulo, 'aria-label': titulo, texto: icono ? '' : texto});
+        if (icono) { window.libroIcono.poner(b, icono); }
         b.addEventListener('click', function (e) { e.stopPropagation(); accion(); b.blur(); });
         return b;
     }
@@ -298,13 +299,13 @@
             boton('‹', t('Diapositiva anterior (←)'), retroceder),
             contador,
             boton('›', t('Diapositiva siguiente (→)'), avanzar),
-            boton('▦', t('Vista general (O)'), function () { general(!raiz.classList.contains('general')); }),
-            boton('⛶', t('Pantalla completa (F)'), pantallaCompleta)
+            boton('', t('Vista general (O)'), function () { general(!raiz.classList.contains('general')); }, 'cuadricula'),
+            boton('', t('Pantalla completa (F)'), pantallaCompleta, 'pantalla')
         ]);
-        if (!PONENTE) { b.append(boton('🗒', t('Vista del ponente, en otra ventana (P)'), abrirPonente)); }
+        if (!PONENTE) { b.append(boton('', t('Vista del ponente, en otra ventana (P)'), abrirPonente, 'ejercicio')); }
         // (la presentación de un capítulo, junto a él: Temas/<Capítulo>/presentacion*.html, la vuelta a su página)
         if (!PONENTE && /\/Temas\/[^/]+\/presentacion[^/]*\.html$/.test(location.pathname)) {
-            b.append(boton('↩', t('Volver al capítulo'), function () { location.href = 'index.html'; }));
+            b.append(boton('', t('Volver al capítulo'), function () { location.href = 'index.html'; }, 'deshacer'));
         }
         return b;
     }
@@ -312,7 +313,7 @@
         panelNotas = el('div', {class: 'pres-notas'});
         reloj = el('span', {class: 'pres-reloj'});
         var hora = el('span', {class: 'pres-hora'});
-        var reiniciar = boton('↺', t('Reiniciar el reloj'), function () { inicioReloj = Date.now(); pintar(); });
+        var reiniciar = boton('', t('Reiniciar el reloj'), function () { inicioReloj = Date.now(); pintar(); }, 'reiniciar');
         function dos(n) { return (n < 10 ? '0' : '') + n; }
         function pintar() {
             var s = Math.floor((Date.now() - inicioReloj) / 1000);

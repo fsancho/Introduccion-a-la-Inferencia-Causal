@@ -1,7 +1,7 @@
 #=
 modelo_lector.jl — configurar el modelo de lenguaje del LECTOR desde una página (módulo ModeloLector)
 
-El asistente del lector («✍ Redactar una respuesta», «¿Por qué falla?») y los bloques que usan un modelo en directo
+El asistente del lector («Redactar una respuesta», «¿Por qué falla?») y los bloques que usan un modelo en directo
 piden al modelo de cada persona, con su llm.toml (Julia/Servidor/llm/LLM.jl). Escribir ese fichero a mano (copiar
 llm.toml.ejemplo, editar un TOML, saber dónde ponerlo) es donde se queda casi todo el que no es informático: la página
 «Configurar el modelo de lenguaje» (Julia/Servidor/paginas/modelo.html, en /configurar-modelo) lo hace por él con

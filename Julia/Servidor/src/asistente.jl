@@ -166,7 +166,7 @@ const MAX_MENSAJE_EJERCICIO = 9000
 
 Una pista para un ejercicio que no pasa sus pruebas (md/ejercicios.js). El `mensaje` lo prepara la página (el
 enunciado, el código, las pruebas que no pasa y la ayuda de las librerías): el MISMO que copia para un chat con
-«📋 Copiar para un chat». Devuelve lo mismo que `preguntar`.
+«Copiar para un chat». Devuelve lo mismo que `preguntar`.
 """
 function pista_ejercicio(mensaje)
     mensaje = recortar(mensaje, MAX_MENSAJE_EJERCICIO)

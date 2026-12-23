@@ -1,6 +1,6 @@
 /* =====================================================================
    subrayados.js — LOS SUBRAYADOS DEL LECTOR (PLAN.md §10.2). Lo carga md/tema.js en las páginas del códice, detrás de
-   md/notas.js: cada nota (10.1) subraya su trozo en el texto, y «🖍 Subrayar», en el globo de la selección, guarda una
+   md/notas.js: cada nota (10.1) subraya su trozo en el texto, y «Subrayar», en el globo de la selección, guarda una
    nota sin comentario. Al pulsar un subrayado: su comentario, cambiarlo o quitarlo.
 
    LO DELICADO: que el subrayado siga en su sitio cuando el autor cambie la página. No se guarda la posición (cambia al
@@ -218,7 +218,7 @@
         menu.setAttribute('data-nota', id);
         menu.innerHTML = (n.comentario ? '<p class="subrayado-comentario">' + esc(n.comentario).replace(/\n/g, '<br>') + '</p>' : '') +
             '<div class="subrayado-botones">' +
-            '<button type="button" data-a="comentar">📝 ' + esc(n.comentario ? t('Cambiar el comentario') : t('Añadir un comentario')) + '</button>' +
+            '<button type="button" data-a="comentar">' + window.libroIcono('notas') + esc(n.comentario ? t('Cambiar el comentario') : t('Añadir un comentario')) + '</button>' +
             '<button type="button" data-a="quitar">' + esc(t('Quitar el subrayado')) + '</button>' +
             '<button type="button" data-a="notas">' + esc(t('Mis notas')) + '</button></div>';
         menu.hidden = false;
@@ -236,9 +236,9 @@
     });
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { cerrarMenu(); } });
 
-    // «🖍 Subrayar» en el globo de la selección: una nota sin comentario, ya
+    // «Subrayar» en el globo de la selección: una nota sin comentario, ya
     (window.libroAccionesSeleccion = window.libroAccionesSeleccion || []).push({
-        que: 'subrayar', icono: '🖍', texto: t('Subrayar'), max: 20000,
+        que: 'subrayar', icono: 'subrayar', texto: t('Subrayar'), max: 20000,
         alPulsar: function (el) { N.nueva(el, false); }
     });
 

@@ -8,6 +8,11 @@
     --borde: #e3e3e3;
     --texto: #333;
     --suave: #777;
+    /* (las de md/newsmag2.css que usan los estilos de md/ que también carga el mapa) */
+    --lector-tinta: #2b2b2b; --lector-gris: #6b6b6b; --lector-linea: var(--acento-claro); --lector-letra: Georgia, 'Times New Roman', serif;
+    --lector-fondo: color-mix(in srgb, var(--acento) 5%, white); --lector-sombra: 0 3px 12px rgba(20, 30, 50, .14);
+    --lector-bien: #3f6f4b; --lector-bien-fondo: #f3f8f4; --lector-mal: #98392f; --lector-mal-fondo: #fbf4f3; --lector-vino: #7d2f2f;
+    --lector-ocre: #a9843f; --lector-ocre-fondo: #fbf8f0; --lector-velo: rgba(245, 246, 248, .78);
     --antes: #e69138;       /* lo que necesita el concepto seleccionado */
     --despues: #3d85c6;     /* lo que depende de él */
     --adelante: #cc0000;    /* requisito que se estudia en una unidad posterior */
@@ -293,7 +298,7 @@ details.grupo:not([open]) > summary.grupo-tit { margin-bottom: 0; }
 }
 .boton-accion:hover { border-color: var(--acento); background: #e9eef5; }
 .boton-accion.principal { background: var(--acento); color: #fff; border-color: var(--acento); font-weight: 600; flex: 1; text-align: center; }
-.boton-accion.principal:hover { background: #2a4f7c; }
+.boton-accion.principal:hover { background: color-mix(in srgb, var(--acento) 85%, white); }
 .fila-acciones.secundarias .boton-accion { font-size: .8em; }
 .boton-accion.autor { border-style: dashed; border-color: #d9a54a; background: #fff8ec; color: #7a4b00; }
 .nota-autor { font-size: .82em; background: #fff8ec; border: 1px dashed #d9a54a; border-radius: 4px; padding: .4em .6em; color: #5e4300; }

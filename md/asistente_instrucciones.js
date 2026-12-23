@@ -1,6 +1,6 @@
 // asistente_instrucciones.js — las INSTRUCCIONES del asistente del lector, en UN solo sitio: las usa el servidor del
 // códice cuando pide la respuesta al modelo del lector (Julia/Servidor/src/asistente.jl) y las páginas cuando el lector
-// copia la pregunta para pegarla en un chat (md/asistente.js, «📋 Copiar para un chat»).
+// copia la pregunta para pegarla en un chat (md/asistente.js, «Copiar para un chat»).
 // Lo de abajo tiene que ser JSON estricto (comillas dobles, sin comas al final): el servidor lo lee como JSON. Cada
 // texto es una lista de líneas. Huecos: {presentacion} («Eres el asistente del libro «título», descripción.», de
 // libro.toml: [libro] titulo y [asistente] descripcion) y {lectores} ([asistente] lectores).

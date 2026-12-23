@@ -17,7 +17,7 @@
    une (o los separa, si ya lo estaban); pulsar una arista la marca; Supr (o «Borrar») quita lo marcado; doble clic en
    una arista con peso, cambiarlo. En inglés: :::widget graph, con nodes, edges y editable=no.
 
-   PASO A PASO: con algoritmo=…, la pieza cuenta un algoritmo sobre el grafo, con un reproductor (⏮ ◀ ▶ «▶ Animar»):
+   PASO A PASO: con algoritmo=…, la pieza cuenta un algoritmo sobre el grafo, con un reproductor (⏮ ◀ ▶ «Animar»):
    en cada paso, lo que hace en una frase, su estructura (la cola, la pila, los pendientes) y los nodos y las aristas
    coloreados según su estado. Si el lector cambia el grafo, el algoritmo vuelve a empezar sobre el nuevo.
 

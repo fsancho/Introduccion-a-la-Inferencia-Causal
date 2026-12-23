@@ -1,6 +1,6 @@
 /* =====================================================================
    La pieza «parametrica» (md/piezas.js; PLAN.md §10.9): una CURVA PARAMÉTRICA, (x(t), y(t)), o en POLARES, r(t), que
-   el lector recorre: un deslizador lleva el punto a lo largo de la curva (lo ya recorrido, marcado) y «▶ Recorrer»
+   el lector recorre: un deslizador lleva el punto a lo largo de la curva (lo ya recorrido, marcado) y «Recorrer»
    la traza de principio a fin.
 
        :::pieza parametrica x="cos(3t)" y="sin(2t)" t=0..2pi
@@ -132,7 +132,7 @@
             });
         }
 
-        // «▶ Recorrer»: el punto va de principio a fin (unos 4 segundos)
+        // «Recorrer»: el punto va de principio a fin (unos 4 segundos)
         var entrada = null;
         Array.prototype.forEach.call(div.querySelectorAll('.pieza-control'), function (l) {
             if (l.querySelector('.pieza-nombre').textContent === 't') { entrada = l.querySelector('input'); }
@@ -142,15 +142,15 @@
             var boton = document.createElement('button'), animando = null;
             boton.type = 'button';
             boton.className = 'pieza-boton';
-            boton.textContent = t('▶ Recorrer');
+            window.libroIcono.poner(boton, 'ejecutar', t('Recorrer'));
             entrada.closest('.pieza-control').after(boton);
-            var parar = function () { animando = null; boton.textContent = t('▶ Recorrer'); };
+            var parar = function () { animando = null; window.libroIcono.poner(boton, 'ejecutar', t('Recorrer')); };
             boton.addEventListener('click', function () {
                 if (animando) { parar(); return; }
                 var inicio = performance.now(), desde = Number(entrada.value) >= T.max - pasoT ? T.min : Number(entrada.value);
                 var dur = 4000 * (T.max - desde) / (T.max - T.min), yo = {};
                 animando = yo;
-                boton.textContent = t('⏸ Parar');
+                window.libroIcono.poner(boton, 'pausa', t('Parar'));
                 (function paso(ahora) {
                     if (animando !== yo) { return; }
                     var k = Math.min(1, (ahora - inicio) / Math.max(dur, 1));
