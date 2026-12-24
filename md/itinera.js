@@ -223,7 +223,9 @@
     if (!E || !E.ruta || !webDe(E.de)) { return; }
     hoja = document.createElement('link');
     hoja.rel = 'stylesheet'; hoja.href = AQUI + 'itinera.css';
-    document.head.append(hoja);
+    // (fuera de <head>, como la barra fuera de <body>: markdeep rehace los dos al dibujar, y con una copia de la hoja su `load` no
+    // llegaba nunca: la barra se quedaba invisible si los datos llegaban después del dibujo)
+    document.documentElement.append(hoja);
     if (valen(E.datos)) { pintar(); }
     if (E.pedir || !E.datos) {
         delete E.pedir;

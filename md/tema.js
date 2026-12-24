@@ -304,7 +304,8 @@ if (PAGINA_DEL_SISTEMA && /^\/libro\//.test(location.pathname)) { CABECERA = '- 
     window.addEventListener('scroll', function () {
         var y = window.scrollY;
         if (Math.abs(y - anterior) < 8) { return; }              // ignora movimientos mínimos
-        var ocultar = y > anterior && y > 80;                    // bajando y ya lejos del principio
+        // bajando y ya lejos del principio (o llegando a una sección por su enlace: taparía el título, md/markdeep-plus.js)
+        var ocultar = (y > anterior || window.libroLlegando) && y > 80;
         document.documentElement.classList.toggle('cabecera-oculta', ocultar);
         anterior = y;
     }, {passive: true});

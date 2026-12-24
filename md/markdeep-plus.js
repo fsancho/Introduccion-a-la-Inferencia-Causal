@@ -1036,10 +1036,12 @@ function irAlAncla() {
     var ir = function () { var e = sitio(); if (e && !fin) { e.scrollIntoView(); } };
     var acabar = function () {
         fin = true;
+        window.libroLlegando = false;
         if (mira) { mira.disconnect(); }
         gestos.forEach(function (g) { window.removeEventListener(g, acabar); });
     };
     gestos.forEach(function (g) { window.addEventListener(g, acabar, {passive: true}); });
+    window.libroLlegando = true;                 // (la barra superior no reaparece mientras tanto: md/tema.js)
     ir();
     setTimeout(ir, 600);
     if (window.ResizeObserver) { mira = new ResizeObserver(ir); mira.observe(document.body); }
