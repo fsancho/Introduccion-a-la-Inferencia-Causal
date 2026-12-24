@@ -1373,4 +1373,35 @@ trasDibujar(function pestanasSincronizadas() {
 // setTimeout corre al acabar la vuelta entera). Si MathJax dibujaba antes, los retoques de esos scripts (numerar,
 // mover notas, plegar...) dejaban fórmulas sin dibujar o con las extensiones a medias (\boldsymbol en rojo).
 trasDibujar(function () { setTimeout(function () { window.libroPaginaLista = true; }, 0); });
+
+// ---------- MathJax, si falla su descarga ----------
+// Viene de internet en seis ficheros, y basta con que falle uno (un corte de un momento) para que no dibuje NADA: la
+// página se quedaba con las fórmulas en TeX, \(…\), hasta recargarla. Al primer fallo se empieza de nuevo, con la misma
+// configuración: de otro servidor, y si tampoco, del primero (por si ya ha vuelto). Solo cuando el navegador da el
+// fallo, no por tardar: dos MathJax a la vez se estropean.
+(function () {
+    var OTROS = ['https://unpkg.com/mathjax@3.2.2/es5/', 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/'];
+    var intento = 0, esperando = false;
+    window.addEventListener('error', function (e) {
+        var s = e.target;
+        if (!s || s.tagName !== 'SCRIPT' || !/\/mathjax@3[^/]*\//.test(s.src) || esperando || intento >= OTROS.length) { return; }
+        esperando = true;                              // (si fallan varios a la vez, un solo intento)
+        setTimeout(function () {
+            esperando = false;
+            document.querySelectorAll('script[src*="/mathjax@3"]').forEach(function (x) { x.remove(); });
+            window.MathJax = {
+                loader: {load: ['input/tex', 'output/chtml', '[tex]/mathtools', '[tex]/boldsymbol', '[tex]/color', '[tex]/cancel']},
+                tex: {packages: {'[+]': ['mathtools', 'boldsymbol', 'color', 'cancel']}, tags: 'ams'},
+                startup: {pageReady: function () {
+                    return new Promise(function (ok) {
+                        (function esperar() { if (window.libroPaginaLista) { ok(); } else { setTimeout(esperar, 50); } })();
+                    }).then(function () { return MathJax.startup.defaultPageReady(); });
+                }}
+            };
+            var n = document.createElement('script');
+            n.src = OTROS[intento++] + 'tex-chtml.js';
+            document.head.appendChild(n);
+        }, intento ? 3000 : 800);
+    }, true);
+})();
 })();
