@@ -1,0 +1,59 @@
+/* itinera.css — la barra de un itinerario entre códices (md/itinera.js): abajo, fija, en todas las páginas mientras se
+   sigue. Va en <html>, fuera de <body>. Lo que las demás herramientas ponen abajo sube lo que ocupa. */
+html { --alto-ruta: 0px; }
+html.con-ruta { --alto-ruta: 46px; scroll-padding-bottom: 46px; }
+html.con-ruta body { padding-bottom: var(--alto-ruta); }
+html.con-ruta .asis-boton, html.con-ruta .asis-panel, html.con-ruta .lector-barra.suelta { bottom: calc(16px + var(--alto-ruta)); }
+html.con-ruta .asis-panel { max-height: min(78vh, 720px, calc(100vh - 90px)); }
+html.con-ruta .indice-boton { bottom: calc(12px + var(--alto-ruta)); }
+html.con-ruta .indice-panel { bottom: var(--alto-ruta); }
+html.con-ruta .ej-aviso { bottom: calc(1em + var(--alto-ruta)); }
+
+.ruta-barra { position: fixed; left: 0; right: 0; bottom: 0; height: 46px; z-index: 1450; box-sizing: border-box; display: flex; align-items: center;
+    gap: 18px; padding: 0 14px; background: #fff; border-top: 2px solid var(--acento, #1d3a5f); box-shadow: 0 -3px 12px rgba(20, 30, 50, .08);
+    font: 15px/1.25 var(--lector-letra, Georgia, serif); color: var(--lector-tinta, #2b2b2b); text-align: left; }
+.ruta-barra.abierta { z-index: 1650; }
+.ruta-barra *, .ruta-barra { box-sizing: border-box; }
+.ruta-barra a { color: var(--acento, #1d3a5f); text-decoration: none; }
+.ruta-barra a:hover { text-decoration: underline; }
+.ruta-barra button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+.ruta-barra :focus-visible { outline: 2px solid var(--acento, #1d3a5f); outline-offset: 2px; }
+.ruta-casa { flex: none; padding-right: 18px; border-right: 1px solid var(--lector-linea, #c5cedb); }
+.ruta-vuelta { flex: 0 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ruta-barra .ruta-donde { flex: 1 1 0; min-width: 0; height: 34px; display: flex; align-items: center; justify-content: center; gap: .7em; border-radius: 3px; }
+.ruta-barra .ruta-donde:hover { background: var(--lector-fondo, #f4f6f8); }
+.ruta-donde b { font-weight: normal; white-space: nowrap; color: var(--lector-gris, #6b6b6b); }
+.ruta-donde span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ruta-donde::after { content: ''; flex: none; width: 7px; height: 7px; border: solid var(--lector-gris, #6b6b6b); border-width: 1.5px 0 0 1.5px; transform: translateY(2px) rotate(45deg); }
+.ruta-donde[aria-expanded="true"]::after { transform: translateY(-2px) rotate(225deg); }
+.ruta-pasos { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 14px; }
+.ruta-pasos .ruta-ant { padding: .4em .5em; }
+.ruta-pasos .ruta-sig { display: flex; gap: .4em; min-width: 0; max-width: 21em; white-space: nowrap; padding: .4em .8em; border: 1px solid var(--acento, #1d3a5f); border-radius: 3px; }
+.ruta-pasos .ruta-sig:hover { background: var(--lector-fondo, #f4f6f8); text-decoration: none; }
+.ruta-sig span { overflow: hidden; text-overflow: ellipsis; }
+.ruta-barra .ruta-cerrar { font-size: 22px; line-height: 1; color: var(--lector-gris, #6b6b6b); padding: .2em .3em; }
+
+.ruta-menu { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); width: min(33em, 100vw); max-height: min(70vh, 640px); overflow-y: auto;
+    background: #fff; border: 1px solid var(--lector-linea, #c5cedb); border-bottom: 0; border-radius: 3px 3px 0 0; box-shadow: 0 -6px 24px rgba(20, 30, 50, .16); padding: 0 1.2em 1em; }
+.ruta-menu[hidden] { display: none; }
+.ruta-menu .ruta-salidas { position: sticky; top: 0; z-index: 1; background: #fff; margin: 0 0 .6em; padding: .8em 0 .7em; border-bottom: 1px solid var(--lector-linea, #c5cedb); display: flex; flex-wrap: wrap; gap: .3em 1.6em; }
+.ruta-menu .ruta-salidas a { text-decoration: underline; text-underline-offset: .15em; }
+.ruta-menu ol { list-style: none; counter-reset: ruta; margin: 0; padding: 0; }
+.ruta-menu ol > li { counter-increment: ruta; position: relative; margin: 0; padding: .35em 0 .35em 2.4em; }
+.ruta-menu ol > li::before { content: counter(ruta); position: absolute; left: 0; top: .32em; width: 1.7em; height: 1.7em; line-height: 1.6em; text-align: center; font-size: .9em;
+    border: 1px solid var(--acento, #1d3a5f); border-radius: 50%; color: var(--acento, #1d3a5f); background: #fff; }
+.ruta-menu ol > li.hecha::before { background: var(--acento, #1d3a5f); color: #fff; }
+.ruta-menu small { display: block; font-size: .87em; color: var(--lector-gris, #6b6b6b); }
+.ruta-menu li.aqui > .ruta-parada { font-weight: bold; }
+.ruta-menu ul { list-style: none; margin: .4em 0; padding: 0 0 0 .9em; border-left: 1px solid var(--lector-linea, #c5cedb); }
+.ruta-menu ul li { margin: 0; padding: .2em 0; }
+.ruta-menu ul a[aria-current] { color: var(--lector-tinta, #2b2b2b); font-style: italic; }
+.ruta-menu label { display: inline-block; padding: .2em 0; cursor: pointer; }
+@media (max-width: 860px) {
+    .ruta-barra { gap: 8px; padding: 0 6px; }
+    .ruta-casa, .ruta-vuelta { display: none; }
+    .ruta-barra .ruta-donde { justify-content: flex-start; padding: 0 .5em; }
+    .ruta-pasos { gap: 4px; flex: none; }
+    .ruta-pasos .ruta-sig span { display: none; }
+}
+@media print { .ruta-barra { display: none; } html.con-ruta body { padding-bottom: 0; } }

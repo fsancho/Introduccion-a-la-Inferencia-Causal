@@ -1138,5 +1138,14 @@
 "Mañana no te toca ninguna.": "Nothing for tomorrow.",
 "Volver": "Back",
 "Quitar el subrayado": "Remove the highlight",
-"Subrayar": "Highlight"
+"Subrayar": "Highlight",
+"Página del itinerario": "Itinerary page",
+"Parada hecha": "Stop done",
+"Itinerario: {titulo}": "Itinerary: {titulo}",
+"Parada {n} de {total}": "Stop {n} of {total}",
+"Parada {n}: {titulo}": "Stop {n}: {titulo}",
+"Anterior: {titulo}": "Previous: {titulo}",
+"Siguiente: {titulo}": "Next: {titulo}",
+"Terminar el itinerario": "Finish the itinerary",
+"Dejar el itinerario": "Leave the itinerary"
 };

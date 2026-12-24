@@ -129,8 +129,12 @@ if (!PAGINA_DEL_SISTEMA && !PRESENTACION) {
 
 // EL LIBRO: título, carpeta de las librerías, nombre del paquete, autor y licencias. NO se cambia aquí: lo escribe, desde libro.toml, la tarea
 // «Aplicar la configuración del libro» (herramientas/configuracion/aplicar.jl).
-var LIBRO = {titulo: 'Introducción a la Inferencia Causal', librerias: 'Julia/Librerias', clave: 'InferenciaCausal', idioma: 'es', autor: 'Juan Baeza Ruiz-Henestrosa', anio: '2026', licencia_textos: 'CC BY-NC-SA 4.0', licencia_textos_url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es', licencia_codigo: 'MIT', web: 'https://fsancho.github.io/Introduccion-a-la-Inferencia-Causal/', asistente: 'un códice introductorio a la inferencia causal (modelos basados en grafos, supuestos, aprendizaje de modelos causales y variables no observadas), con ejemplos en Python y en Julia', lectores: 'Sus lectores conocen la estadística básica, pero no el razonamiento causal formal.', cita_autor: 'Baeza Ruiz-Henestrosa, Juan', edicion: '2026', lenguajes: {julia: 'Julia/Librerias', python: 'Python/Librerias'}, solo_servidor: {python: ['dowhy']}};
+var LIBRO = {titulo: 'Introducción a la Inferencia Causal', librerias: 'Julia/Librerias', clave: 'InferenciaCausal', idioma: 'es', autor: 'Juan Baeza Ruiz-Henestrosa', anio: '2026', licencia_textos: 'CC BY-NC-SA 4.0', licencia_textos_url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es', licencia_codigo: 'MIT', web: 'https://fsancho.github.io/Introduccion-a-la-Inferencia-Causal/', asistente: 'un códice introductorio a la inferencia causal (modelos basados en grafos, supuestos, aprendizaje de modelos causales y variables no observadas), con ejemplos en Python y en Julia', lectores: 'Sus lectores conocen la estadística básica, pero no el razonamiento causal formal.', cita_autor: 'Baeza Ruiz-Henestrosa, Juan', edicion: '2026', bibliotecas: ['https://codicarium.eu/'], lenguajes: {julia: 'Julia/Librerias', python: 'Python/Librerias'}, solo_servidor: {python: ['dowhy']}};
 window.LIBRO = LIBRO;
+// itinera.js: la barra de un itinerario ENTRE CÓDICES, de una biblioteca, si el lector viene de uno (la dirección lo dice,
+// y se quita de ella: antes de que la lean los demás)
+document.write('<script src="' +
+    document.currentScript.src.replace(/[^/]*$/, 'itinera.js') + '"><\/script>');
 // LENGUAJES DE CÓDIGO propios de un libro (los bloques «~~~~ milenguaje» con color): un script propio (abajo) añade
 //     (window.lenguajesCodigo ||= []).push({nombre: 'milenguaje', definicion: function (hljs) { return {…}; }});
 // con la definición de highlight.js (https://highlightjs.readthedocs.io/en/latest/language-guide.html). markdeep trae
