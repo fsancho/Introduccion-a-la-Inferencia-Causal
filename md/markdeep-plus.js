@@ -1011,21 +1011,39 @@ function ejecutar() {
 if (document.readyState !== 'loading') { ejecutar(); }
 else { document.addEventListener('DOMContentLoaded', ejecutar); }
 
-// ---------- Enlaces desde otra página a un bloque numerado (pagina.html#mdp-etiqueta) ----------
-// El anclaje <a id="mdp-..."> no existe hasta que markdeep dibuja la página, así que el
-// navegador no puede saltar a él al cargarla: se hace al terminar el dibujo (y otra vez un
-// poco después, por si las fórmulas o las imágenes cambian la altura de lo anterior).
-// Vale también para cualquier otro id escrito en la página (<a id="..."></a>, como los de la
-// galería de infografías); las anclas de sección de markdeep las resuelve el propio markdeep.
+// ---------- Enlaces desde otra página a un sitio de esta (pagina.html#mdp-etiqueta, pagina.html#seccion) ----------
+// El sitio no existe hasta que markdeep dibuja la página, así que el navegador no puede saltar a él al cargarla: se hace
+// al terminar el dibujo. Y lo de antes sigue creciendo después (las fórmulas, las imágenes, las salidas): cada vez que
+// cambia la altura de la página, se vuelve a él, hasta que el lector toca algo o pasan 12 segundos. Vale para un bloque
+// numerado, para cualquier otro id escrito en la página (<a id="..."></a>) y para las secciones (markdeep salta a ellas,
+// pero solo una vez: con muchas fórmulas delante, se quedaba más de una pantalla antes).
 function irAlAncla() {
     var h = decodeURIComponent(location.hash.slice(1));
-    if (!h || !document.getElementById(h)) { return; }
-    var ir = function () {
+    if (!h) { return; }
+    var sitio = function () {
         var e = document.getElementById(h);
-        if (e) { (e.closest('.admonition') || e).scrollIntoView(); }
+        if (e) { return e.closest('.admonition') || e; }
+        return Array.prototype.find.call(document.querySelectorAll('a.target[name]'), function (a) {
+            var n = a.getAttribute('name');
+            try { return n === h || decodeURIComponent(n) === h; } catch (x) { return false; }
+        });
     };
+    if (!sitio()) { return; }
+    // (al recargar o al volver atrás, el navegador deja la página donde estaba el lector)
+    var como = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+    if (como && como.type !== 'navigate' && !document.getElementById(h)) { return; }
+    var fin = false, mira = null, gestos = ['wheel', 'touchstart', 'mousedown', 'keydown', 'hashchange'];
+    var ir = function () { var e = sitio(); if (e && !fin) { e.scrollIntoView(); } };
+    var acabar = function () {
+        fin = true;
+        if (mira) { mira.disconnect(); }
+        gestos.forEach(function (g) { window.removeEventListener(g, acabar); });
+    };
+    gestos.forEach(function (g) { window.addEventListener(g, acabar, {passive: true}); });
     ir();
     setTimeout(ir, 600);
+    if (window.ResizeObserver) { mira = new ResizeObserver(ir); mira.observe(document.body); }
+    setTimeout(acabar, 12000);
 }
 trasDibujar(irAlAncla);
 
