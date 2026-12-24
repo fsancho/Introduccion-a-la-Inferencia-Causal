@@ -175,8 +175,9 @@ var HOJAS_DE_ESTILO = {'libro': 'newsmag2.css'};
 // del códice, las letras, los scripts que recolocan notas y paneles) y el lector no tiene por qué verlas. Mientras
 // tanto, el cuerpo queda OCULTO (visibility, no display: markdeep y los scripts siguen midiendo y colocando todo) y en
 // su lugar se ve un circulito de carga, que solo aparece si la espera pasa de medio segundo. Se descubre la página,
-// con un fundido breve, cuando markdeep ha terminado (el despachador window.libroTrasDibujar) y están cargadas sus
-// hojas de estilo y sus letras; y, pase lo que pase, a los 8 s (una página que falla no se queda en blanco).
+// con un fundido breve, cuando markdeep ha terminado (el despachador window.libroTrasDibujar), MathJax ha dibujado las
+// fórmulas (si las hay: antes se veían en TeX un momento) y están cargadas las hojas de estilo y las letras; y, pase lo
+// que pase, a los 8 s (una página que falla no se queda en blanco), o a los 20 si MathJax ya ha llegado y está en ello.
 (function () {
     var raiz = document.documentElement;
     raiz.classList.add('libro-cargando');
@@ -191,7 +192,7 @@ var HOJAS_DE_ESTILO = {'libro': 'newsmag2.css'};
     document.write('<style id="velo-carga">' +
         'html.libro-cargando { background: #fff url("' + rueda + '") center 38vh / 44px no-repeat !important; }' +
         'html.libro-cargando body { visibility: hidden !important; }' +
-        'html.libro-apareciendo body { animation: libro-aparece .22s ease-out; }' +
+        'html.libro-apareciendo body { animation: libro-aparece .35s ease-out; }' +
         '@keyframes libro-aparece { from { opacity: 0; } to { opacity: 1; } }' +
         '<\/style>');
     var descubierta = false;
@@ -201,9 +202,23 @@ var HOJAS_DE_ESTILO = {'libro': 'newsmag2.css'};
         raiz.classList.remove('libro-cargando');
         raiz.removeAttribute('aria-busy');
         raiz.classList.add('libro-apareciendo');
-        setTimeout(function () { raiz.classList.remove('libro-apareciendo'); }, 400);
+        setTimeout(function () { raiz.classList.remove('libro-apareciendo'); }, 500);
     }
-    setTimeout(descubrir, 8000);
+    setTimeout(function () { if (!(window.MathJax && window.MathJax.version)) { descubrir(); } }, 8000);
+    setTimeout(descubrir, 20000);
+    // Cuando MathJax acaba con las fórmulas de la página (enseguida, si no las hay). Se mira en cada vuelta cuál es: si
+    // falla su descarga, markdeep-plus lo pide otra vez y es otro (y si no hay manera, libroSinFormulas).
+    function trasLasFormulas(seguir) {
+        var visto = null, hecho = false, vueltas = 0;
+        var fin = function () { if (!hecho) { hecho = true; seguir(); } };
+        (function mirar() {
+            if (hecho) { return; }
+            var M = window.MathJax, pedido = M || document.querySelector('script[src*="/mathjax@"]');
+            if (window.libroSinFormulas || (!pedido && ++vueltas > 3)) { fin(); return; }
+            if (M && M !== visto && M.startup && M.startup.promise) { visto = M; M.startup.promise.then(fin, function () {}); }
+            setTimeout(mirar, 40);
+        })();
+    }
     // ¿Están ya en la página, y cargadas, las hojas de estilo del códice (las que markdeep añade de HOJAS_DE_ESTILO)?
     var hojas = Object.keys(HOJAS_DE_ESTILO).map(function (k) { return HOJAS_DE_ESTILO[k].replace(/^(\.\.\/)+/, ''); });
     function hojasCargadas() {
@@ -237,7 +252,7 @@ var HOJAS_DE_ESTILO = {'libro': 'newsmag2.css'};
             window.markdeepOptions.postRenderCallback = function () { if (anterior) { anterior(); } despachar(); };
         }
     }
-    window.libroTrasDibujar.push(cuandoEsteTodo);
+    window.libroTrasDibujar.push(function () { trasLasFormulas(cuandoEsteTodo); });
 })();
 // Las hojas del libro tienen que ser las ÚLTIMAS, para ganar a igual especificidad; pero los scripts del sistema añaden
 // las suyas cuando les toca (ejecutable.css al dibujar, asistente.css al abrirlo…). Cada vez que llega una hoja a <head>
@@ -317,5 +332,8 @@ if (PAGINA_DEL_SISTEMA && /^\/libro\//.test(location.pathname)) { CABECERA = '- 
 // antes que markdeep-plus (pestañas, notas y piezas en crudo; pasaba al recargar las páginas de un códice en inglés,
 // cuyo catálogo cambia los tiempos: 18-12-2026). Si markdeep-plus no la llama en 10 s, se carga igual.
 ((d,o,tema)=>{var hecho=false;window.libroCargarMarkdeep=()=>{if(hecho){return;}hecho=true;
+// (si hay fórmulas, MathJax se va descargando ya: markdeep no lo pide hasta que ha dibujado el texto)
+if(/\$|\\\(|\\begin\{/.test(d.body?d.body.textContent:'')){['tex-chtml','input/tex/extensions/mathtools','input/tex/extensions/boldsymbol','input/tex/extensions/color','input/tex/extensions/cancel','input/tex/extensions/enclose'].forEach((f)=>{
+d.head.appendChild(Object.assign(d.createElement('link'),{rel:'preload',as:'script',href:'https://cdn.jsdelivr.net/npm/mathjax@3/es5/'+f+'.js'}));});}
 d.head.appendChild(((m)=>{m.dataset.theme=tema;return m;})(Object.assign(d.createElement('script'),{src:o.find((e)=>e.markdeepPath)?.markdeepPath??tema.replace(/[^/]*$/,'markdeep2.min.js')})));};
 setTimeout(window.libroCargarMarkdeep,10000);})(document,window.markdeepOptions,document.currentScript.src);

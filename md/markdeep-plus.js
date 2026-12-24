@@ -1384,7 +1384,8 @@ trasDibujar(function () { setTimeout(function () { window.libroPaginaLista = tru
     var intento = 0, esperando = false;
     window.addEventListener('error', function (e) {
         var s = e.target;
-        if (!s || s.tagName !== 'SCRIPT' || !/\/mathjax@3[^/]*\//.test(s.src) || esperando || intento >= OTROS.length) { return; }
+        if (!s || s.tagName !== 'SCRIPT' || !/\/mathjax@3[^/]*\//.test(s.src) || esperando) { return; }
+        if (intento >= OTROS.length) { window.libroSinFormulas = true; return; }      // (que se vea la página: md/tema.js)
         esperando = true;                              // (si fallan varios a la vez, un solo intento)
         setTimeout(function () {
             esperando = false;
