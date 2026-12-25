@@ -141,6 +141,22 @@
     "nombre": "Mediador y colisionador",
     "capitulo": "Razonamiento Probabilístico",
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Razonamiento_Probabilistico/index.html#razonamiento_causal/no_se_ajusta_por_todo"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Probabilidad con simulación",
+    "nombre": "Sesgo de quien contesta",
+    "capitulo": "Preguntar a mil para saber de millones",
+    "url": "https://fsancho.github.io/Probabilidad-con-simulacion/Temas/Preguntar_a_Mil/index.html#verificar/romper_una_hip%C3%B3tesis_quien_quiere_contesta"
+   }
+  ],
+  "motivacion.correlacion_y_causalidad": [
+   {
+    "tipo": "relacionado",
+    "libro": "Probabilidad con simulación",
+    "nombre": "Covarianza",
+    "capitulo": "La misma media, distinto riesgo",
+    "url": "https://fsancho.github.io/Probabilidad-con-simulacion/Temas/La_Misma_Media_Distinto_Riesgo/index.html#la_teor%C3%ADa/qu%C3%A9_pasa_al_sumar"
    }
   ],
   "motivacion.escalera_de_la_causalidad": [
