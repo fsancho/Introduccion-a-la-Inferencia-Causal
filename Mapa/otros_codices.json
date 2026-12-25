@@ -3,6 +3,15 @@
  "portal": "https://codicarium.eu/",
  "nota": "",
  "conceptos": {
+  "aprendizaje_de_modelos_causales.busqueda_voraz": [
+   {
+    "tipo": "relacionado",
+    "libro": "Algoritmos y complejidad",
+    "nombre": "Algoritmo voraz",
+    "capitulo": "Coger lo mejor ahora",
+    "url": "https://fsancho.github.io/Algoritmos-y-complejidad/Temas/Coger_lo_Mejor_Ahora/index.html#la_teor%C3%ADa"
+   }
+  ],
   "aprendizaje_de_modelos_causales.funcion_de_puntuacion": [
    {
     "tipo": "relacionado",

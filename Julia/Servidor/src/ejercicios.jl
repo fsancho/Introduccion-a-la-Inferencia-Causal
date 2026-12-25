@@ -98,11 +98,12 @@ end
 
 Una prueba de UNA línea que es una comparación (`==`, `===`, `≈`; en JavaScript, `===` y `==`; en Python, `==`) fuera
 de paréntesis y cadenas, partida en sus dos lados (para decir, si falla, qué ha dado y qué se esperaba). Si hay más de
-una, o ninguna, `nothing`.
+una, o ninguna, `nothing`; también si va con otra condición (`a == b && c`): no es una comparación, sino un «y».
 """
 function partir(codigo; lenguaje = "julia")
     occursin('\n', codigo) && return nothing
     ops = lenguaje == "javascript" ? ("===", "==") : lenguaje == "python" ? ("==",) : ("===", "==", "≈")
+    enlaces = lenguaje == "python" ? (" and ", " or ", "not ") : ("&&", "||", " ? ")
     comillas = comillas_de(lenguaje)
     profundidad, dentro, cortes = 0, nothing, Tuple{Int, Int, String}[]
     s = codigo
@@ -118,6 +119,7 @@ function partir(codigo; lenguaje = "julia")
         elseif c in ")]}"
             profundidad -= 1
         elseif profundidad == 0
+            any(e -> startswith(SubString(s, i), e), enlaces) && return nothing
             antes = i > firstindex(s) ? s[prevind(s, i)] : ' '
             for op in ops
                 if startswith(SubString(s, i), op) && !(antes in "=!<>")
