@@ -166,6 +166,13 @@
     "nombre": "Covarianza",
     "capitulo": "La misma media, distinto riesgo",
     "url": "https://fsancho.github.io/Probabilidad-con-simulacion/Temas/La_Misma_Media_Distinto_Riesgo/index.html#la_teor%C3%ADa/qu%C3%A9_pasa_al_sumar"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Sistemas dinámicos y caos",
+    "nombre": "Sin correlación y sin azar",
+    "capitulo": "¿Azar o regla?",
+    "url": "https://fsancho.github.io/Sistemas-dinamicos-y-caos/Temas/Azar_o_Regla/index.html#la_teor%C3%ADa/por_qu%C3%A9_la_correlaci%C3%B3n_no_ve_nada"
    }
   ],
   "motivacion.escalera_de_la_causalidad": [
