@@ -47,7 +47,8 @@
     }
 
     var catalogos = window.CODICE_TRADUCCIONES = window.CODICE_TRADUCCIONES || {};
-    if (codigo !== IDIOMA_ORIGEN && !catalogos[codigo] && document.currentScript) {
+    if (codigo !== IDIOMA_ORIGEN && !catalogos[codigo] && document.currentScript && !window.libroScripts) {
+        // (en las páginas del códice, el catálogo lo trae antes el cargador de tema.js)
         // (síncrono, como los demás scripts de tema.js: así está antes de que se dibuje nada. Por omisión, el catálogo
         //  del LECTOR, md/idiomas/; una página del autor —el panel, el Scriptorium— pide los suyos con
         //  window.codiceCatalogos = ['/carpeta/idiomas/', …], antes de este script: se juntan, y gana el último)
@@ -94,10 +95,13 @@
         return rellenar(n === 1 ? uno : varios, d);
     }
 
+    // (con el cargador de tema.js, este script puede llegar con la página ya leída)
+    function alLeerse(f) { if (document.readyState !== 'loading') { f(); } else { document.addEventListener('DOMContentLoaded', f); } }
+
     // Los textos que ponen las HOJAS DE ESTILO (content: …): variables CSS --t-…, con su traducción, en cuanto está
     // el catálogo (las hojas los usan con su texto en español detrás: content: var(--t-salida, "salida"))
     if (codigo !== IDIOMA_ORIGEN) {
-        document.addEventListener('DOMContentLoaded', function () {
+        alLeerse(function () {
             var css = {'--t-avanzado': t('avanzado'), '--t-salida': t('salida'), '--t-texto-generado': t('texto generado')};
             var st = document.createElement('style');
             st.id = 'textos-idioma';
@@ -130,7 +134,7 @@
         if (document.documentElement.lang) { document.documentElement.lang = codigo; }
     }
     if (document.querySelector && codigo !== IDIOMA_ORIGEN) {
-        document.addEventListener('DOMContentLoaded', function () {
+        alLeerse(function () {
             if (document.querySelector('[data-t]') || document.querySelector('[data-t-title], [data-t-placeholder], [data-t-aria-label]')) {
                 traducirPagina();
             }

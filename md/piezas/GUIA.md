@@ -63,8 +63,8 @@ Una línea sola, con una línea en blanco antes y después. Cada parámetro es u
 
 ## 3. Una pieza propia: `libroPiezas.crear`
 
-Cuando ninguna sirve. La pieza es un fichero de JavaScript del códice, `md/libro/piezas/<nombre>.js`, que se carga en
-todas sus páginas añadiéndolo a `[web] scripts` de `libro.toml` (`scripts = ["md/libro/piezas/<nombre>.js"]`). Dentro,
+Cuando ninguna sirve. La pieza es un fichero de JavaScript del códice, `md/libro/piezas/<nombre>.js`, que se descarga en las
+páginas que la usan. Se declara en `[web] scripts` de `libro.toml` (`scripts = ["md/libro/piezas/<nombre>.js"]`). Dentro,
 UNA llamada:
 
 ```js

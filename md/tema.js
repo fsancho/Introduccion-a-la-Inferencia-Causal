@@ -18,123 +18,37 @@
 //   - carga md/markdeep2.min.js (copia local de Markdeep 2.01).
 // =====================================================================
 
-// idioma.js, el PRIMERO: los textos del sistema en el idioma del códice (t(), CODICE_IDIOMA; y su catálogo,
-// md/idiomas/<código>.js), que usan todos los demás
-document.write('<script src="' +
-    document.currentScript.src.replace(/[^/]*$/, 'idioma.js') + '"><\/script>');
-// iconos.js: los iconos de línea (libroIcono('cuaderno')) que ponen los demás en las herramientas del lector
-document.write('<script src="' +
-    document.currentScript.src.replace(/[^/]*$/, 'iconos.js') + '"><\/script>');
-// markdeep-plus.js se carga de forma síncrona: así registra su preprocesado
-// antes de que markdeep2.min.js (que se carga después, abajo) lea el documento.
-document.write('<script src="' +
-    document.currentScript.src.replace(/[^/]*$/, 'markdeep-plus.js') + '"><\/script>');
-// servidor.js: dónde está el servidor del códice del lector (entre los puertos 8100 y 8119); lo usan los dos siguientes
-document.write('<script src="' +
-    document.currentScript.src.replace(/[^/]*$/, 'servidor.js') + '"><\/script>');
-// ejecutable.js: los bloques ~~~~Julia live (los ejecuta el servidor del libro,
-// Julia/Servidor). En una página sin esos bloques no hace nada.
-document.write('<script src="' +
-    document.currentScript.src.replace(/[^/]*$/, 'ejecutable.js') + '"><\/script>');
-// ayuda.js: al pasar el ratón sobre una función de las librerías del libro en un bloque
-// de código, su docstring (índice md/ayuda_julia.js, de herramientas/ayuda/generar_ayuda.jl)
-document.write('<script src="' +
-    document.currentScript.src.replace(/[^/]*$/, 'ayuda.js') + '"><\/script>');
-
-// cursos.js: la capa de los cursos sobre el libro (registro en la portada, itinerario
-// en la página de cada curso, en Cursos/<id>/)
-document.write('<script src="' +
-    document.currentScript.src.replace(/[^/]*$/, 'cursos.js') + '"><\/script>');
-// plegables.js: los bloques de código con <details> se abren y cierran enteros
-document.write('<script src="' +
-    document.currentScript.src.replace(/[^/]*$/, 'plegables.js') + '"><\/script>');
-// incrustados.js: <div class="incrustado" data-src="…">, una página (un simulador, una aplicación) que se carga al
-// pulsar, en el sitio de una imagen si se quiere (data-sobre-imagen); se ajusta a su alto si la página lo avisa
-document.write('<script src="' +
-    document.currentScript.src.replace(/[^/]*$/, 'incrustados.js') + '"><\/script>');
-// movil.js: en pantallas estrechas (sin índice lateral), un botón «Índice» con el índice de la página
-document.write('<script src="' +
-    document.currentScript.src.replace(/[^/]*$/, 'movil.js') + '"><\/script>');
-// creditos.js: «Imagen: autor · licencia» en un globo sobre las imágenes de terceros (registro
-// img/creditos.json → img/creditos.js, de herramientas/imagenes/generar_creditos.jl)
-document.write('<script src="' +
-    document.currentScript.src.replace(/[^/]*$/, 'creditos.js') + '"><\/script>');
-// referencias.js: las citas autor-año ([@id], {@id}) y la lista de referencias de cada capítulo
-// (registro Bibliografia/referencias.json → referencias.js, de herramientas/bibliografia/actualizar_bibliografia.jl)
-document.write('<script src="' +
-    document.currentScript.src.replace(/[^/]*$/, 'referencias.js') + '"><\/script>');
-// copiar_formulas.js: al copiar un trozo de la página, las fórmulas salen en su TeX ($…$, $$…$$), no en glifos
-document.write('<script src="' +
-    document.currentScript.src.replace(/[^/]*$/, 'copiar_formulas.js') + '"><\/script>');
-// almacen.js: lo que el lector hace en el códice (lo acertado, sus notas…), por códice y con sus copias («Mi
-// cuaderno»: un fichero de su ordenador, el servidor del códice). Antes que los scripts que guardan algo en él
-document.write('<script src="' +
-    document.currentScript.src.replace(/[^/]*$/, 'almacen.js') + '"><\/script>');
 // UNA PÁGINA DEL SISTEMA, no del libro (una página que viaja con el sistema y se escribe con markdeep: <script>paginaDelSistema = true;
 // </script> antes de este fichero): sin «Pregunta al libro» ni la autoevaluación, que buscan en ESTE libro y no tienen
 // que ver con ella; y, si la sirve el panel (/libro/…), la barra de arriba lleva de vuelta a él (CABECERA, abajo).
 var PAGINA_DEL_SISTEMA = !!window.paginaDelSistema;
-// piezas.js: las piezas interactivas (`:::pieza funcion f="sin(a*x)" a=1..3`: una figura con sus deslizadores), en los
-// capítulos y en las presentaciones; cada pieza se descarga solo si la página la usa (md/piezas/). PLAN.md §10.9
-document.write('<script src="' +
-    document.currentScript.src.replace(/[^/]*$/, 'piezas.js') + '"><\/script>');
 // UNA PRESENTACIÓN (<script>presentacion = true;</script> antes de este fichero; PLAN.md §10.8): la página se parte en
 // diapositivas (md/presentacion.js), sin las herramientas del lector (el asistente, las notas, el avance…), que son
 // para leer un capítulo, no para proyectarlo
 var PRESENTACION = !!window.presentacion;
-if (PRESENTACION) {
-    document.write('<script src="' +
-        document.currentScript.src.replace(/[^/]*$/, 'presentacion.js') + '"><\/script>');
-}
-if (!PAGINA_DEL_SISTEMA && !PRESENTACION) {
-    // citar.js: «Cómo citar» en el pie (la cita del códice y la del capítulo, en texto y en BibTeX). PLAN.md §10.10
-    document.write('<script src="' +
-        document.currentScript.src.replace(/[^/]*$/, 'citar.js') + '"><\/script>');
-    // descargas.js: el PDF y el EPUB del códice en la portada ([web] edicion) y «Imprimir» al pie de un capítulo. §10.11
-    document.write('<script src="' +
-        document.currentScript.src.replace(/[^/]*$/, 'descargas.js') + '"><\/script>');
-    // asistente.js: «Pregunta al libro» (botón abajo a la derecha, o Ctrl+K): busca en el índice del libro
-    // (md/asistente_indice.js, de herramientas/asistente/indice.jl; se descarga al abrirlo). PLAN_ASISTENTE.md, fase 1
-    document.write('<script src="' +
-        document.currentScript.src.replace(/[^/]*$/, 'asistente.js') + '"><\/script>');
-    // autoevaluacion.js: «¿Lo has entendido?» al final de cada sección (Temas/<capítulo>/index.preguntas.js, de
-    // herramientas/asistente/preguntas.jl; solo las revisadas; ?autor muestra también el borrador). PLAN_ASISTENTE.md, fase 5
-    document.write('<script src="' +
-        document.currentScript.src.replace(/[^/]*$/, 'autoevaluacion.js') + '"><\/script>');
-    // notas.js: el bloc de notas del lector («A mis notas» al seleccionar un trozo; «Mis notas»), en el almacén
-    // del lector (almacen.js). PLAN.md §10.1
-    document.write('<script src="' +
-        document.currentScript.src.replace(/[^/]*$/, 'notas.js') + '"><\/script>');
-    // subrayados.js: cada nota subraya su trozo en el texto (y «Subrayar»), anclado por su texto y su contexto, no por
-    // su posición: sigue en su sitio aunque el autor cambie la página. PLAN.md §10.2
-    document.write('<script src="' +
-        document.currentScript.src.replace(/[^/]*$/, 'subrayados.js') + '"><\/script>');
-    // anotaciones.js: anotaciones públicas y de grupo con Hypothesis, si el códice las activa ([anotaciones] de
-    // libro.toml) y el lector las acepta (un servicio externo: no se carga nada de fuera hasta entonces). PLAN.md §10.3
-    document.write('<script src="' +
-        document.currentScript.src.replace(/[^/]*$/, 'anotaciones.js') + '"><\/script>');
-    // glosario.js: el glosario emergente (los términos del mapa de conceptos, con su definición en un globo; se quita
-    // con [web] glosario = "no"). PLAN.md §10.4
-    document.write('<script src="' +
-        document.currentScript.src.replace(/[^/]*$/, 'glosario.js') + '"><\/script>');
-    // repaso.js: el repaso espaciado (conceptos del mapa y preguntas de autoevaluación, con su fecha de repaso, en el
-    // almacén del lector). PLAN.md §10.5
-    document.write('<script src="' +
-        document.currentScript.src.replace(/[^/]*$/, 'repaso.js') + '"><\/script>');
-    // avance.js: tu avance (las secciones leídas, en el índice, al final del capítulo y en la portada; lo que se domina,
-    // para el mapa). PLAN.md §10.6
-    document.write('<script src="' +
-        document.currentScript.src.replace(/[^/]*$/, 'avance.js') + '"><\/script>');
-}
+
+// LOS SCRIPTS DEL SISTEMA, en el orden en que se ejecutan (los carga el CARGADOR, abajo). Las dos listas las lee también
+// herramientas/publicacion/publicar.jl, que hace de cada una UN fichero (md/sistema.js y md/lector.js) para la web
+// publicada y pone en JUNTOS su versión: 28 peticiones menos por página. En el ordenador del autor, sueltos.
+// 1. Sin estos no se puede dibujar la página:
+//    idioma (los textos del sistema en el idioma del códice; el PRIMERO: lo usan todos), iconos (los de las herramientas
+//    del lector), markdeep-plus (prepara el texto ANTES que markdeep), servidor (dónde está el del lector), ejecutable
+//    (los bloques «live»), ayuda (los docstrings), cursos, plegables (código con <details>), incrustados (páginas dentro de
+//    la página), movil (el índice en pantallas estrechas), creditos (de las imágenes), referencias (las citas),
+//    copiar_formulas (en TeX), almacen (lo del lector: antes que los que guardan algo en él), piezas (las interactivas; cada
+//    una se descarga solo si la página la usa) e itinera (la barra de un itinerario entre códices)
+var SCRIPTS_SISTEMA = ['idioma.js', 'iconos.js', 'markdeep-plus.js', 'servidor.js', 'ejecutable.js', 'ayuda.js', 'cursos.js', 'plegables.js', 'incrustados.js', 'movil.js', 'creditos.js', 'referencias.js', 'copiar_formulas.js', 'almacen.js', 'piezas.js', 'itinera.js'];
+// 2. Las herramientas del lector (en un capítulo; no en una presentación ni en una página del sistema). Si tardan, la
+//    página se dibuja sin ellas y aparecen al llegar:
+//    citar («Cómo citar»), descargas (PDF y EPUB, «Imprimir»), asistente («Pregunta al libro»), autoevaluacion («¿Lo has
+//    entendido?»), notas, subrayados, anotaciones (Hypothesis), glosario (emergente), repaso (espaciado) y avance
+var SCRIPTS_LECTOR = ['citar.js', 'descargas.js', 'asistente.js', 'autoevaluacion.js', 'notas.js', 'subrayados.js', 'anotaciones.js', 'glosario.js', 'repaso.js', 'avance.js'];
+var JUNTOS = '164a6f5bb1cee4ca';
 
 // EL LIBRO: título, carpeta de las librerías, nombre del paquete, autor y licencias. NO se cambia aquí: lo escribe, desde libro.toml, la tarea
 // «Aplicar la configuración del libro» (herramientas/configuracion/aplicar.jl).
 var LIBRO = {titulo: 'Introducción a la Inferencia Causal', librerias: 'Julia/Librerias', clave: 'InferenciaCausal', idioma: 'es', autor: 'Juan Baeza Ruiz-Henestrosa', anio: '2026', licencia_textos: 'CC BY-NC-SA 4.0', licencia_textos_url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es', licencia_codigo: 'MIT', web: 'https://fsancho.github.io/Introduccion-a-la-Inferencia-Causal/', asistente: 'un códice introductorio a la inferencia causal (modelos basados en grafos, supuestos, aprendizaje de modelos causales y variables no observadas), con ejemplos en Python y en Julia', lectores: 'Sus lectores conocen la estadística básica, pero no el razonamiento causal formal.', cita_autor: 'Baeza Ruiz-Henestrosa, Juan', edicion: '2026', bibliotecas: ['https://codicarium.eu/'], lenguajes: {julia: 'Julia/Librerias', python: 'Python/Librerias'}, solo_servidor: {python: ['dowhy']}};
 window.LIBRO = LIBRO;
-// itinera.js: la barra de un itinerario ENTRE CÓDICES, de una biblioteca, si el lector viene de uno (la dirección lo dice,
-// y se quita de ella: antes de que la lean los demás)
-document.write('<script src="' +
-    document.currentScript.src.replace(/[^/]*$/, 'itinera.js') + '"><\/script>');
 // LENGUAJES DE CÓDIGO propios de un libro (los bloques «~~~~ milenguaje» con color): un script propio (abajo) añade
 //     (window.lenguajesCodigo ||= []).push({nombre: 'milenguaje', definicion: function (hljs) { return {…}; }});
 // con la definición de highlight.js (https://highlightjs.readthedocs.io/en/latest/language-guide.html). markdeep trae
@@ -155,11 +69,68 @@ document.write('<script src="' +
     var meter = lista.push;                                   // (uno que llegue tarde, con hljs ya nacido)
     lista.push = function (l) { var n = meter.apply(lista, arguments); if (hljs && hljs.registerLanguage) { registrar(hljs, l); } return n; };
 })();
-// Los scripts PROPIOS de este libro (libro.toml, [web] scripts: rutas desde la raíz; p. ej. los widgets de otro
-// proyecto), tras los del sistema y antes de markdeep, en todas las páginas. Vacío en un libro que no los tiene.
-(LIBRO.scripts || []).forEach(function (s) {
-    document.write('<script src="' + document.currentScript.src.replace(/[^/]*$/, '../' + s) + '"><\/script>');
-});
+// EL CARGADOR. Los scripts se piden todos a la vez y se ejecutan en su orden, SIN PARAR LA LECTURA DE LA PÁGINA: antes se
+// escribían con document.write, y uno solo que no llegara (la red, el servidor de la web) la dejaba en blanco para siempre.
+//  - Los del sistema se esperan (12 s; el fichero junto se pide otra vez, y se esperan otros 12).
+//  - Los del lector y los PROPIOS del códice (libro.toml, [web] scripts: rutas desde la raíz; p. ej. los widgets de otro
+//    proyecto), como mucho 4 s más: si no están, se dibuja sin ellos, y hacen lo suyo cuando lleguen (libroTrasDibujar).
+//    Las PIEZAS propias (LIBRO.piezas) no van aquí: las pide md/piezas.js en las páginas que las usan.
+// window.libroScripts: la promesa de que están y de que se ha leído el texto; markdeep-plus la espera para empezar.
+// Una página con sus propios scripts detrás, que necesitan estos ya cargados (Mapa/curso.html), pide lo de antes:
+// <script>libroSincrono = true;</script> delante de este fichero.
+(function () {
+    var MD = document.currentScript.src.replace(/[^/]*$/, '');
+    // (el catálogo del idioma va antes que idioma.js, que decide el idioma igual; el del códice va ya en el fichero junto)
+    var pedido = '';
+    try { pedido = new URLSearchParams(location.search).get('idioma') || ''; } catch (e) { /* (sin URLSearchParams) */ }
+    var meta = document.querySelector('meta[lang]');
+    var idioma = String(pedido || window.codiceIdioma || LIBRO.idioma || (meta && meta.getAttribute('lang')) || 'es').toLowerCase().split(/[-_]/)[0];
+    var v = JUNTOS ? '?v=' + JUNTOS : '';
+    var sistema = JUNTOS ? ['sistema.js' + v] : SCRIPTS_SISTEMA.slice();
+    if (idioma !== 'es' && !window.codiceCatalogos && !(JUNTOS && idioma === LIBRO.idioma)) { sistema.unshift('idiomas/' + idioma + '.js'); }
+    if (PRESENTACION) { sistema.push('presentacion.js'); }
+    var lector = PAGINA_DEL_SISTEMA || PRESENTACION ? [] : JUNTOS ? ['lector.js' + v] : SCRIPTS_LECTOR.slice();
+    var deMd = function (s) { return MD + s; };
+    sistema = sistema.map(deMd);
+    var luego = lector.map(deMd).concat((LIBRO.scripts || []).map(function (s) { return MD + '../' + s; }));
+    if (window.libroSincrono) {
+        sistema.concat(luego).forEach(function (s) { document.write('<script src="' + s + '"><\/script>'); });
+        return;
+    }
+    // (pedidos ya, todos a la vez, y markdeep con ellos: ejecutarlos en orden no cuesta entonces nada)
+    // (con una red lenta, primero lo que hace falta para dibujar)
+    sistema.concat(MD + 'markdeep2.min.js', luego).forEach(function (s) {
+        document.head.appendChild(Object.assign(document.createElement('link'),
+            {rel: 'preload', as: 'script', fetchPriority: luego.indexOf(s) < 0 ? 'high' : 'low', href: s}));
+    });
+    // Ejecuta los de la lista en orden; el que falla o no llega en `plazo` ms se deja atrás (si llega, se ejecuta entonces)
+    function enOrden(lista, plazo) {
+        return lista.reduce(function (antes, src) {
+            return antes.then(function () {
+                return new Promise(function (seguir) {
+                    var poner = function (u, alFallar) {
+                        var reloj = setTimeout(alFallar, plazo), s = document.createElement('script');
+                        s.onload = function () { clearTimeout(reloj); seguir(); };
+                        s.onerror = function () { clearTimeout(reloj); alFallar(); };
+                        s.src = u;
+                        document.head.appendChild(s);
+                    };
+                    var dejar = function () { console.warn('codice: no ha llegado ' + src); seguir(); };
+                    // (el fichero junto se puede pedir dos veces: el segundo que llega no hace nada)
+                    poner(src, /\/sistema\.js\?v=/.test(src) ? function () { poner(src + '&otra=1', dejar); } : dejar);
+                });
+            });
+        }, Promise.resolve());
+    }
+    var leida = new Promise(function (r) {
+        if (document.readyState !== 'loading') { r(); } else { document.addEventListener('DOMContentLoaded', r); }
+    });
+    window.libroScripts = Promise.all([leida, enOrden(sistema, 12000).then(function () {
+        return Promise.race([enOrden(luego, 4000), new Promise(function (r) { setTimeout(r, 4000); })]);
+    })]);
+    // (si markdeep-plus no ha llegado, markdeep se carga sin él: mejor un texto sin adornos que nada)
+    window.libroScripts.then(function () { setTimeout(function () { window.libroCargarMarkdeep(); }, 1500); });
+})();
 // El ASPECTO propio de este libro (diseno/DIVISION.md, en el repositorio del sistema):
 //  - el color de acento ([estilo] de libro.toml): «html:root» pesa más que el «:root» de las hojas del sistema, así que
 //    gana sea cual sea el orden en que se carguen (los CSS de md/ y Mapa/ usan var(--acento), nunca el color fijo);
@@ -177,7 +148,8 @@ var HOJAS_DE_ESTILO = {'libro': 'newsmag2.css'};
 // su lugar se ve un circulito de carga, que solo aparece si la espera pasa de medio segundo. Se descubre la página,
 // con un fundido breve, cuando markdeep ha terminado (el despachador window.libroTrasDibujar), MathJax ha dibujado las
 // fórmulas (si las hay: antes se veían en TeX un momento) y están cargadas las hojas de estilo y las letras; y, pase lo
-// que pase, a los 8 s (una página que falla no se queda en blanco), o a los 20 si MathJax ya ha llegado y está en ello.
+// que pase, a los 8 s si el texto está dibujado y MathJax no llega, o a los 20 en cualquier caso (una página que falla no
+// se queda en blanco).
 (function () {
     var raiz = document.documentElement;
     raiz.classList.add('libro-cargando');
@@ -204,7 +176,8 @@ var HOJAS_DE_ESTILO = {'libro': 'newsmag2.css'};
         raiz.classList.add('libro-apareciendo');
         setTimeout(function () { raiz.classList.remove('libro-apareciendo'); }, 500);
     }
-    setTimeout(function () { if (!(window.MathJax && window.MathJax.version)) { descubrir(); } }, 8000);
+    // (los plazos: sin MathJax no se espera más de 8 s, pero nunca antes de que el texto esté dibujado)
+    var empieza = Date.now(), sinMathJax = function () { if (!(window.MathJax && window.MathJax.version)) { descubrir(); } };
     setTimeout(descubrir, 20000);
     // Cuando MathJax acaba con las fórmulas de la página (enseguida, si no las hay). Se mira en cada vuelta cuál es: si
     // falla su descarga, markdeep-plus lo pide otra vez y es otro (y si no hay manera, libroSinFormulas).
@@ -242,7 +215,13 @@ var HOJAS_DE_ESTILO = {'libro': 'newsmag2.css'};
     if (!window.libroTrasDibujar) {
         window.libroTrasDibujar = [];
         var despachar = function () {
-            window.libroTrasDibujar.forEach(function (f) { try { f(); } catch (e) { console.error(e); } });
+            var lista = window.libroTrasDibujar;
+            lista.forEach(function (f) { try { f(); } catch (e) { console.error(e); } });
+            // (un script que llega con la página ya dibujada: lo suyo, en cuanto lo apunta)
+            lista.push = function (f) {
+                setTimeout(function () { try { f(); } catch (e) { console.error(e); } }, 0);
+                return Array.prototype.push.apply(lista, arguments);
+            };
         };
         window.markdeepOptions = window.markdeepOptions || [];
         if (Array.isArray(window.markdeepOptions)) {
@@ -252,7 +231,10 @@ var HOJAS_DE_ESTILO = {'libro': 'newsmag2.css'};
             window.markdeepOptions.postRenderCallback = function () { if (anterior) { anterior(); } despachar(); };
         }
     }
-    window.libroTrasDibujar.push(function () { trasLasFormulas(cuandoEsteTodo); });
+    window.libroTrasDibujar.push(function () {
+        setTimeout(sinMathJax, Math.max(3000, 8000 - (Date.now() - empieza)));
+        trasLasFormulas(cuandoEsteTodo);
+    });
 })();
 // Las hojas del libro tienen que ser las ÚLTIMAS, para ganar a igual especificidad; pero los scripts del sistema añaden
 // las suyas cuando les toca (ejecutable.css al dibujar, asistente.css al abrirlo…). Cada vez que llega una hoja a <head>
@@ -330,10 +312,10 @@ if (PAGINA_DEL_SISTEMA && /^\/libro\//.test(location.pathname)) { CABECERA = '- 
 // cuando markdeep-plus ha preparado el texto (window.libroCargarMarkdeep, que llama al acabar su DOMContentLoaded):
 // markdeep se carga asíncrono, y si llegaba del caché entre el final del documento y DOMContentLoaded, lo dibujaba
 // antes que markdeep-plus (pestañas, notas y piezas en crudo; pasaba al recargar las páginas de un códice en inglés,
-// cuyo catálogo cambia los tiempos: 18-12-2026). Si markdeep-plus no la llama en 10 s, se carga igual.
+// cuyo catálogo cambia los tiempos: 18-12-2026). Si markdeep-plus no la llama, se carga igual (el cargador, arriba).
 ((d,o,tema)=>{var hecho=false;window.libroCargarMarkdeep=()=>{if(hecho){return;}hecho=true;
 // (si hay fórmulas, MathJax se va descargando ya: markdeep no lo pide hasta que ha dibujado el texto)
 if(/\$|\\\(|\\begin\{/.test(d.body?d.body.textContent:'')){['tex-chtml','input/tex/extensions/mathtools','input/tex/extensions/boldsymbol','input/tex/extensions/color','input/tex/extensions/cancel','input/tex/extensions/enclose'].forEach((f)=>{
 d.head.appendChild(Object.assign(d.createElement('link'),{rel:'preload',as:'script',href:'https://cdn.jsdelivr.net/npm/mathjax@3/es5/'+f+'.js'}));});}
 d.head.appendChild(((m)=>{m.dataset.theme=tema;return m;})(Object.assign(d.createElement('script'),{src:o.find((e)=>e.markdeepPath)?.markdeepPath??tema.replace(/[^/]*$/,'markdeep2.min.js')})));};
-setTimeout(window.libroCargarMarkdeep,10000);})(document,window.markdeepOptions,document.currentScript.src);
+if(!window.libroScripts){setTimeout(window.libroCargarMarkdeep,10000);}})(document,window.markdeepOptions,document.currentScript.src);

@@ -1008,7 +1008,8 @@ function ejecutar() {
         if (window.libroCargarMarkdeep) { window.libroCargarMarkdeep(); }
     }
 }
-if (document.readyState !== 'loading') { ejecutar(); }
+if (window.libroScripts) { window.libroScripts.then(ejecutar); }     // (cuando están todos y se ha leído el texto: tema.js)
+else if (document.readyState !== 'loading') { ejecutar(); }
 else { document.addEventListener('DOMContentLoaded', ejecutar); }
 
 // ---------- Enlaces desde otra página a un sitio de esta (pagina.html#mdp-etiqueta, pagina.html#seccion) ----------

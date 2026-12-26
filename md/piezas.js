@@ -48,6 +48,9 @@
     // Las piezas del sistema (cada una, su fichero en md/piezas/, que se descarga al usarla)
     var CATALOGO = {funcion: 'funcion.js', sucesion: 'sucesion.js', tangente: 'tangente.js', parametrica: 'parametrica.js', pendientes: 'pendientes.js', geometria: 'geometria.js', tabla: 'tabla.js', grafo: 'grafo.js', ordenar: 'ordenar.js', escena: 'escena.js'};
     var ALIAS = {'function': 'funcion', sequence: 'sucesion', tangent: 'tangente', parametric: 'parametrica', polar: 'parametrica', slopefield: 'pendientes', slopes: 'pendientes', geometry: 'geometria', table: 'tabla', graph: 'grafo', sort: 'ordenar', sorting: 'ordenar', scene: 'escena'};
+    // Las PROPIAS del códice, {nombre: fichero}: también se descargan al usarlas (LIBRO.piezas lo escribe
+    // herramientas/configuracion/aplicar.jl, mirando qué registra cada script de [web] scripts que está en md/libro/piezas/)
+    var PROPIAS = (window.LIBRO && LIBRO.piezas && LIBRO.piezas.propias) || {};
     var registradas = {}, esperando = {};
 
     // ── Los parámetros ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -714,12 +717,26 @@
         if (registradas[nombre]) { f(); return; }
         var primero = !esperando[nombre];
         (esperando[nombre] = esperando[nombre] || []).push(f);
-        if (primero && CATALOGO[nombre]) {
-            var s = document.createElement('script');
-            s.src = BASE + 'piezas/' + CATALOGO[nombre];
-            s.onerror = function () { (esperando[nombre] || []).forEach(function (g) { g(new Error('no se ha podido cargar')); }); };
-            document.head.append(s);
+        if (primero) {
+            var falla = function () { (esperando[nombre] || []).forEach(function (g) { g(new Error('no se ha podido cargar')); }); };
+            if (PROPIAS[nombre]) { comunes().then(function () { return traer(BASE + '../' + PROPIAS[nombre]); }).catch(falla); }
+            else if (CATALOGO[nombre]) { traer(BASE + 'piezas/' + CATALOGO[nombre]).catch(falla); }
         }
+    }
+    function traer(src) {
+        return new Promise(function (bien, mal) {
+            var s = document.createElement('script');
+            s.src = src; s.onload = bien; s.onerror = mal;
+            document.head.append(s);
+        });
+    }
+    // Lo que comparten las piezas propias (un fichero suyo que no registra ninguna): una vez, en su orden, antes que ellas
+    var pedidos = null;
+    function comunes() {
+        pedidos = pedidos || ((window.LIBRO && LIBRO.piezas && LIBRO.piezas.comunes) || []).reduce(function (antes, f) {
+            return antes.then(function () { return traer(BASE + '../' + f); });
+        }, Promise.resolve());
+        return pedidos;
     }
 
     // ── Montar las piezas de la página ──────────────────────────────────────────────────────────────────────────────
@@ -737,7 +754,7 @@
             var nombre = div.getAttribute('data-pieza').toLowerCase();
             nombre = ALIAS[nombre] || nombre;
             var p = parametros(decodificar(div.getAttribute('data-p') || ''));
-            if (!CATALOGO[nombre] && !registradas[nombre] && !esperando[nombre]) {
+            if (!CATALOGO[nombre] && !PROPIAS[nombre] && !registradas[nombre] && !esperando[nombre]) {
                 // (una pieza propia del códice puede registrarse un poco después: se espera un momento)
                 setTimeout(function () {
                     if (!registradas[nombre]) {

@@ -49,13 +49,14 @@
     var CANAL = 'codice-presentacion:' + location.pathname;
 
     // La hoja de estilo, ya (antes de que markdeep dibuje): así no hay un instante sin ella
-    document.write('<link rel="stylesheet" href="' +
-        document.currentScript.src.replace(/[^/]*$/, 'presentacion.css') + '">');
+    document.head.appendChild(Object.assign(document.createElement('link'),
+        {rel: 'stylesheet', href: document.currentScript.src.replace(/[^/]*$/, 'presentacion.css')}));
     document.documentElement.classList.add('es-presentacion');
     document.documentElement.style.setProperty('--pres-ancho', ANCHO + 'px');
     document.documentElement.style.setProperty('--pres-alto', ALTO + 'px');
     document.documentElement.style.setProperty('--pres-margen', MARGEN_Y + 'px ' + MARGEN_X + 'px');
-    document.write('<style>@media print { @page { size: ' + ANCHO + 'px ' + ALTO + 'px; margin: 0; } }<\/style>');
+    document.head.appendChild(Object.assign(document.createElement('style'),
+        {textContent: '@media print { @page { size: ' + ANCHO + 'px ' + ALTO + 'px; margin: 0; } }'}));
 
     var diapos = [];          // {marco, hoja, contenido, notas (HTML), titulo, pasos: [[elementos], …], paso}
     var actual = 0;

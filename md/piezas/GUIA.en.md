@@ -66,8 +66,8 @@ A line on its own, with a blank line before and after. Each parameter is one of 
 
 ## 3. A custom widget: `libroPiezas.crear`
 
-When none will do. The widget is a JavaScript file of the codex, `md/libro/piezas/<name>.js`, loaded in all its pages
-by adding it to `[web] scripts` in `libro.toml` (`scripts = ["md/libro/piezas/<name>.js"]`). Inside, ONE call (the API
+When none will do. The widget is a JavaScript file of the codex, `md/libro/piezas/<name>.js`, downloaded in the pages
+that use it. It is declared in `[web] scripts` in `libro.toml` (`scripts = ["md/libro/piezas/<name>.js"]`). Inside, ONE call (the API
 uses the system's Spanish names, exactly as here):
 
 ```js
