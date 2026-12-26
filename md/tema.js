@@ -43,7 +43,7 @@ var SCRIPTS_SISTEMA = ['idioma.js', 'iconos.js', 'markdeep-plus.js', 'servidor.j
 //    citar («Cómo citar»), descargas (PDF y EPUB, «Imprimir»), asistente («Pregunta al libro»), autoevaluacion («¿Lo has
 //    entendido?»), notas, subrayados, anotaciones (Hypothesis), glosario (emergente), repaso (espaciado) y avance
 var SCRIPTS_LECTOR = ['citar.js', 'descargas.js', 'asistente.js', 'autoevaluacion.js', 'notas.js', 'subrayados.js', 'anotaciones.js', 'glosario.js', 'repaso.js', 'avance.js'];
-var JUNTOS = '164a6f5bb1cee4ca';
+var JUNTOS = '7fb244b19bc4f4f8';
 
 // EL LIBRO: título, carpeta de las librerías, nombre del paquete, autor y licencias. NO se cambia aquí: lo escribe, desde libro.toml, la tarea
 // «Aplicar la configuración del libro» (herramientas/configuracion/aplicar.jl).

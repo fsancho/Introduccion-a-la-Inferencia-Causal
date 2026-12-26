@@ -1375,6 +1375,18 @@ trasDibujar(function pestanasSincronizadas() {
 // mover notas, plegar...) dejaban fórmulas sin dibujar o con las extensiones a medias (\boldsymbol en rojo).
 trasDibujar(function () { setTimeout(function () { window.libroPaginaLista = true; }, 0); });
 
+// ---------- MathJax, con lo que el lector eligió en su menú ----------
+// El menú de MathJax (botón derecho en una fórmula) tiene opciones de accesibilidad («Explorador», «Fórmulas plegables»), y
+// las recuerda en el navegador para toda la web. MathJax las carga TARDE, cuando ya va a dibujar, y vuelve a dibujarlo todo:
+// si su diccionario no ha llegado aún, falla («MathJax retry»), no avisa de que ha acabado y la página se quedaba tapada
+// hasta los 20 s, con las fórmulas sin dibujar (visto el 27-12-2026). Pedidas desde el principio, las espera bien.
+// Lo usa la configuración de MathJax de md/markdeep2.min.js (retocada) y la de aquí abajo.
+window.libroMathJaxDelMenu = function () {
+    var p = {};
+    try { p = JSON.parse(localStorage.getItem('MathJax-Menu-Settings')) || {}; } catch (e) { /* sin almacenamiento */ }
+    return (p.collapsible ? ['a11y/complexity'] : []).concat(p.explorer ? ['a11y/explorer'] : []);
+};
+
 // ---------- MathJax, si falla su descarga ----------
 // Viene de internet en seis ficheros, y basta con que falle uno (un corte de un momento) para que no dibuje NADA: la
 // página se quedaba con las fórmulas en TeX, \(…\), hasta recargarla. Al primer fallo se empieza de nuevo, con la misma
@@ -1392,7 +1404,7 @@ trasDibujar(function () { setTimeout(function () { window.libroPaginaLista = tru
             esperando = false;
             document.querySelectorAll('script[src*="/mathjax@3"]').forEach(function (x) { x.remove(); });
             window.MathJax = {
-                loader: {load: ['input/tex', 'output/chtml', '[tex]/mathtools', '[tex]/boldsymbol', '[tex]/color', '[tex]/cancel']},
+                loader: {load: ['input/tex', 'output/chtml', '[tex]/mathtools', '[tex]/boldsymbol', '[tex]/color', '[tex]/cancel'].concat(window.libroMathJaxDelMenu())},
                 tex: {packages: {'[+]': ['mathtools', 'boldsymbol', 'color', 'cancel']}, tags: 'ams'},
                 startup: {pageReady: function () {
                     return new Promise(function (ok) {
