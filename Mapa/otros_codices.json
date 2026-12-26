@@ -21,6 +21,15 @@
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Clustering/index.html#algunos_representantes/mezclas_gaussianas_em"
    }
   ],
+  "aprendizaje_de_modelos_causales.tests_independencia_condicional": [
+   {
+    "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "Información mutua",
+    "capitulo": "La letra que sigue",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/La_Letra_que_Sigue/index.html#la_teor%C3%ADa/lo_que_falta_cuando_ya_se_sabe_algo"
+   }
+  ],
   "introduccion.ensayo_controlado_aleatorizado": [
    {
     "tipo": "mismo",
