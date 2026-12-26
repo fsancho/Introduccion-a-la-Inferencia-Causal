@@ -1380,7 +1380,9 @@ trasDibujar(function () { setTimeout(function () { window.libroPaginaLista = tru
 // las recuerda en el navegador para toda la web. MathJax las carga TARDE, cuando ya va a dibujar, y vuelve a dibujarlo todo:
 // si su diccionario no ha llegado aún, falla («MathJax retry»), no avisa de que ha acabado y la página se quedaba tapada
 // hasta los 20 s, con las fórmulas sin dibujar (visto el 27-12-2026). Pedidas desde el principio, las espera bien.
-// Lo usa la configuración de MathJax de md/markdeep2.min.js (retocada) y la de aquí abajo.
+// Lo usa la configuración de MathJax de md/markdeep2.min.js (retocada) y la de aquí abajo. (Las dos, con input: ['tex']: la
+// accesibilidad añade el lector de MathML, que al dibujar algo más —las preguntas— tomaba por fórmulas nuevas las copias
+// ocultas para los lectores de pantalla, y las repetía dentro.)
 window.libroMathJaxDelMenu = function () {
     var p = {};
     try { p = JSON.parse(localStorage.getItem('MathJax-Menu-Settings')) || {}; } catch (e) { /* sin almacenamiento */ }
@@ -1406,7 +1408,7 @@ window.libroMathJaxDelMenu = function () {
             window.MathJax = {
                 loader: {load: ['input/tex', 'output/chtml', '[tex]/mathtools', '[tex]/boldsymbol', '[tex]/color', '[tex]/cancel'].concat(window.libroMathJaxDelMenu())},
                 tex: {packages: {'[+]': ['mathtools', 'boldsymbol', 'color', 'cancel']}, tags: 'ams'},
-                startup: {pageReady: function () {
+                startup: {input: ['tex'], pageReady: function () {
                     return new Promise(function (ok) {
                         (function esperar() { if (window.libroPaginaLista) { ok(); } else { setTimeout(esperar, 50); } })();
                     }).then(function () { return MathJax.startup.defaultPageReady(); });
