@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- El icono del sistema: una C uncial roja (la inicial de un manuscrito) sobre un pergamino con un filete azul. Es el
+       de la pestaña del navegador en los códices (md/tema.js, Mapa/index.html) y en las bibliotecas (portal/motor/). De él
+       sale el de la aplicación, biblioteca/icono.ico (16 a 256 px): al cambiar uno, el otro. -->
+  <rect x="6" y="6" width="244" height="244" rx="44" fill="#1d3a5f"/>
+  <rect x="22" y="22" width="212" height="212" rx="30" fill="#f7eedb"/>
+  <path d="M190 84 C176 58 152 48 130 48 C86 48 56 82 56 130 C56 178 88 210 134 210 C162 210 184 198 198 176
+           L188 168 C176 182 162 188 146 188 C116 188 98 164 98 126 C98 90 112 66 134 66 C150 66 160 76 164 100 L190 100 Z" fill="#a8261c"/>
+</svg>

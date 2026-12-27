@@ -69,6 +69,10 @@ window.LIBRO = LIBRO;
     var meter = lista.push;                                   // (uno que llegue tarde, con hljs ya nacido)
     lista.push = function (l) { var n = meter.apply(lista, arguments); if (hljs && hljs.registerLanguage) { registrar(hljs, l); } return n; };
 })();
+// El icono de la pestaña del navegador (el del sistema)
+document.head.appendChild(Object.assign(document.createElement('link'),
+    {rel: 'icon', type: 'image/svg+xml', href: document.currentScript.src.replace(/[^/]*$/, 'icono.svg')}));
+
 // EL CARGADOR. Los scripts se piden todos a la vez y se ejecutan en su orden, SIN PARAR LA LECTURA DE LA PÁGINA: antes se
 // escribían con document.write, y uno solo que no llegara (la red, el servidor de la web) la dejaba en blanco para siempre.
 //  - Los del sistema se esperan (12 s; el fichero junto se pide otra vez, y se esperan otros 12).
